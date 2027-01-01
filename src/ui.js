@@ -1,0 +1,456 @@
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const C = E.CARDS, CH = E.CHARS, SK = E.SKILLS;
+  const PREFIX = 'zhipai-duel-v1-';
+  const G = { mode: null, state: null, me: 0, view: null, peer: null, conn: null, code: '', disc: null, lastGid: null, overGid: null, botT: 0, retry: 0 };
+  window.G = G;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function show(id) { ['menu', 'lobby', 'game'].forEach((s) => $(s).classList.toggle('on', s === id)); }
+  let toastT;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1900); }
+  function closeSheet() { $('sheet').classList.remove('on'); }
+  $('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+
+  /* ---------- 連線與流程 ---------- */
+  function newState() { return E.newGame((Date.now() ^ (Math.random() * 0x7fffffff)) | 0); }
+  function send(a) {
+    closeSheet();
+    if (G.mode === 'guest') {
+      if (!G.conn || !G.conn.open) return toast('連線中斷，重新連線中…');
+      G.conn.send({ k: 'act', a: a });
+      return;
+    }
+    const r = E.act(G.state, G.me, a);
+    if (r.err) return toast(r.err);
+    sync();
+  }
+  function sync() {
+    G.view = E.view(G.state, G.me);
+    if (G.mode === 'host' && G.conn && G.conn.open) G.conn.send({ k: 'view', v: E.view(G.state, 1) });
+    render();
+    if (G.mode === 'cpu') botTick();
+  }
+  function botTick() {
+    clearTimeout(G.botT);
+    if (!G.state || E.actor(G.state) !== 1) return;
+    G.botT = setTimeout(() => {
+      if (G.mode !== 'cpu' || E.actor(G.state) !== 1) return;
+      const r = E.act(G.state, 1, E.bot(G.state, 1));
+      if (r.err) { const t = G.state.stack[G.state.stack.length - 1]; E.act(G.state, 1, !t ? { t: 'end', discard: [] } : t.type === 'nullify' ? { t: 'nullify', use: false } : t.type === 'toss' ? { t: 'toss', i: G.state.players[1].hand.findIndex((c) => c !== 'm_slashc') } : t.type === 'duel' ? { t: 'duel', i: null } : { t: 'respond', kind: 'take' }); }
+      sync();
+    }, 850);
+  }
+  function startLocal() { G.state = newState(); G.me = 0; G.disc = null; show('game'); sync(); }
+  function leave() {
+    clearTimeout(G.botT);
+    try { if (G.peer) G.peer.destroy(); } catch (e) { /* 忽略 */ }
+    G.peer = G.conn = G.state = G.view = null; G.mode = null; G.disc = null; G.prev = null; G.lastGid = null; $('fx').innerHTML = '';
+    $('over').classList.remove('on'); closeSheet(); show('menu');
+  }
+
+  function lobby(html) { $('lobbyBody').innerHTML = html; show('lobby'); }
+  function peerErr(e) {
+    const t = e && e.type;
+    if (t === 'peer-unavailable') { if (G.mode === 'guest' && G.view) return; lobby('<div class="note">找不到這個房間。<br>請確認房號，並請房主停在等待畫面。</div>'); }
+    else if (t === 'unavailable-id') host();
+    else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') toast('網路不穩，正在重試…');
+    else if (t === 'browser-incompatible') lobby('<div class="note">這個瀏覽器不支援線上對戰，請改用 Chrome 或 Safari。</div>');
+    else toast('連線問題：' + (t || e));
+  }
+
+  function host() {
+    if (G.peer) try { G.peer.destroy(); } catch (e) { /* 忽略 */ }
+    G.mode = 'host'; G.me = 0; G.state = null;
+    G.code = String(Math.floor(10000 + Math.random() * 90000));
+    lobby('<div class="note">正在開房間…</div>');
+    const peer = G.peer = new Peer(PREFIX + G.code);
+    peer.on('open', () => {
+      const url = location.origin + location.pathname + '?room=' + G.code;
+      lobby('<div class="note">把房號告訴朋友</div><div class="bigcode">' + G.code + '</div>' +
+        '<button class="btn pri" id="bShare">📨 分享邀請連結</button><div class="note">等朋友加入後會自動開始。<br>請不要關掉或離開這個畫面。</div>');
+      $('bShare').onclick = () => {
+        if (navigator.share) navigator.share({ title: '紙牌對決', text: '來跟我打一場紙牌對決！房號 ' + G.code, url: url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('已複製邀請連結'));
+        else toast(url);
+      };
+    });
+    peer.on('connection', (conn) => {
+      if (G.conn && G.conn.open && G.conn !== conn) try { G.conn.close(); } catch (e) { /* 忽略 */ }
+      G.conn = conn;
+      conn.on('open', () => {
+        if (!G.state) { G.state = newState(); show('game'); } else toast('對手已連線');
+        sync();
+      });
+      conn.on('data', (m) => {
+        if (!m || G.conn !== conn) return;
+        if (m.k === 'act') { const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
+        else if (m.k === 'hello') sync();
+      });
+      conn.on('close', () => { if (G.conn === conn && G.mode === 'host') toast('對手斷線了，等他重新加入…'); });
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* 忽略 */ } });
+    peer.on('error', peerErr);
+  }
+
+  function join(code) {
+    code = String(code || '').replace(/\D/g, '');
+    if (code.length !== 5) return toast('請輸入 5 位數房號');
+    G.mode = 'guest'; G.me = 1; G.code = code; G.view = null; G.retry = 0;
+    lobby('<div class="note">正在加入房間 ' + code + ' …</div>');
+    const peer = G.peer = new Peer();
+    peer.on('open', connectGuest);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* 忽略 */ } });
+    peer.on('error', (e) => { peerErr(e); if (G.view && e.type === 'peer-unavailable') retryGuest(); });
+  }
+  function connectGuest() {
+    if (G.mode !== 'guest' || !G.peer || G.peer.destroyed) return;
+    const conn = G.conn = G.peer.connect(PREFIX + G.code, { reliable: true });
+    conn.on('open', () => { G.retry = 0; conn.send({ k: 'hello' }); });
+    conn.on('data', (m) => {
+      if (!m) return;
+      if (m.k === 'view') { G.view = m.v; G.me = 1; show('game'); render(); }
+      else if (m.k === 'err') toast(m.m);
+    });
+    conn.on('close', () => { if (G.conn === conn) retryGuest(); });
+  }
+  function retryGuest() {
+    if (G.mode !== 'guest' || !G.view) return;
+    if (G.retry++ > 20) return toast('無法重新連線，請回主選單重新加入');
+    toast('連線中斷，重新連線中…');
+    setTimeout(connectGuest, 2500);
+  }
+
+  /* ---------- 畫面 ---------- */
+  const ART = {
+    mantis: '<svg viewBox="0 0 100 100"><defs><radialGradient id="mg" cx="50%" cy="35%"><stop offset="0" stop-color="#3cff9a"/><stop offset=".55" stop-color="#0c6b4a"/><stop offset="1" stop-color="#03140f"/></radialGradient><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b8ffd0"/><stop offset="1" stop-color="#1fa05c"/></linearGradient></defs><rect width="100" height="100" fill="url(#mg)"/><path d="M46 30Q36 14 22 8M54 30Q64 14 78 8" stroke="#d6ffe4" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 100Q-2 62 26 20Q22 56 46 84Z" fill="url(#mb)" stroke="#063" stroke-width="1.5"/><path d="M78 100Q102 62 74 20Q78 56 54 84Z" fill="url(#mb)" stroke="#063" stroke-width="1.5"/><path d="M50 26L70 46L50 70L30 46Z" fill="#14b866" stroke="#eafff2" stroke-width="2"/><path d="M50 40L56 52L50 64L44 52Z" fill="#0a7a44"/><ellipse cx="37" cy="44" rx="6" ry="9" fill="#fff36b" transform="rotate(-28 37 44)"/><ellipse cx="63" cy="44" rx="6" ry="9" fill="#fff36b" transform="rotate(28 63 44)"/><circle cx="38" cy="46" r="2.2" fill="#222"/><circle cx="62" cy="46" r="2.2" fill="#222"/></svg>',
+    snake: '<svg viewBox="0 0 100 100"><defs><radialGradient id="sg" cx="50%" cy="35%"><stop offset="0" stop-color="#c58bff"/><stop offset=".55" stop-color="#4a1c8f"/><stop offset="1" stop-color="#0d0420"/></radialGradient><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dffd6"/><stop offset="1" stop-color="#0d8f7a"/></linearGradient></defs><rect width="100" height="100" fill="url(#sg)"/><path d="M8 92Q40 70 74 86Q98 94 90 72Q82 56 52 62Q20 68 24 50Q28 40 44 44" stroke="url(#sb)" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M8 92Q40 70 74 86Q98 94 90 72Q82 56 52 62Q20 68 24 50Q28 40 44 44" stroke="#eafffa" stroke-width="2" stroke-dasharray="2 9" fill="none" stroke-linecap="round"/><path d="M34 46Q24 22 50 16Q76 22 66 46Q50 60 34 46Z" fill="#19c2a0" stroke="#eafffa" stroke-width="2"/><path d="M38 17L41 4L50 12L59 4L62 17Z" fill="#ffd25a" stroke="#7a5200" stroke-width="1.5"/><path d="M39 32L47 36L40 39Z" fill="#fff36b"/><path d="M61 32L53 36L60 39Z" fill="#fff36b"/><path d="M50 50L50 62M50 62L45 69M50 62L55 69" stroke="#ff4d6a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M43 49L45 56M57 49L55 56" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  };
+  let artN = 0;
+  function art(ch) { const n = '_' + (++artN); return ART[ch].replace(/id="(\w+)"/g, (m, k) => 'id="' + k + n + '"').replace(/url\(#(\w+)\)/g, (m, k) => 'url(#' + k + n + ')'); }
+  const GEM = { atk: '攻', def: '防', heal: '回', tec: '技', job: '職', eq: '裝' };
+  const nameOf = (v, p) => (p === v.me ? '你' : '對手');
+  const logText = (v, t) => esc(t).replace(/«(\d)»/g, (m, d) => '<b>' + nameOf(v, +d) + '</b>');
+  function heroHtml(ch, hp, id, big) {
+    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + art(ch) + '</div>' +
+      (hp == null ? '' : '<div class="hpw"></div><div class="hp">' + hp + '</div>') + '</div>';
+  }
+  function slotHtml(id, label, ghost) {
+    if (!id) return '<div class="slot"><span>' + ghost + '</span>' + label + '</div>';
+    return '<div class="slot on" data-info="c:' + id + '"><div><span>' + C[id].icon + '</span>' + C[id].n + '</div></div>';
+  }
+  function panel(v, p) {
+    const pl = v.players[p], ch = CH[pl.char], mine = p === v.me;
+    let socks = '';
+    const own = Object.keys(SK).filter((k) => SK[k].c === pl.char);
+    pl.skills.forEach((k) => { socks += '<div class="sock on" data-info="s:' + k + '">' + SK[k].n[0] + '</div>'; });
+    for (let i = pl.skills.length; i < own.length; i++) socks += '<div class="sock"></div>';
+    socks += '<div class="sock ult' + (pl.ult ? ' on" data-info="u:' + pl.char : '') + '">★</div>';
+    return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
+      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO') +
+      '<div class="pinfo"><div class="pname">' + ch.n + '<small>' + (mine ? '你' : '對手') + '</small></div><div class="socks">' + socks + '</div>' +
+      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handN + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
+      '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
+  }
+  function cardHtml(id, i, cls) {
+    const c = C[id];
+    return '<div class="card k-' + c.k + ' ' + (cls || '') + '" data-i="' + i + '"><div class="in"><div class="art"><span>' + c.icon + '</span></div><div class="cn">' + c.n + '</div></div>' +
+      '<div class="gw"></div><div class="gem">' + GEM[c.k] + '</div>' + (c.job && c.k !== 'job' ? '<div class="jb">✦</div>' : '') + '</div>';
+  }
+  function btn(label, act, cls, dis) { return '<button class="btn sm ' + (cls || '') + '" data-act="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
+  function blockPlan(v, prefer) {
+    const my = v.players[v.me], pd = v.pending, ds = [];
+    if (!pd || pd.type !== 'defend' || pd.unblock) return null;
+    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) ds.push(i); });
+    ds.sort((x, y) => (my.hand[x] === 'def' ? 0 : 1) - (my.hand[y] === 'def' ? 0 : 1));
+    if (prefer != null) ds.unshift(prefer);
+    if (ds.length >= pd.need) return { cards: ds.slice(0, pd.need), wood: false };
+    if (my.weapon === 'w_wood' && ds.length === pd.need - 1) return { cards: ds, wood: true };
+    return null;
+  }
+  function usable(v, id) {
+    const me = v.me, my = v.players[me], op = v.players[1 - me], pd = v.pending;
+    if (v.winner != null) return false;
+    if (pd) {
+      if (pd.p !== me) return false;
+      if (pd.type === 'nullify') return id === 'seal';
+      if (pd.type === 'toss') return id !== 'm_slashc';
+      if (pd.type === 'duel') return E.isAtk(id);
+      return (E.isDef(id) && !!blockPlan(v)) || (id === 'counter' && pd.chain);
+    }
+    if (v.turn !== me || v.tf.forceEnd) return false;
+    const atk = v.atkLeft > 0;
+    if (E.isAtk(id) || id === 'arrow') return atk;
+    if (id === 'm_slashc') return atk && (v.tf.used > 0 || v.tf.count > 0);
+    if (E.isDef(id)) return my.char === 'snake' && !v.tf.convUsed && atk;
+    if (id === 'counter' || id === 'seal') return false;
+    if (id === 'heal') return (my.canHeal && my.hp < my.maxHp) || (my.skills.indexOf('s_tail') >= 0 && atk);
+    if (id === 'magnet') return !!(op.handN || op.weapon || op.armor);
+    if (id === 'destroy') return !!(op.weapon || op.armor);
+    return true;
+  }
+
+  function render() {
+    const v = G.view; if (!v) return;
+    const me = v.me, my = v.players[me], op = v.players[1 - me], pd = v.pending;
+    const myTurn = v.turn === me, prev = G.prev && G.prev.gid === v.gid ? G.prev : null;
+    $('opp').innerHTML = panel(v, 1 - me);
+    $('mine').innerHTML = panel(v, me);
+    let backs = ''; for (let i = 0; i < Math.min(op.handN, 10); i++) backs += '<div class="back"></div>';
+    $('ohand').innerHTML = backs;
+    $('pile').innerHTML = '<span>🂠 <b>' + v.deckN + '</b></span><span>♻ <b>' + v.discardN + '</b></span><span>第 <b>' + v.turnNo + '</b> 回</span>';
+    $('last').innerHTML = v.top ? cardHtml(v.top, -1, prev && prev.discardN !== v.discardN ? 'pop' : '') : '';
+    $('ticker').innerHTML = v.log.filter((t) => t.indexOf('——') !== 0).slice(-4).map((t) => '<div>' + logText(v, t) + '</div>').join('');
+
+    let pr = '', cls = '', acts = '';
+    const over = my.endOver;
+    const mainPhase = myTurn && !pd && v.winner == null;
+    if (v.winner != null) { pr = v.winner === 2 ? '平手！' : v.winner === me ? '勝利！' : '敗北…'; G.disc = null; }
+    else if (pd && pd.p === me && pd.type === 'nullify') {
+      cls = 'warn';
+      pr = pd.neg ? '對手用「無效」擋掉你的【' + pd.label + '】！要用「無效」反制嗎？' : '對手使用【' + pd.label + '】！要用「無效」嗎？';
+      acts += btn('🚫 使用無效', 'nul:1', 'pri') + btn('不用', 'nul:0');
+    } else if (pd && pd.p === me && pd.type === 'defend') {
+      cls = 'warn';
+      pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
+      const plan = blockPlan(v), ci = my.hand.indexOf('counter');
+      if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
+      if (!pd.unblock && pd.need === 1) {
+        if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
+        if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
+      }
+      if (pd.chain && ci >= 0) acts += btn('↩️ 反擊', 'counter:' + ci);
+      acts += btn('不擋（扣 ' + pd.dmg + ' 血）', 'take', 'dng');
+    } else if (pd && pd.p === me && pd.type === 'toss') {
+      cls = 'warn'; pr = '被無情雙刀砍中！點一張手牌把它丟掉';
+    } else if (pd && pd.p === me && pd.type === 'duel') {
+      cls = 'warn'; pr = '對手發起決鬥！丟出一張「攻」，否則扣 1 滴血';
+      const ai = my.hand.findIndex((c) => c === 'atk'), aj = my.hand.findIndex(E.isAtk);
+      if (aj >= 0) acts += btn('🗡️ 丟出攻', 'duel:' + (ai >= 0 ? ai : aj), 'pri');
+      acts += btn('扣 1 滴血', 'duel:x', 'dng');
+    } else if (pd) { cls = 'wait'; pr = '等待對手回應…'; }
+    else if (myTurn && G.disc) {
+      pr = '手牌最多留 ' + my.handLimit + ' 張，請選 ' + over + ' 張丟掉（已選 ' + G.disc.size + '）';
+      acts += btn('確定丟棄並結束', 'enddisc', 'pri', G.disc.size !== over) + btn('取消', 'canceldisc');
+    } else if (myTurn && v.tf.forceEnd) {
+      cls = 'warn'; pr = '被對手格擋！你的回合直接結束，請按「回合結束」';
+    } else if (myTurn) {
+      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不攻擊' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
+      if (my.char === 'mantis') acts += btn('💚 不攻擊，回 1 血', 'sk:heal', '', v.tf.healUsed || v.tf.used > 0 || v.tf.count > 0 || my.hp >= my.maxHp || !my.canHeal);
+      if (v.tf.free > 0 && !v.tf.noAtk) acts += btn('🌟 免費攻擊 ×' + v.tf.free, 'sk:free');
+      if (my.weapon === 'w_sixth') acts += btn('☀️ 聖劍攻擊', 'sk:six', '', v.tf.six || v.tf.noAtk);
+      if (my.weapon === 'w_gold' && my.hp === 2) acts += btn('🔪 金刀攻擊', 'sk:golda', '', v.tf.goldA || v.tf.noAtk);
+      if (my.giantReady) acts += btn('🩸 血甲回 1 血', 'sk:giant', '', my.hp >= my.maxHp || !my.canHeal);
+      if (my.ultDraws > 0) acts += btn('🐍 額外抽牌 ×' + my.ultDraws, 'sk:sdraw');
+      if (my.weapon === 'w_wood') acts += btn('🌳 木劍', 'wood');
+    } else { cls = 'wait'; pr = '對手的回合…'; }
+    $('prompt').className = cls; $('prompt').textContent = pr; $('acts').innerHTML = acts;
+
+    const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
+    let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+    $('side').innerHTML = '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
+      '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
+
+    const hand = $('hand');
+    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
+      '<div class="note" style="margin:auto">沒有手牌</div>';
+    const nC = my.hand.length, first = hand.querySelector('.card');
+    if (first && nC > 1) {
+      const cw = first.offsetWidth, w = hand.clientWidth - 24;
+      hand.style.setProperty('--ov', Math.max(-cw * 0.3, Math.min(6, (w - cw * nC) / (nC - 1))) + 'px');
+    }
+
+    // 扣血／回血特效
+    if (prev) [0, 1].forEach((p) => {
+      const d = v.players[p].hp - prev.hp[p]; if (!d) return;
+      const el = $(p === me ? 'heroM' : 'heroO'), f = document.createElement('div');
+      f.className = 'float ' + (d < 0 ? 'd' : 'h'); f.textContent = (d > 0 ? '+' : '') + d; el.appendChild(f);
+      if (d < 0) el.classList.add('hit');
+    });
+    G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
+    drawFx();
+
+    if (v.gid !== G.lastGid) { G.lastGid = v.gid; G.overGid = null; intro(v); }
+    else if (v.winner != null && G.overGid !== v.gid) { G.overGid = v.gid; setTimeout(() => gameOver(v), 900); }
+  }
+
+  // 攻擊指示光弧：從攻擊者連到被攻擊者
+  function drawFx() {
+    const v = G.view, fx = $('fx'), pd = v && v.pending;
+    if (!pd || pd.type !== 'defend' || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
+    const a = $(pd.p === v.me ? 'heroO' : 'heroM').getBoundingClientRect(), b = $(pd.p === v.me ? 'heroM' : 'heroO').getBoundingClientRect();
+    const x1 = a.left + a.width / 2, y1 = a.top + a.height / 2, x2 = b.left + b.width / 2, y2 = b.top + b.height / 2;
+    const cx = Math.min(window.innerWidth - 30, Math.max(x1, x2) + window.innerWidth * 0.45), cy = (y1 + y2) / 2;
+    const d = 'M' + x1 + ' ' + y1 + ' Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2;
+    fx.setAttribute('class', pd.p === v.me ? 'red' : '');
+    fx.innerHTML = '<path class="g" d="' + d + '"/><path class="l" d="' + d + '"/><circle cx="' + x2 + '" cy="' + y2 + '" r="7"/>';
+  }
+  window.addEventListener('resize', () => { if (G.view && $('game').classList.contains('on')) render(); });
+
+  function intro(v) {
+    const my = v.players[v.me], op = v.players[1 - v.me], ch = CH[my.char];
+    $('overBox').innerHTML = '<div class="vs" style="justify-content:center">' + heroHtml(my.char, null, null, true) + '<b>VS</b>' + heroHtml(op.char, null, null, true) + '</div>' +
+      '<div class="coin">🪙</div><h3>' + (v.first === v.me ? '你先攻！' : '對手先攻') + '</h3>' +
+      '<p>你的角色：<b>' + ch.n + '</b><br>' + esc(ch.d) + '</p><button class="btn pri" id="bGo">開始對戰</button>';
+    $('over').classList.add('on');
+    $('bGo').onclick = () => $('over').classList.remove('on');
+  }
+  function gameOver(v) {
+    if (!G.view || G.view.gid !== v.gid) return;
+    const win = v.winner === v.me, dr = v.winner === 2;
+    $('overBox').innerHTML = '<div class="result ' + (win || dr ? 'w' : 'l') + '">' + (dr ? '平手' : win ? '勝利' : '敗北') + '</div>' +
+      '<div class="row">' + heroHtml(v.players[v.me].char, null, null, true) + '</div>' +
+      '<div class="col" style="margin-top:16px">' + (G.mode === 'guest' ? '<p class="note" style="margin:auto">等房主按「再來一局」…</p>' : '<button class="btn pri" id="bAgain">再來一局</button>') +
+      '<button class="btn" id="bSee">看看戰況</button><button class="btn" id="bQuit">回主選單</button></div>';
+    $('over').classList.add('on');
+    if ($('bAgain')) $('bAgain').onclick = () => { $('over').classList.remove('on'); G.state = newState(); G.disc = null; sync(); };
+    $('bSee').onclick = () => $('over').classList.remove('on');
+    $('bQuit').onclick = leave;
+  }
+  function logSheet() {
+    const v = G.view;
+    sheet('<h3>對戰紀錄</h3><div class="flog">' + v.log.map((t) => '<div' + (t.indexOf('——') === 0 ? ' class="t"' : '') + '>' + logText(v, t) + '</div>').join('') + '</div>');
+    $('sheetBox').scrollTop = 1e6;
+  }
+  function menuSheet() {
+    sheet('<h3>選單</h3><div class="col"><button class="btn" data-act="log">對戰紀錄</button><button class="btn" data-act="lib">規則與卡牌圖鑑</button><button class="btn dng" data-act="quit">離開對戰</button></div>');
+  }
+
+  /* ---------- 卡片說明與出牌 ---------- */
+  function sheet(html) { $('sheetBox').innerHTML = html + '<div class="col" style="margin-top:9px"><button class="btn sm" data-close="1">關閉</button></div>'; $('sheet').classList.add('on'); }
+  function info(key) {
+    const t = key[0], id = key.slice(2);
+    if (t === 'c') sheet('<h3>' + C[id].icon + ' ' + C[id].n + '</h3><p>' + esc(C[id].d) + '</p>');
+    else if (t === 's') sheet('<h3>✨ ' + SK[id].n + '</h3><p>' + esc(SK[id].d) + '</p>');
+    else if (t === 'u') sheet('<h3>🌟 ' + CH[id].ult.n + '</h3><p>' + esc(CH[id].ult.d) + '</p>');
+    else if (t === 'h') sheet('<h3>' + CH[id].icon + ' ' + CH[id].n + '</h3><p>' + esc(CH[id].d) + '</p><p>' + esc(CH[id].ult.d) + '</p>');
+  }
+  function cardSheet(i) {
+    const v = G.view, me = v.me, my = v.players[me], op = v.players[1 - me], id = my.hand[i], c = C[id], pd = v.pending;
+    let b = '', why = '';
+    const B = (label, act, pri) => { b += '<button class="btn ' + (pri ? 'pri' : '') + '" data-act="' + act + '">' + label + '</button>'; };
+    if (v.winner != null) why = '';
+    else if (pd && pd.p === me && pd.type === 'nullify') {
+      if (id === 'seal') B('🚫 使用無效', 'nul:1', 1); else why = '現在只能決定要不要用「無效」';
+    } else if (pd && pd.p === me && pd.type === 'defend') {
+      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B('🛡️ 用來防禦' + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
+      else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
+      else why = '現在要先回應對手的攻擊';
+    } else if (pd && pd.p === me && pd.type === 'toss') {
+      if (id === 'm_slashc') why = '鐮刀斬不能丟棄'; else B('🗑️ 丟掉這張', 'toss:' + i, 1);
+    } else if (pd && pd.p === me && pd.type === 'duel') {
+      if (E.isAtk(id)) B('🗡️ 丟出這張攻', 'duel:' + i, 1); else why = '決鬥只能丟出「攻」';
+    } else if (pd || v.turn !== me) why = id === 'seal' ? '「無效」要在對手出牌的當下使用' : '還沒輪到你';
+    else if (v.tf.forceEnd) why = '被格擋了，這回合只能結束';
+    else {
+      const noAtk = v.atkLeft <= 0;
+      if (E.isAtk(id) || id === 'arrow') { if (noAtk) why = '這回合不能再攻擊了'; else B('🗡️ 攻擊！', 'play:' + i, 1); }
+      else if (id === 'm_slashc') { if (!(v.tf.used > 0 || v.tf.count > 0)) why = '要先用過「攻」才能打出'; else if (noAtk) why = '這回合不能再攻擊了'; else B('🌙 鐮刀斬！', 'play:' + i, 1); }
+      else if (id === 'seal') why = '「無效」要在對手出牌的當下使用';
+      else if (id === 'destroy') {
+        if (op.weapon) B('🔨 破壞武器【' + C[op.weapon].n + '】', 'mag:' + i + ':weapon', 1);
+        if (op.armor) B('🔨 破壞防具【' + C[op.armor].n + '】', 'mag:' + i + ':armor', !op.weapon);
+        if (!b) why = '對手沒有裝備';
+      }
+      else if (E.isDef(id)) {
+        if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+        else why = '「防」要等對手攻擊時才能出';
+      } else if (id === 'counter') why = '「反擊」要等對手攻擊時才能出';
+      else if (id === 'heal') {
+        if (!my.canHeal) why = '對手的裝備讓你無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血', 'play:' + i, 1);
+        if (my.skills.indexOf('s_tail') >= 0 && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+      } else if (id === 'magnet') {
+        if (op.handN) B('🧲 吸一張手牌（隨機）', 'mag:' + i + ':hand', 1);
+        if (op.weapon) B('🧲 吸武器【' + C[op.weapon].n + '】' + (my.weapon ? '（丟掉你的 ' + C[my.weapon].n + '）' : ''), 'mag:' + i + ':weapon');
+        if (op.armor) B('🧲 吸防具【' + C[op.armor].n + '】' + (my.armor ? '（丟掉你的 ' + C[my.armor].n + '）' : ''), 'mag:' + i + ':armor');
+        if (!b) why = '對手沒有東西可以吸';
+      } else if (c.k === 'eq') {
+        const old = my[c.slot];
+        B('🎽 裝備' + (old ? '（丟掉 ' + C[old].n + '）' : ''), 'play:' + i, 1);
+      } else B('使用', 'play:' + i, 1);
+    }
+    sheet('<div class="row" style="justify-content:flex-start;gap:14px;flex-wrap:nowrap"><div class="cwrap">' + cardHtml(id, -1) + '</div><div style="flex:1"><h3>' + c.n + '</h3><p>' + esc(c.d) + '</p></div></div>' +
+      '<div class="col">' + b + '</div>' + (why ? '<div class="why">' + why + '</div>' : ''));
+  }
+  function woodSheet() {
+    sheet('<h3>🌳 世界樹木劍</h3><p>' + esc(C.w_wood.d) + '</p><div class="col">' +
+      '<button class="btn" data-act="wd:atk">🗡️ 當作「攻」</button><button class="btn" data-act="wd:heal">💚 當作「回」</button><button class="btn" data-act="wd:draw">🃏 抽 2 張牌</button></div>');
+  }
+
+  function doAct(a) {
+    const v = G.view, my = v.players[v.me], p = a.split(':');
+    switch (p[0]) {
+      case 'play': return send({ t: 'play', i: +p[1] });
+      case 'playatk': return send({ t: 'play', i: +p[1], asAtk: true });
+      case 'mag': return send({ t: 'play', i: +p[1], target: p[2] });
+      case 'sk': return send({ t: 'skill', id: p[1] });
+      case 'wood': return woodSheet();
+      case 'wd': return send({ t: 'skill', id: 'wood', as: p[1] });
+      case 'block': { const pl = blockPlan(v, p[1] == null ? null : +p[1]); if (!pl) return toast('防不夠'); return send({ t: 'respond', kind: 'block', cards: pl.cards, wood: pl.wood }); }
+      case 'toss': return send({ t: 'toss', i: +p[1] });
+      case 'nul': return send({ t: 'nullify', use: p[1] === '1' });
+      case 'counter': return send({ t: 'respond', kind: 'counter', i: +p[1] });
+      case 'rwood': return send({ t: 'respond', kind: 'block', cards: [], wood: true });
+      case 'dance': return send({ t: 'respond', kind: 'dance' });
+      case 'take': return send({ t: 'respond', kind: 'take' });
+      case 'duel': return send({ t: 'duel', i: p[1] === 'x' ? null : +p[1] });
+      case 'end':
+        if (my.endOver > 0) { G.disc = new Set(); render(); } else send({ t: 'end', discard: [] });
+        return;
+      case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
+      case 'canceldisc': G.disc = null; return render();
+      case 'log': return logSheet();
+      case 'menu': return menuSheet();
+      case 'lib': return library();
+      case 'quit': closeSheet(); return leave();
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    if (!t) return;
+    if (t.dataset.close) return closeSheet();
+    if (t.dataset.act) return doAct(t.dataset.act);
+    if (t.dataset.info) return info(t.dataset.info);
+    if (t.classList.contains('card') && t.parentNode.id === 'hand') {
+      const i = +t.dataset.i, v = G.view;
+      if (G.disc) {
+        const over = v.players[v.me].endOver;
+        if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟棄');
+        if (G.disc.has(i)) G.disc.delete(i); else if (G.disc.size < over) G.disc.add(i); else toast('只需要丟 ' + over + ' 張');
+        return render();
+      }
+      cardSheet(i);
+    }
+  });
+
+  function library() {
+    let h = '<div class="lib"><h3>規則</h3>' +
+      '<div class="it">1. 兩位玩家共用一個牌庫，擲硬幣決定先攻，角色隨機分配，每人 4 滴血。</div>' +
+      '<div class="it">2. 開局各抽 5 張。輪到你時先抽 2 張，再自由出牌，最後結束回合（手牌最多留的張數＝你現在的血量，有些技能會再加）。</div>' +
+      '<div class="it">3.「攻」一回合只能出一次（除非有特性），打中扣 1 滴血；對手可以用「防」擋。其他牌可以無限出。</div>' +
+      '<div class="it">　「無效」可以在對手出牌、發動角色技能或裝備能力的當下使用，把它無效掉。</div>' +
+      '<div class="it">4. 寫著「＋抽職業卡」的牌，使用後可以抽一張角色專屬技能。四招抽完再抽就獲得大招。</div>' +
+      '<div class="it">5. 可以裝一件武器和一件防具，換新的就要把舊的丟掉。</div>' +
+      '<div class="it">6. 對手血量歸零就獲勝。</div><h4>角色</h4>';
+    Object.keys(CH).forEach((k) => {
+      h += '<div class="it"><b>' + CH[k].icon + ' ' + CH[k].n + '</b>：' + esc(CH[k].d) + '</div>';
+      Object.keys(SK).filter((s) => SK[s].c === k).forEach((s) => { h += '<div class="it">　✨<b>' + SK[s].n + '</b>：' + esc(SK[s].d) + '</div>'; });
+      h += '<div class="it">　🌟<b>' + CH[k].ult.n + '</b>：' + esc(CH[k].ult.d.replace('大招：', '')) + '</div>';
+    });
+    h += '<h4>牌庫（共 ' + Object.values(E.DECK).reduce((a, b) => a + b, 0) + ' 張）</h4>';
+    Object.keys(E.DECK).forEach((k) => { h += '<div class="it"><b>' + C[k].icon + ' ' + C[k].n + (C[k].job && C[k].k !== 'job' ? '＋' : '') + '</b> ×' + E.DECK[k] + '：' + esc(C[k].d) + '</div>'; });
+    sheet(h + '</div>');
+  }
+
+  $('menuVs').innerHTML = heroHtml('mantis', null, null, true) + '<b>VS</b>' + heroHtml('snake', null, null, true);
+  $('bHost').onclick = host;
+  $('bJoin').onclick = () => join($('joinCode').value);
+  $('bCpu').onclick = () => { G.mode = 'cpu'; startLocal(); };
+  $('bLib').onclick = library;
+  $('bBack').onclick = leave;
+  window.addEventListener('beforeunload', (e) => { if (G.view && G.view.winner == null && G.mode !== 'cpu') { e.preventDefault(); e.returnValue = ''; } });
+  const q = new URLSearchParams(location.search).get('room');
+  if (q) { $('joinCode').value = q.replace(/\D/g, '').slice(0, 5); }
+})();

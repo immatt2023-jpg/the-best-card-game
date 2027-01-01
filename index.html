@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050b18">
+<title>紙牌對決</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b18;--cy:#46dcff;--cy2:#0a6cff;--gold:#f0d28a;--gold2:#8a6a2a;--ink:#e9f3ff;--dim:#8fa6c4;--red:#ff5648;--grn:#7dff6a;--pur:#b98cff;--glass:rgba(10,22,44,.78)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:var(--bg)}
+body{font-family:"Noto Serif TC","Songti TC","PMingLiU","PingFang TC",serif;font-weight:700;color:var(--ink);user-select:none;-webkit-user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+/* 背景：機械圓環與霓虹光 */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+ radial-gradient(circle at 8% 42%,rgba(70,220,255,.42),transparent 26%),
+ radial-gradient(circle at 96% 12%,rgba(20,150,255,.42),transparent 38%),
+ radial-gradient(circle at 12% 96%,rgba(255,60,90,.26),transparent 34%),
+ radial-gradient(circle at 90% 90%,rgba(0,190,255,.22),transparent 36%),
+ linear-gradient(160deg,#071428,#040914 60%,#0a0716)}
+#bg i{position:absolute;border-radius:50%;left:8%;top:42%;translate:-50% -50%}
+#bg i:nth-child(1){width:130vmax;height:130vmax;background:repeating-conic-gradient(from 0deg,rgba(70,220,255,.07) 0 2deg,transparent 2deg 9deg);mask:radial-gradient(circle,transparent 30%,#000 31%,#000 44%,transparent 45%,transparent 52%,#000 53%,#000 56%,transparent 57%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 31%,#000 44%,transparent 45%,transparent 52%,#000 53%,#000 56%,transparent 57%);animation:spin 160s linear infinite}
+#bg i:nth-child(2){width:74vmax;height:74vmax;border:2px solid rgba(70,220,255,.22);box-shadow:0 0 40px rgba(70,220,255,.25),inset 0 0 60px rgba(70,220,255,.18);background:repeating-conic-gradient(from 10deg,rgba(255,80,100,.12) 0 6deg,transparent 6deg 30deg);mask:radial-gradient(circle,transparent 58%,#000 59%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);animation:spin 90s linear infinite reverse}
+#bg i:nth-child(3){width:20vmax;height:20vmax;background:radial-gradient(circle,#fff,rgba(120,230,255,.9) 18%,rgba(40,140,255,.35) 42%,transparent 70%);filter:blur(2px);animation:pulse 4s ease-in-out infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes pulse{50%{opacity:.55;scale:.9}}
+.screen{display:none;height:100dvh;flex-direction:column;position:relative;z-index:1;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen.on{display:flex}
+/* 按鈕 */
+.btn{position:relative;border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(28,52,92,.95),rgba(8,18,38,.95));color:var(--ink);border-radius:10px;padding:12px 18px;font-size:17px;font-weight:900;min-width:240px;letter-spacing:1px;box-shadow:0 0 0 1px #000,0 0 14px rgba(70,220,255,.25),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 1px 2px #000;transition:transform .08s,filter .1s}
+.btn:active{transform:scale(.96);filter:brightness(1.3)}
+.btn.pri{background:linear-gradient(180deg,#2aa6ff,#0b3fb8);border-color:#bfeaff;box-shadow:0 0 0 1px #000,0 0 18px rgba(70,220,255,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.dng{background:linear-gradient(180deg,#b8362c,#5a0f12);border-color:#ffb3a6}
+.btn.sm{min-width:0;padding:8px 12px;font-size:14.5px}
+.btn[disabled]{opacity:.38;filter:grayscale(.7);box-shadow:none}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+/* 主選單 */
+#menu,#lobby{align-items:center;justify-content:center;gap:14px;padding:24px}
+.title{font-size:50px;font-weight:900;letter-spacing:8px;margin:0;background:linear-gradient(180deg,#fff7d6,#f0d28a 45%,#a9772a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(70,220,255,.8)) drop-shadow(0 3px 0 #000)}
+.vs{display:flex;align-items:center;gap:16px;margin:4px 0 12px}
+.vs b{font-size:26px;color:var(--gold);text-shadow:0 0 12px var(--red)}
+input.code{font:inherit;font-size:24px;letter-spacing:8px;text-align:center;width:170px;padding:9px;border:1.5px solid var(--cy);border-radius:10px;background:rgba(4,12,28,.85);color:#fff;box-shadow:inset 0 0 12px rgba(70,220,255,.3)}
+input.code::placeholder{color:#567;letter-spacing:4px}
+.bigcode{font-size:56px;letter-spacing:10px;font-weight:900;color:#fff;text-shadow:0 0 18px var(--cy),0 0 4px var(--cy);font-family:ui-monospace,Menlo,monospace}
+.note{color:var(--dim);font-size:14px;text-align:center;max-width:320px;line-height:1.7;font-weight:700}
+/* 角色頭像 */
+.hero{position:relative;width:70px;height:70px;flex:none}
+.hero .ring{position:absolute;inset:0;border-radius:50%;padding:3px;background:conic-gradient(from 40deg,#fff3c4,#8a6a2a,#f0d28a,#5d4414,#fff3c4);box-shadow:0 0 0 1.5px #000,0 4px 10px #000}
+.hero .ring svg{display:block;width:100%;height:100%;border-radius:50%}
+.hero .hp{position:absolute;right:-12px;bottom:-8px;width:36px;height:40px;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 2px 0 #5a0a0a;background:linear-gradient(180deg,#ff7a66,#c41f1f 55%,#6e0b12);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);filter:drop-shadow(0 0 2px #000)}
+.hero .hpw{position:absolute;right:-14px;bottom:-10px;width:40px;height:44px;background:linear-gradient(180deg,#fff3c4,#8a6a2a);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%)}
+.hero.big{width:96px;height:96px}
+.turnOn .hero::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--cy),transparent 30%,var(--cy) 50%,transparent 80%,var(--cy));filter:blur(3px);animation:spin 2.4s linear infinite}
+.hero.hit{animation:hit .45s}
+@keyframes hit{20%{translate:-6px 2px;filter:brightness(2.5) saturate(0) sepia(1) hue-rotate(-40deg) saturate(8)}50%{translate:5px -2px}80%{translate:-2px 0}}
+.float{position:absolute;left:50%;top:10%;translate:-50% 0;font-size:34px;font-weight:900;z-index:5;pointer-events:none;animation:floatUp 1.1s ease-out forwards;text-shadow:0 0 6px #000,0 2px 0 #000}
+.float.d{color:#ff6a5a}.float.h{color:var(--grn)}
+@keyframes floatUp{0%{scale:.4;opacity:0}20%{scale:1.5;opacity:1}100%{translate:-50% -46px;opacity:0}}
+/* 對戰畫面 */
+#top{display:flex;align-items:center;gap:8px;padding:6px 10px 2px}
+.ico{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--gold2);background:var(--glass);font-size:17px;display:grid;place-items:center;flex:none}
+#ohand{flex:1;display:flex;justify-content:center;min-width:0;height:36px}
+.back{width:26px;height:36px;border-radius:4px;margin:0 -5px;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 50%,#46dcff 0 12%,transparent 13%),repeating-conic-gradient(from 45deg,#13284d 0 25%,#0a1730 0 50%) 50%/12px 12px;box-shadow:0 2px 4px #000}
+.pile{display:flex;gap:9px;padding:6px 10px;border-radius:9px;background:var(--glass);border:1px solid rgba(70,220,255,.4);font-size:14px;white-space:nowrap}
+.pile b{font-size:16px}
+.pn{display:flex;align-items:center;gap:16px;padding:8px 12px 8px 14px;margin:2px 8px;border-radius:14px;background:linear-gradient(90deg,rgba(10,22,44,.85),rgba(10,22,44,.35));border:1px solid rgba(240,210,138,.35)}
+.pinfo{flex:1;min-width:0}
+.pname{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.pname small{color:var(--dim);font-size:12px;margin-left:4px}
+.psub{font-size:11.5px;color:var(--dim);margin-top:3px;white-space:nowrap}
+.socks{display:flex;gap:5px;margin-top:4px;align-items:center}
+.sock{width:24px;height:24px;border-radius:50%;border:1.5px solid #3b4d6e;background:radial-gradient(circle at 40% 35%,#1b2a48,#070d1c);display:grid;place-items:center;font-size:11px;color:#fff;flex:none}
+.sock.on{border-color:#e3d1ff;background:radial-gradient(circle at 40% 30%,#e7d4ff,#8b4dff 45%,#33107a);box-shadow:0 0 10px #a56bff}
+.sock.ult{width:30px;height:30px;font-size:14px;border-color:#5b4a22}
+.sock.ult.on{border-color:#fff3c4;background:radial-gradient(circle at 40% 30%,#fff7d6,#ffb02e 45%,#8a3b00);box-shadow:0 0 14px #ffb02e;animation:pulse 2s infinite}
+.sealed .socks,.sealed .slots{opacity:.3;filter:grayscale(1)}
+.slots{display:flex;gap:6px;flex:none}
+.slot{width:50px;height:64px;border-radius:7px;border:1.5px dashed #3b4d6e;background:rgba(4,10,24,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#4f6487;gap:2px;text-align:center;line-height:1.1}
+.slot span{font-size:22px;filter:grayscale(1) opacity(.35)}
+.slot.on{border:none;padding:2px;background:linear-gradient(160deg,#fff3c4,#8a6a2a 45%,#f0d28a 60%,#5d4414);box-shadow:0 0 12px rgba(255,190,80,.55),0 2px 5px #000;color:#ffe9b0}
+.slot.on>div{width:100%;height:100%;border-radius:5px;background:radial-gradient(circle at 50% 30%,#5a3d10,#1a1006);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:1px}
+.slot.on span{filter:drop-shadow(0 0 5px #ffce6a)}
+#stage{flex:1;min-height:0;display:flex;gap:6px;padding:4px 10px}
+#arena{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#last{height:150px;display:grid;place-items:center;flex:none}
+#last .card{zoom:1.3}
+#last .card.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:.2;rotate:-25deg;opacity:0}}
+#ticker{width:100%;text-align:center;font-size:13.5px;line-height:1.55;font-weight:700;min-height:0;overflow:hidden}
+#ticker div{opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker div:last-child{opacity:1;font-size:16px;font-weight:900;text-shadow:0 0 10px var(--cy),0 1px 2px #000;white-space:normal}
+#ticker b{color:var(--gold)}
+#side{width:96px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.endb{width:88px;height:88px;border-radius:50%;border:3px solid #cfe9ff;font-size:19px;font-weight:900;line-height:1.15;letter-spacing:3px;padding-left:3px;color:#fff;background:radial-gradient(circle at 50% 35%,#3fb6ff,#0b35c9 60%,#07145c);box-shadow:0 0 0 3px #0a1a3c,0 0 0 5px var(--gold2),0 0 26px var(--cy),inset 0 0 18px rgba(255,255,255,.35);text-shadow:0 0 8px #fff,0 2px 2px #002}
+.endb:active{scale:.93}
+.endb[disabled]{background:radial-gradient(circle at 50% 35%,#4a5670,#1b2233 70%);border-color:#6b7890;box-shadow:0 0 0 3px #0a1a3c,0 0 0 5px #333;color:#9aa;text-shadow:none;font-size:15px;letter-spacing:1px;padding:0}
+.pp{width:96px;border-radius:10px;border:1px solid rgba(240,210,138,.5);background:var(--glass);padding:5px 4px;text-align:center;font-size:12px;color:var(--grn)}
+.pp b{font-size:18px;color:#fff;margin:0 3px}
+.orbs{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.orbs i{width:10px;height:10px;border-radius:50%;background:#1d2a44;border:1px solid #3b4d6e}
+.orbs i.on{background:radial-gradient(circle at 35% 30%,#fff,#ff8a4d 40%,#b81c1c);border-color:#ffd2b8;box-shadow:0 0 6px #ff6a3a}
+#pwrap{padding:0 10px 4px}
+#prompt{border-radius:10px;padding:7px 10px;text-align:center;font-size:15px;font-weight:900;background:linear-gradient(90deg,transparent,rgba(20,90,200,.75) 20%,rgba(20,90,200,.75) 80%,transparent);text-shadow:0 1px 3px #000}
+#prompt.warn{background:linear-gradient(90deg,transparent,rgba(210,40,30,.9) 15%,rgba(210,40,30,.9) 85%,transparent);animation:warn .8s infinite alternate}
+#prompt.wait{background:none;color:var(--dim);font-weight:700}
+@keyframes warn{to{filter:brightness(1.5)}}
+#acts{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#acts:empty{display:none}
+#hand{display:flex;justify-content:safe center;overflow-x:auto;padding:12px 12px 10px;min-height:136px;scrollbar-width:none}
+#hand::-webkit-scrollbar{display:none}
+#hand .card{margin-left:var(--ov,6px)}#hand .card:first-child{margin-left:0}
+/* 卡片 */
+.card{--tc:#8fa6c4;--a1:#3a4a66;--a2:#0c1424;flex:none;width:78px;height:112px;border-radius:8px;padding:2.5px;position:relative;background:linear-gradient(155deg,#fff3c4,#8a6a2a 35%,#f0d28a 55%,#5d4414 80%,#e8c26a);box-shadow:0 0 0 1px #000,0 4px 8px rgba(0,0,0,.7);transition:translate .12s}
+.card .in{height:100%;border-radius:6px;background:linear-gradient(180deg,#16213a,#0a1020);display:flex;flex-direction:column;overflow:hidden}
+.card .art{flex:1;margin:3px 3px 0;border-radius:4px 4px 12px 12px;background:radial-gradient(circle at 50% 38%,var(--a1),var(--a2) 75%);display:grid;place-items:center;font-size:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 14px #000}
+.card .art span{filter:drop-shadow(0 0 6px var(--tc)) drop-shadow(0 2px 2px #000)}
+.card .cn{font-size:13px;font-weight:900;text-align:center;color:#fff;padding:3px 0 4px;text-shadow:0 1px 2px #000,0 0 6px var(--tc);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tc) 55%,transparent),transparent);white-space:nowrap}
+.card .gem{position:absolute;left:-6px;top:-6px;width:26px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 1px #000;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc) 50%,color-mix(in srgb,var(--tc) 50%,#000));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 2px #000)}
+.card .gw{position:absolute;left:-8px;top:-8px;width:30px;height:30px;background:linear-gradient(180deg,#fff3c4,#8a6a2a);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.card .jb{position:absolute;right:-5px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:radial-gradient(circle at 40% 30%,#e7d4ff,#8b4dff 50%,#33107a);border:1.5px solid #fff3c4;box-shadow:0 0 8px #a56bff}
+.card.k-atk{--tc:#ff5a3c;--a1:#a3341c;--a2:#2a0906}
+.card.k-def{--tc:#3f9bff;--a1:#1d5fb8;--a2:#06122c}
+.card.k-heal{--tc:#3fdc7a;--a1:#1b8a48;--a2:#04200f}
+.card.k-tec{--tc:#c07bff;--a1:#6a32b8;--a2:#14062c}
+.card.k-job{--tc:#46dcff;--a1:#1696c4;--a2:#041c2c}
+.card.k-eq{--tc:#ffb02e;--a1:#a86a10;--a2:#241402}
+.card.ok{box-shadow:0 0 0 2px #e6ff7a,0 0 14px 3px #b6ff3a,0 4px 8px #000}
+.card.re{box-shadow:0 0 0 2px #ffd27a,0 0 16px 4px #ff8a2a,0 4px 8px #000;translate:0 -8px}
+.card.pick{translate:0 -14px;box-shadow:0 0 0 2.5px var(--red),0 0 16px 4px var(--red)}
+.card.pick::after{content:"棄";position:absolute;inset:auto 0 38% 0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:18px;border:2px solid #fff}
+/* 特效層 */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#fx path{fill:none;stroke-linecap:round}
+#fx .g{stroke:rgba(70,220,255,.35);stroke-width:12;filter:blur(5px)}
+#fx .l{stroke:#d9f8ff;stroke-width:3;stroke-dasharray:14 10;animation:dash .5s linear infinite}
+#fx circle{fill:#fff;filter:drop-shadow(0 0 8px var(--cy))}
+#fx.red .g{stroke:rgba(255,90,60,.45)}#fx.red .l{stroke:#ffe1d6}
+@keyframes dash{to{stroke-dashoffset:-24}}
+/* 彈出層 */
+#sheet,#over{position:fixed;inset:0;background:rgba(2,6,16,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#sheet.on,#over.on{display:flex}
+#over{align-items:center}
+.box{background:linear-gradient(180deg,#14264a,#070e1f);border:1.5px solid var(--gold);border-bottom:none;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:86dvh;overflow:auto;animation:up .2s;box-shadow:0 0 30px rgba(70,220,255,.35)}
+#over .box{border-radius:18px;border-bottom:1.5px solid var(--gold);width:88%;max-width:400px;text-align:center}
+@keyframes up{from{translate:0 30px;opacity:0}}
+.box h3{margin:0 0 4px;font-size:23px;color:var(--gold);text-shadow:0 0 10px rgba(240,210,138,.5)}
+.box p{margin:6px 0 12px;line-height:1.7;font-size:15px;font-weight:700}
+.box .col{display:flex;flex-direction:column;gap:9px}
+.box .btn{width:100%;min-width:0}
+.box .cwrap{padding:8px 4px 8px 10px}.box .cwrap .card{zoom:1.35}
+.why{color:#ff9a8a;font-size:13.5px;text-align:center;margin-top:4px}
+.result{font-size:54px;font-weight:900;letter-spacing:10px;margin:6px 0}
+.result.w{background:linear-gradient(180deg,#fff7d6,#ffc84a 50%,#b86a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffb02e)}
+.result.l{color:#8fa6c4;text-shadow:0 0 14px #2a4a8a}
+#toast{position:fixed;left:50%;top:36%;translate:-50% 0;background:rgba(4,10,24,.95);border:1px solid var(--cy);color:#fff;padding:9px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:84%;text-align:center;box-shadow:0 0 16px rgba(70,220,255,.5)}
+#toast.on{opacity:1}
+.lib h4{margin:14px 0 6px;color:var(--cy);border-bottom:1px solid rgba(70,220,255,.4);padding-bottom:3px}
+.lib .it{font-size:14px;line-height:1.6;margin:5px 0;font-weight:700;color:#cfe0f5}.lib .it b{color:#fff;font-size:15px}
+.flog div{font-size:14px;line-height:1.6;color:#cfe0f5}.flog div.t{color:var(--cy);text-align:center;margin:4px 0}.flog b{color:var(--gold)}
+.coin{display:inline-block;font-size:44px;animation:flip 1s ease-out}
+@keyframes flip{from{transform:rotateY(1440deg) translateY(-40px)}}
+/* 橫向或矮螢幕 */
+@media (max-height:560px){
+ #top{padding:3px 10px 0}.ico,.back,#ohand{height:28px}.ico{width:28px;font-size:14px}.back{width:20px}.pile{padding:3px 8px}
+ .pn{padding:3px 12px;margin:1px 8px}.hero{width:48px;height:48px}.hero .hp{width:28px;height:32px;font-size:17px}.hero .hpw{width:32px;height:36px}
+ .slot{width:40px;height:44px;font-size:0}.slot span{font-size:20px}.psub{display:none}
+ #arena{flex-direction:row}#last{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
+ #side{flex-direction:row;width:auto}.endb,.endb[disabled]{width:50px;height:50px;font-size:12px;letter-spacing:0;padding:0;border-width:2px}.pp .orbs{display:none}.pp{width:auto;padding:4px 8px}#pwrap{display:flex;gap:8px;align-items:center;justify-content:center}#acts{margin:0}#prompt{padding:5px 24px}
+ #hand{min-height:96px;padding:8px 12px 6px}#hand .card{width:60px;height:86px}#hand .card .art{font-size:24px}#hand .card .cn{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"><i></i><i></i><i></i></div>
+
+<div id="menu" class="screen on">
+  <h1 class="title">紙牌對決</h1>
+  <div class="vs" id="menuVs"></div>
+  <button class="btn pri" id="bHost">開房間 ‧ 線上對戰</button>
+  <div class="row">
+    <input class="code" id="joinCode" inputmode="numeric" maxlength="5" placeholder="房號" aria-label="房號">
+    <button class="btn sm" id="bJoin">加入房間</button>
+  </div>
+  <button class="btn" id="bCpu">跟電腦練習</button>
+  <button class="btn" id="bLib">規則與卡牌圖鑑</button>
+</div>
+
+<div id="lobby" class="screen">
+  <div id="lobbyBody" style="display:contents"></div>
+  <button class="btn sm" id="bBack">← 回主選單</button>
+</div>
+
+<div id="game" class="screen">
+  <div id="top"><button class="ico" data-act="menu" aria-label="選單">☰</button><div id="ohand"></div><div class="pile" id="pile"></div></div>
+  <div id="opp"></div>
+  <div id="stage">
+    <div id="arena" data-act="log"><div id="last"></div><div id="ticker"></div></div>
+    <div id="side"></div>
+  </div>
+  <div id="pwrap"><div id="prompt"></div><div id="acts"></div></div>
+  <div id="mine"></div>
+  <div id="hand"></div>
+  <svg id="fx"></svg>
+</div>
+
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+<div id="over"><div class="box" id="overBox"></div></div>
+<div id="toast"></div>
+
+<script>(()=>{function e(e,t,n,r){Object.defineProperty(e,t,{get:n,set:r,enumerable:!0,configurable:!0})}function t(e){return e&&e.__esModule?e.default:e}class n{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let t=[],n=e.byteLength,r=Math.ceil(n/this.chunkedMTU),i=0,o=0;for(;o<n;){let s=Math.min(n,o+this.chunkedMTU),a=e.slice(o,s),c={__peerData:this._dataCount,n:i,data:a,total:r};t.push(c),o=s,i++}return this._dataCount++,t}}}class r{append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let t of this._parts)e.push(t);return function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e){let e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);n.set(e,r),r+=t.byteLength}return n}(e).buffer}constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}}function i(e){return new s(e).unpack()}function o(e){let t=new a,n=t.pack(e);return n instanceof Promise?n.then(()=>t.getBuffer()):t.getBuffer()}class s{unpack(){let e;let t=this.unpack_uint8();if(t<128)return t;if((224^t)<32)return(224^t)-32;if((e=160^t)<=15)return this.unpack_raw(e);if((e=176^t)<=15)return this.unpack_string(e);if((e=144^t)<=15)return this.unpack_array(e);if((e=128^t)<=15)return this.unpack_map(e);switch(t){case 192:return null;case 193:case 212:case 213:case 214:case 215:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 216:return e=this.unpack_uint16(),this.unpack_string(e);case 217:return e=this.unpack_uint32(),this.unpack_string(e);case 218:return e=this.unpack_uint16(),this.unpack_raw(e);case 219:return e=this.unpack_uint32(),this.unpack_raw(e);case 220:return e=this.unpack_uint16(),this.unpack_array(e);case 221:return e=this.unpack_uint32(),this.unpack_array(e);case 222:return e=this.unpack_uint16(),this.unpack_map(e);case 223:return e=this.unpack_uint32(),this.unpack_map(e)}}unpack_uint8(){let e=255&this.dataView[this.index];return this.index++,e}unpack_uint16(){let e=this.read(2),t=(255&e[0])*256+(255&e[1]);return this.index+=2,t}unpack_uint32(){let e=this.read(4),t=((256*e[0]+e[1])*256+e[2])*256+e[3];return this.index+=4,t}unpack_uint64(){let e=this.read(8),t=((((((256*e[0]+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,t}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<2147483648?e:e-4294967296}unpack_int64(){let e=this.unpack_uint64();return e<0x7fffffffffffffff?e:e-18446744073709552e3}unpack_raw(e){if(this.length<this.index+e)throw Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let t=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,t}unpack_string(e){let t,n;let r=this.read(e),i=0,o="";for(;i<e;)(t=r[i])<160?(n=t,i++):(192^t)<32?(n=(31&t)<<6|63&r[i+1],i+=2):(224^t)<16?(n=(15&t)<<12|(63&r[i+1])<<6|63&r[i+2],i+=3):(n=(7&t)<<18|(63&r[i+1])<<12|(63&r[i+2])<<6|63&r[i+3],i+=4),o+=String.fromCodePoint(n);return this.index+=e,o}unpack_array(e){let t=Array(e);for(let n=0;n<e;n++)t[n]=this.unpack();return t}unpack_map(e){let t={};for(let n=0;n<e;n++)t[this.unpack()]=this.unpack();return t}unpack_float(){let e=this.unpack_uint32();return(0==e>>31?1:-1)*(8388607&e|8388608)*2**((e>>23&255)-127-23)}unpack_double(){let e=this.unpack_uint32(),t=this.unpack_uint32(),n=(e>>20&2047)-1023;return(0==e>>31?1:-1)*((1048575&e|1048576)*2**(n-20)+t*2**(n-52))}read(e){let t=this.index;if(t+e<=this.length)return this.dataView.subarray(t,t+e);throw Error("BinaryPackFailure: read index out of range")}constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}}class a{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if("string"==typeof e)this.pack_string(e);else if("number"==typeof e)Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if("boolean"==typeof e)!0===e?this._bufferBuilder.append(195):!1===e&&this._bufferBuilder.append(194);else if(void 0===e)this._bufferBuilder.append(192);else if("object"==typeof e){if(null===e)this._bufferBuilder.append(192);else{let t=e.constructor;if(e instanceof Array){let t=this.pack_array(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e)this.pack_bin(new Uint8Array(e.buffer,e.byteOffset,e.byteLength));else if(e instanceof Date)this.pack_string(e.toString());else if(e instanceof Blob)return e.arrayBuffer().then(e=>{this.pack_bin(new Uint8Array(e)),this._bufferBuilder.flush()});else if(t==Object||t.toString().startsWith("class")){let t=this.pack_object(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else throw Error(`Type "${t.toString()}" not yet supported`)}}else throw Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let t=e.length;if(t<=15)this.pack_uint8(160+t);else if(t<=65535)this._bufferBuilder.append(218),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(219),this.pack_uint32(t);else throw Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let t=this._textEncoder.encode(e),n=t.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(217),this.pack_uint32(n);else throw Error("Invalid length");this._bufferBuilder.append_buffer(t)}pack_array(e){let t=e.length;if(t<=15)this.pack_uint8(144+t);else if(t<=65535)this._bufferBuilder.append(220),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(221),this.pack_uint32(t);else throw Error("Invalid length");let n=r=>{if(r<t){let t=this.pack(e[r]);return t instanceof Promise?t.then(()=>n(r+1)):n(r+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(255&e);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=4294967295)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-2147483648&&e<=2147483647)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-0x8000000000000000&&e<=0x7fffffffffffffff)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=18446744073709552e3)this._bufferBuilder.append(207),this.pack_uint64(e);else throw Error("Invalid integer")}pack_double(e){let t=0;e<0&&(t=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),r=Math.floor((e/2**n-1)*4503599627370496),i=t<<31|n+1023<<20|r/4294967296&1048575;this._bufferBuilder.append(203),this.pack_int32(i),this.pack_int32(r%4294967296)}pack_object(e){let t=Object.keys(e),n=t.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(223),this.pack_uint32(n);else throw Error("Invalid length");let r=n=>{if(n<t.length){let i=t[n];if(e.hasOwnProperty(i)){this.pack(i);let t=this.pack(e[i]);if(t instanceof Promise)return t.then(()=>r(n+1))}return r(n+1)}};return r(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(255&e)}pack_uint32(e){let t=4294967295&e;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t)}pack_uint64(e){let t=e/4294967296,n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}pack_int8(e){this._bufferBuilder.append(255&e)}pack_int16(e){this._bufferBuilder.append((65280&e)>>8),this._bufferBuilder.append(255&e)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((16711680&e)>>>16),this._bufferBuilder.append((65280&e)>>>8),this._bufferBuilder.append(255&e)}pack_int64(e){let t=Math.floor(e/4294967296),n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}constructor(){this._bufferBuilder=new r,this._textEncoder=new TextEncoder}}let c=!0,l=!0;function p(e,t,n){let r=e.match(t);return r&&r.length>=n&&parseInt(r[n],10)}function d(e,t,n){if(!e.RTCPeerConnection)return;let r=e.RTCPeerConnection.prototype,i=r.addEventListener;r.addEventListener=function(e,r){if(e!==t)return i.apply(this,arguments);let o=e=>{let t=n(e);t&&(r.handleEvent?r.handleEvent(t):r(t))};return this._eventMap=this._eventMap||{},this._eventMap[t]||(this._eventMap[t]=new Map),this._eventMap[t].set(r,o),i.apply(this,[e,o])};let o=r.removeEventListener;r.removeEventListener=function(e,n){if(e!==t||!this._eventMap||!this._eventMap[t]||!this._eventMap[t].has(n))return o.apply(this,arguments);let r=this._eventMap[t].get(n);return this._eventMap[t].delete(n),0===this._eventMap[t].size&&delete this._eventMap[t],0===Object.keys(this._eventMap).length&&delete this._eventMap,o.apply(this,[e,r])},Object.defineProperty(r,"on"+t,{get(){return this["_on"+t]},set(e){this["_on"+t]&&(this.removeEventListener(t,this["_on"+t]),delete this["_on"+t]),e&&this.addEventListener(t,this["_on"+t]=e)},enumerable:!0,configurable:!0})}function h(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(c=e,e?"adapter.js logging disabled":"adapter.js logging enabled")}function u(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(l=!e,"adapter.js deprecation warnings "+(e?"disabled":"enabled"))}function f(){"object"!=typeof window||c||"undefined"==typeof console||"function"!=typeof console.log||console.log.apply(console,arguments)}function m(e,t){l&&console.warn(e+" is deprecated, please use "+t+" instead.")}function g(e){return"[object Object]"===Object.prototype.toString.call(e)}function y(e,t,n){let r=n?"outbound-rtp":"inbound-rtp",i=new Map;if(null===t)return i;let o=[];return e.forEach(e=>{"track"===e.type&&e.trackIdentifier===t.id&&o.push(e)}),o.forEach(t=>{e.forEach(n=>{n.type===r&&n.trackId===t.id&&function e(t,n,r){!n||r.has(n.id)||(r.set(n.id,n),Object.keys(n).forEach(i=>{i.endsWith("Id")?e(t,t.get(n[i]),r):i.endsWith("Ids")&&n[i].forEach(n=>{e(t,t.get(n),r)})}))}(e,n,i)})}),i}var _,C,b,v,k,T,S,R,P,w,E,D,x,I,M,O,j={};function L(e,t){let n=e&&e.navigator;if(!n.mediaDevices)return;let r=function(e){if("object"!=typeof e||e.mandatory||e.optional)return e;let t={};return Object.keys(e).forEach(n=>{if("require"===n||"advanced"===n||"mediaSource"===n)return;let r="object"==typeof e[n]?e[n]:{ideal:e[n]};void 0!==r.exact&&"number"==typeof r.exact&&(r.min=r.max=r.exact);let i=function(e,t){return e?e+t.charAt(0).toUpperCase()+t.slice(1):"deviceId"===t?"sourceId":t};if(void 0!==r.ideal){t.optional=t.optional||[];let e={};"number"==typeof r.ideal?(e[i("min",n)]=r.ideal,t.optional.push(e),(e={})[i("max",n)]=r.ideal):e[i("",n)]=r.ideal,t.optional.push(e)}void 0!==r.exact&&"number"!=typeof r.exact?(t.mandatory=t.mandatory||{},t.mandatory[i("",n)]=r.exact):["min","max"].forEach(e=>{void 0!==r[e]&&(t.mandatory=t.mandatory||{},t.mandatory[i(e,n)]=r[e])})}),e.advanced&&(t.optional=(t.optional||[]).concat(e.advanced)),t},i=function(e,i){if(t.version>=61)return i(e);if((e=JSON.parse(JSON.stringify(e)))&&"object"==typeof e.audio){let t=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])};t((e=JSON.parse(JSON.stringify(e))).audio,"autoGainControl","googAutoGainControl"),t(e.audio,"noiseSuppression","googNoiseSuppression"),e.audio=r(e.audio)}if(e&&"object"==typeof e.video){let o=e.video.facingMode;o=o&&("object"==typeof o?o:{ideal:o});let s=t.version<66;if(o&&("user"===o.exact||"environment"===o.exact||"user"===o.ideal||"environment"===o.ideal)&&!(n.mediaDevices.getSupportedConstraints&&n.mediaDevices.getSupportedConstraints().facingMode&&!s)){let t;if(delete e.video.facingMode,"environment"===o.exact||"environment"===o.ideal?t=["back","rear"]:("user"===o.exact||"user"===o.ideal)&&(t=["front"]),t)return n.mediaDevices.enumerateDevices().then(n=>{let s=(n=n.filter(e=>"videoinput"===e.kind)).find(e=>t.some(t=>e.label.toLowerCase().includes(t)));return!s&&n.length&&t.includes("back")&&(s=n[n.length-1]),s&&(e.video.deviceId=o.exact?{exact:s.deviceId}:{ideal:s.deviceId}),e.video=r(e.video),f("chrome: "+JSON.stringify(e)),i(e)})}e.video=r(e.video)}return f("chrome: "+JSON.stringify(e)),i(e)},o=function(e){return t.version>=64?e:{name:({PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"})[e.name]||e.name,message:e.message,constraint:e.constraint||e.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}};if(n.getUserMedia=(function(e,t,r){i(e,e=>{n.webkitGetUserMedia(e,t,e=>{r&&r(o(e))})})}).bind(n),n.mediaDevices.getUserMedia){let e=n.mediaDevices.getUserMedia.bind(n.mediaDevices);n.mediaDevices.getUserMedia=function(t){return i(t,t=>e(t).then(e=>{if(t.audio&&!e.getAudioTracks().length||t.video&&!e.getVideoTracks().length)throw e.getTracks().forEach(e=>{e.stop()}),new DOMException("","NotFoundError");return e},e=>Promise.reject(o(e))))}}}function A(e){e.MediaStream=e.MediaStream||e.webkitMediaStream}function B(e){if("object"!=typeof e||!e.RTCPeerConnection||"ontrack"in e.RTCPeerConnection.prototype)d(e,"track",e=>(e.transceiver||Object.defineProperty(e,"transceiver",{value:{receiver:e.receiver}}),e));else{Object.defineProperty(e.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(e){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=e)},enumerable:!0,configurable:!0});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=t=>{t.stream.addEventListener("addtrack",n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.track.id):{track:n.track};let i=new Event("track");i.track=n.track,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)}),t.stream.getTracks().forEach(n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.id):{track:n};let i=new Event("track");i.track=n,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)})},this.addEventListener("addstream",this._ontrackpoly)),t.apply(this,arguments)}}}function F(e){if("object"==typeof e&&e.RTCPeerConnection&&!("getSenders"in e.RTCPeerConnection.prototype)&&"createDTMFSender"in e.RTCPeerConnection.prototype){let t=function(e,t){return{track:t,get dtmf(){return void 0===this._dtmf&&("audio"===t.kind?this._dtmf=e.createDTMFSender(t):this._dtmf=null),this._dtmf},_pc:e}};if(!e.RTCPeerConnection.prototype.getSenders){e.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let n=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,r){let i=n.apply(this,arguments);return i||(i=t(this,e),this._senders.push(i)),i};let r=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){r.apply(this,arguments);let t=this._senders.indexOf(e);-1!==t&&this._senders.splice(t,1)}}let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._senders=this._senders||[],n.apply(this,[e]),e.getTracks().forEach(e=>{this._senders.push(t(this,e))})};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){this._senders=this._senders||[],r.apply(this,[e]),e.getTracks().forEach(e=>{let t=this._senders.find(t=>t.track===e);t&&this._senders.splice(this._senders.indexOf(t),1)})}}else if("object"==typeof e&&e.RTCPeerConnection&&"getSenders"in e.RTCPeerConnection.prototype&&"createDTMFSender"in e.RTCPeerConnection.prototype&&e.RTCRtpSender&&!("dtmf"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e},Object.defineProperty(e.RTCRtpSender.prototype,"dtmf",{get(){return void 0===this._dtmf&&("audio"===this.track.kind?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function U(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender&&e.RTCRtpReceiver))return;if(!("getStats"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!0))}}if(!("getStats"in e.RTCRtpReceiver.prototype)){let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!1))}}if(!("getStats"in e.RTCRtpSender.prototype&&"getStats"in e.RTCRtpReceiver.prototype))return;let t=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof e.MediaStreamTrack){let e,t,n;let r=arguments[0];return(this.getSenders().forEach(t=>{t.track===r&&(e?n=!0:e=t)}),this.getReceivers().forEach(e=>(e.track===r&&(t?n=!0:t=e),e.track===r)),n||e&&t)?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):e?e.getStats():t?t.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return t.apply(this,arguments)}}function z(e){e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(e=>this._shimmedLocalStreams[e][0])};let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,n){if(!n)return t.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let r=t.apply(this,arguments);return this._shimmedLocalStreams[n.id]?-1===this._shimmedLocalStreams[n.id].indexOf(r)&&this._shimmedLocalStreams[n.id].push(r):this._shimmedLocalStreams[n.id]=[n,r],r};let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._shimmedLocalStreams=this._shimmedLocalStreams||{},e.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")});let t=this.getSenders();n.apply(this,arguments);let r=this.getSenders().filter(e=>-1===t.indexOf(e));this._shimmedLocalStreams[e.id]=[e].concat(r)};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[e.id],r.apply(this,arguments)};let i=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},e&&Object.keys(this._shimmedLocalStreams).forEach(t=>{let n=this._shimmedLocalStreams[t].indexOf(e);-1!==n&&this._shimmedLocalStreams[t].splice(n,1),1===this._shimmedLocalStreams[t].length&&delete this._shimmedLocalStreams[t]}),i.apply(this,arguments)}}function N(e,t){if(!e.RTCPeerConnection)return;if(e.RTCPeerConnection.prototype.addTrack&&t.version>=65)return z(e);let n=e.RTCPeerConnection.prototype.getLocalStreams;e.RTCPeerConnection.prototype.getLocalStreams=function(){let e=n.apply(this);return this._reverseStreams=this._reverseStreams||{},e.map(e=>this._reverseStreams[e.id])};let r=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(t){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},t.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[t.id]){let n=new e.MediaStream(t.getTracks());this._streams[t.id]=n,this._reverseStreams[n.id]=t,t=n}r.apply(this,[t])};let i=e.RTCPeerConnection.prototype.removeStream;function o(e,t){let n=t.sdp;return Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(i.id,"g"),r.id)}),new RTCSessionDescription({type:t.type,sdp:n})}e.RTCPeerConnection.prototype.removeStream=function(e){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[e.id]||e]),delete this._reverseStreams[this._streams[e.id]?this._streams[e.id].id:e.id],delete this._streams[e.id]},e.RTCPeerConnection.prototype.addTrack=function(t,n){if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let r=[].slice.call(arguments,1);if(1!==r.length||!r[0].getTracks().find(e=>e===t))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(e=>e.track===t))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let i=this._streams[n.id];if(i)i.addTrack(t),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let r=new e.MediaStream([t]);this._streams[n.id]=r,this._reverseStreams[r.id]=n,this.addStream(r)}return this.getSenders().find(e=>e.track===t)},["createOffer","createAnswer"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){let e=arguments,t=arguments.length&&"function"==typeof arguments[0];return t?n.apply(this,[t=>{let n=o(this,t);e[0].apply(null,[n])},t=>{e[1]&&e[1].apply(null,t)},arguments[2]]):n.apply(this,arguments).then(e=>o(this,e))}})[t]});let s=e.RTCPeerConnection.prototype.setLocalDescription;e.RTCPeerConnection.prototype.setLocalDescription=function(){var e,t;let n;return arguments.length&&arguments[0].type&&(arguments[0]=(e=this,t=arguments[0],n=t.sdp,Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(r.id,"g"),i.id)}),new RTCSessionDescription({type:t.type,sdp:n}))),s.apply(this,arguments)};let a=Object.getOwnPropertyDescriptor(e.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(e.RTCPeerConnection.prototype,"localDescription",{get(){let e=a.get.apply(this);return""===e.type?e:o(this,e)}}),e.RTCPeerConnection.prototype.removeTrack=function(e){let t;if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!e._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(e._pc!==this)throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{},Object.keys(this._streams).forEach(n=>{this._streams[n].getTracks().find(t=>e.track===t)&&(t=this._streams[n])}),t&&(1===t.getTracks().length?this.removeStream(this._reverseStreams[t.id]):t.removeTrack(e.track),this.dispatchEvent(new Event("negotiationneeded")))}}function $(e,t){!e.RTCPeerConnection&&e.webkitRTCPeerConnection&&(e.RTCPeerConnection=e.webkitRTCPeerConnection),e.RTCPeerConnection&&t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]})}function J(e,t){d(e,"negotiationneeded",e=>{let n=e.target;if(!(t.version<72)&&(!n.getConfiguration||"plan-b"!==n.getConfiguration().sdpSemantics)||"stable"===n.signalingState)return e})}e(j,"shimMediaStream",()=>A),e(j,"shimOnTrack",()=>B),e(j,"shimGetSendersWithDtmf",()=>F),e(j,"shimSenderReceiverGetStats",()=>U),e(j,"shimAddTrackRemoveTrackWithNative",()=>z),e(j,"shimAddTrackRemoveTrack",()=>N),e(j,"shimPeerConnection",()=>$),e(j,"fixNegotiationNeeded",()=>J),e(j,"shimGetUserMedia",()=>L);var V={};function G(e,t){let n=e&&e.navigator,r=e&&e.MediaStreamTrack;if(n.getUserMedia=function(e,t,r){m("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),n.mediaDevices.getUserMedia(e).then(t,r)},!(t.version>55&&"autoGainControl"in n.mediaDevices.getSupportedConstraints())){let e=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])},t=n.mediaDevices.getUserMedia.bind(n.mediaDevices);if(n.mediaDevices.getUserMedia=function(n){return"object"==typeof n&&"object"==typeof n.audio&&(e((n=JSON.parse(JSON.stringify(n))).audio,"autoGainControl","mozAutoGainControl"),e(n.audio,"noiseSuppression","mozNoiseSuppression")),t(n)},r&&r.prototype.getSettings){let t=r.prototype.getSettings;r.prototype.getSettings=function(){let n=t.apply(this,arguments);return e(n,"mozAutoGainControl","autoGainControl"),e(n,"mozNoiseSuppression","noiseSuppression"),n}}if(r&&r.prototype.applyConstraints){let t=r.prototype.applyConstraints;r.prototype.applyConstraints=function(n){return"audio"===this.kind&&"object"==typeof n&&(e(n=JSON.parse(JSON.stringify(n)),"autoGainControl","mozAutoGainControl"),e(n,"noiseSuppression","mozNoiseSuppression")),t.apply(this,[n])}}}}function W(e,t){e.navigator.mediaDevices&&"getDisplayMedia"in e.navigator.mediaDevices||!e.navigator.mediaDevices||(e.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let e=new DOMException("getDisplayMedia without video constraints is undefined");return e.name="NotFoundError",e.code=8,Promise.reject(e)}return!0===n.video?n.video={mediaSource:t}:n.video.mediaSource=t,e.navigator.mediaDevices.getUserMedia(n)})}function H(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function Y(e,t){if("object"!=typeof e||!(e.RTCPeerConnection||e.mozRTCPeerConnection))return;!e.RTCPeerConnection&&e.mozRTCPeerConnection&&(e.RTCPeerConnection=e.mozRTCPeerConnection),t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]});let n={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},r=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){let[e,i,o]=arguments;return r.apply(this,[e||null]).then(e=>{if(t.version<53&&!i)try{e.forEach(e=>{e.type=n[e.type]||e.type})}catch(t){if("TypeError"!==t.name)throw t;e.forEach((t,r)=>{e.set(r,Object.assign({},t,{type:n[t.type]||t.type}))})}return e}).then(i,o)}}function K(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpSender.prototype)return;let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function X(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpReceiver.prototype)return;let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function q(e){!e.RTCPeerConnection||"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){m("removeStream","removeTrack"),this.getSenders().forEach(t=>{t.track&&e.getTracks().includes(t.track)&&this.removeTrack(t)})})}function Q(e){e.DataChannel&&!e.RTCDataChannel&&(e.RTCDataChannel=e.DataChannel)}function Z(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.addTransceiver;t&&(e.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let e=arguments[1]&&arguments[1].sendEncodings;void 0===e&&(e=[]);let n=(e=[...e]).length>0;n&&e.forEach(e=>{if("rid"in e&&!/^[a-z0-9]{0,16}$/i.test(e.rid))throw TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in e&&!(parseFloat(e.scaleResolutionDownBy)>=1))throw RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in e&&!(parseFloat(e.maxFramerate)>=0))throw RangeError("max_framerate must be >= 0.0")});let r=t.apply(this,arguments);if(n){let{sender:t}=r,n=t.getParameters();"encodings"in n&&(1!==n.encodings.length||0!==Object.keys(n.encodings[0]).length)||(n.encodings=e,t.sendEncodings=e,this.setParametersPromises.push(t.setParameters(n).then(()=>{delete t.sendEncodings}).catch(()=>{delete t.sendEncodings})))}return r})}function ee(e){if(!("object"==typeof e&&e.RTCRtpSender))return;let t=e.RTCRtpSender.prototype.getParameters;t&&(e.RTCRtpSender.prototype.getParameters=function(){let e=t.apply(this,arguments);return"encodings"in e||(e.encodings=[].concat(this.sendEncodings||[{}])),e})}function et(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}function en(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createAnswer;e.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}e(V,"shimOnTrack",()=>H),e(V,"shimPeerConnection",()=>Y),e(V,"shimSenderGetStats",()=>K),e(V,"shimReceiverGetStats",()=>X),e(V,"shimRemoveStream",()=>q),e(V,"shimRTCDataChannel",()=>Q),e(V,"shimAddTransceiver",()=>Z),e(V,"shimGetParameters",()=>ee),e(V,"shimCreateOffer",()=>et),e(V,"shimCreateAnswer",()=>en),e(V,"shimGetUserMedia",()=>G),e(V,"shimGetDisplayMedia",()=>W);var er={};function ei(e){if("object"==typeof e&&e.RTCPeerConnection){if("getLocalStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in e.RTCPeerConnection.prototype)){let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addStream=function(e){this._localStreams||(this._localStreams=[]),this._localStreams.includes(e)||this._localStreams.push(e),e.getAudioTracks().forEach(n=>t.call(this,n,e)),e.getVideoTracks().forEach(n=>t.call(this,n,e))},e.RTCPeerConnection.prototype.addTrack=function(e,...n){return n&&n.forEach(e=>{this._localStreams?this._localStreams.includes(e)||this._localStreams.push(e):this._localStreams=[e]}),t.apply(this,arguments)}}"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){this._localStreams||(this._localStreams=[]);let t=this._localStreams.indexOf(e);if(-1===t)return;this._localStreams.splice(t,1);let n=e.getTracks();this.getSenders().forEach(e=>{n.includes(e.track)&&this.removeTrack(e)})})}}function eo(e){if("object"==typeof e&&e.RTCPeerConnection&&("getRemoteStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in e.RTCPeerConnection.prototype))){Object.defineProperty(e.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(e){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=e),this.addEventListener("track",this._onaddstreampoly=e=>{e.streams.forEach(e=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(e))return;this._remoteStreams.push(e);let t=new Event("addstream");t.stream=e,this.dispatchEvent(t)})})}});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){let e=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(t){t.streams.forEach(t=>{if(e._remoteStreams||(e._remoteStreams=[]),e._remoteStreams.indexOf(t)>=0)return;e._remoteStreams.push(t);let n=new Event("addstream");n.stream=t,e.dispatchEvent(n)})}),t.apply(e,arguments)}}}function es(e){if("object"!=typeof e||!e.RTCPeerConnection)return;let t=e.RTCPeerConnection.prototype,n=t.createOffer,r=t.createAnswer,i=t.setLocalDescription,o=t.setRemoteDescription,s=t.addIceCandidate;t.createOffer=function(e,t){let r=arguments.length>=2?arguments[2]:arguments[0],i=n.apply(this,[r]);return t?(i.then(e,t),Promise.resolve()):i},t.createAnswer=function(e,t){let n=arguments.length>=2?arguments[2]:arguments[0],i=r.apply(this,[n]);return t?(i.then(e,t),Promise.resolve()):i};let a=function(e,t,n){let r=i.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r};t.setLocalDescription=a,a=function(e,t,n){let r=o.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.setRemoteDescription=a,a=function(e,t,n){let r=s.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.addIceCandidate=a}function ea(e){let t=e&&e.navigator;if(t.mediaDevices&&t.mediaDevices.getUserMedia){let e=t.mediaDevices,n=e.getUserMedia.bind(e);t.mediaDevices.getUserMedia=e=>n(ec(e))}!t.getUserMedia&&t.mediaDevices&&t.mediaDevices.getUserMedia&&(t.getUserMedia=(function(e,n,r){t.mediaDevices.getUserMedia(e).then(n,r)}).bind(t))}function ec(e){return e&&void 0!==e.video?Object.assign({},e,{video:function e(t){return g(t)?Object.keys(t).reduce(function(n,r){let i=g(t[r]),o=i?e(t[r]):t[r],s=i&&!Object.keys(o).length;return void 0===o||s?n:Object.assign(n,{[r]:o})},{}):t}(e.video)}):e}function el(e){if(!e.RTCPeerConnection)return;let t=e.RTCPeerConnection;e.RTCPeerConnection=function(e,n){if(e&&e.iceServers){let t=[];for(let n=0;n<e.iceServers.length;n++){let r=e.iceServers[n];void 0===r.urls&&r.url?(m("RTCIceServer.url","RTCIceServer.urls"),(r=JSON.parse(JSON.stringify(r))).urls=r.url,delete r.url,t.push(r)):t.push(e.iceServers[n])}e.iceServers=t}return new t(e,n)},e.RTCPeerConnection.prototype=t.prototype,"generateCertificate"in t&&Object.defineProperty(e.RTCPeerConnection,"generateCertificate",{get:()=>t.generateCertificate})}function ep(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function ed(e){let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(e){if(e){void 0!==e.offerToReceiveAudio&&(e.offerToReceiveAudio=!!e.offerToReceiveAudio);let t=this.getTransceivers().find(e=>"audio"===e.receiver.track.kind);!1===e.offerToReceiveAudio&&t?"sendrecv"===t.direction?t.setDirection?t.setDirection("sendonly"):t.direction="sendonly":"recvonly"===t.direction&&(t.setDirection?t.setDirection("inactive"):t.direction="inactive"):!0!==e.offerToReceiveAudio||t||this.addTransceiver("audio",{direction:"recvonly"}),void 0!==e.offerToReceiveVideo&&(e.offerToReceiveVideo=!!e.offerToReceiveVideo);let n=this.getTransceivers().find(e=>"video"===e.receiver.track.kind);!1===e.offerToReceiveVideo&&n?"sendrecv"===n.direction?n.setDirection?n.setDirection("sendonly"):n.direction="sendonly":"recvonly"===n.direction&&(n.setDirection?n.setDirection("inactive"):n.direction="inactive"):!0!==e.offerToReceiveVideo||n||this.addTransceiver("video",{direction:"recvonly"})}return t.apply(this,arguments)}}function eh(e){"object"!=typeof e||e.AudioContext||(e.AudioContext=e.webkitAudioContext)}e(er,"shimLocalStreamsAPI",()=>ei),e(er,"shimRemoteStreamsAPI",()=>eo),e(er,"shimCallbacksAPI",()=>es),e(er,"shimGetUserMedia",()=>ea),e(er,"shimConstraints",()=>ec),e(er,"shimRTCIceServerUrls",()=>el),e(er,"shimTrackEventTransceiver",()=>ep),e(er,"shimCreateOfferLegacy",()=>ed),e(er,"shimAudioContext",()=>eh);var eu={};e(eu,"shimRTCIceCandidate",()=>eg),e(eu,"shimRTCIceCandidateRelayProtocol",()=>ey),e(eu,"shimMaxMessageSize",()=>e_),e(eu,"shimSendThrowTypeError",()=>eC),e(eu,"shimConnectionState",()=>eb),e(eu,"removeExtmapAllowMixed",()=>ev),e(eu,"shimAddIceCandidateNullOrEmpty",()=>ek),e(eu,"shimParameterlessSetLocalDescription",()=>eT);var ef={};let em={};function eg(e){if(!e.RTCIceCandidate||e.RTCIceCandidate&&"foundation"in e.RTCIceCandidate.prototype)return;let n=e.RTCIceCandidate;e.RTCIceCandidate=function(e){if("object"==typeof e&&e.candidate&&0===e.candidate.indexOf("a=")&&((e=JSON.parse(JSON.stringify(e))).candidate=e.candidate.substring(2)),e.candidate&&e.candidate.length){let r=new n(e),i=t(ef).parseCandidate(e.candidate);for(let e in i)e in r||Object.defineProperty(r,e,{value:i[e]});return r.toJSON=function(){return{candidate:r.candidate,sdpMid:r.sdpMid,sdpMLineIndex:r.sdpMLineIndex,usernameFragment:r.usernameFragment}},r}return new n(e)},e.RTCIceCandidate.prototype=n.prototype,d(e,"icecandidate",t=>(t.candidate&&Object.defineProperty(t,"candidate",{value:new e.RTCIceCandidate(t.candidate),writable:"false"}),t))}function ey(e){!e.RTCIceCandidate||e.RTCIceCandidate&&"relayProtocol"in e.RTCIceCandidate.prototype||d(e,"icecandidate",e=>{if(e.candidate){let n=t(ef).parseCandidate(e.candidate.candidate);"relay"===n.type&&(e.candidate.relayProtocol=({0:"tls",1:"tcp",2:"udp"})[n.priority>>24])}return e})}function e_(e,n){if(!e.RTCPeerConnection)return;"sctp"in e.RTCPeerConnection.prototype||Object.defineProperty(e.RTCPeerConnection.prototype,"sctp",{get(){return void 0===this._sctp?null:this._sctp}});let r=function(e){if(!e||!e.sdp)return!1;let n=t(ef).splitSections(e.sdp);return n.shift(),n.some(e=>{let n=t(ef).parseMLine(e);return n&&"application"===n.kind&&-1!==n.protocol.indexOf("SCTP")})},i=function(e){let t=e.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(null===t||t.length<2)return -1;let n=parseInt(t[1],10);return n!=n?-1:n},o=function(e){let t=65536;return"firefox"===n.browser&&(t=n.version<57?-1===e?16384:2147483637:n.version<60?57===n.version?65535:65536:2147483637),t},s=function(e,r){let i=65536;"firefox"===n.browser&&57===n.version&&(i=65535);let o=t(ef).matchPrefix(e.sdp,"a=max-message-size:");return o.length>0?i=parseInt(o[0].substring(19),10):"firefox"===n.browser&&-1!==r&&(i=2147483637),i},a=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,"chrome"===n.browser&&n.version>=76){let{sdpSemantics:e}=this.getConfiguration();"plan-b"===e&&Object.defineProperty(this,"sctp",{get(){return void 0===this._sctp?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let e;let t=i(arguments[0]),n=o(t),r=s(arguments[0],t);e=0===n&&0===r?Number.POSITIVE_INFINITY:0===n||0===r?Math.max(n,r):Math.min(n,r);let a={};Object.defineProperty(a,"maxMessageSize",{get:()=>e}),this._sctp=a}return a.apply(this,arguments)}}function eC(e){if(!(e.RTCPeerConnection&&"createDataChannel"in e.RTCPeerConnection.prototype))return;function t(e,t){let n=e.send;e.send=function(){let r=arguments[0],i=r.length||r.size||r.byteLength;if("open"===e.readyState&&t.sctp&&i>t.sctp.maxMessageSize)throw TypeError("Message too large (can send a maximum of "+t.sctp.maxMessageSize+" bytes)");return n.apply(e,arguments)}}let n=e.RTCPeerConnection.prototype.createDataChannel;e.RTCPeerConnection.prototype.createDataChannel=function(){let e=n.apply(this,arguments);return t(e,this),e},d(e,"datachannel",e=>(t(e.channel,e.target),e))}function eb(e){if(!e.RTCPeerConnection||"connectionState"in e.RTCPeerConnection.prototype)return;let t=e.RTCPeerConnection.prototype;Object.defineProperty(t,"connectionState",{get(){return({completed:"connected",checking:"connecting"})[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(t,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(e){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),e&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=e)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(e=>{let n=t[e];t[e]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=e=>{let t=e.target;if(t._lastConnectionState!==t.connectionState){t._lastConnectionState=t.connectionState;let n=new Event("connectionstatechange",e);t.dispatchEvent(n)}return e},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function ev(e,t){if(!e.RTCPeerConnection||"chrome"===t.browser&&t.version>=71||"safari"===t.browser&&t.version>=605)return;let n=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(t){if(t&&t.sdp&&-1!==t.sdp.indexOf("\na=extmap-allow-mixed")){let n=t.sdp.split("\n").filter(e=>"a=extmap-allow-mixed"!==e.trim()).join("\n");e.RTCSessionDescription&&t instanceof e.RTCSessionDescription?arguments[0]=new e.RTCSessionDescription({type:t.type,sdp:n}):t.sdp=n}return n.apply(this,arguments)}}function ek(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.addIceCandidate;n&&0!==n.length&&(e.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?("chrome"===t.browser&&t.version<78||"firefox"===t.browser&&t.version<68||"safari"===t.browser)&&arguments[0]&&""===arguments[0].candidate?Promise.resolve():n.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function eT(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.setLocalDescription;n&&0!==n.length&&(e.RTCPeerConnection.prototype.setLocalDescription=function(){let e=arguments[0]||{};if("object"!=typeof e||e.type&&e.sdp)return n.apply(this,arguments);if(!(e={type:e.type,sdp:e.sdp}).type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":e.type="offer";break;default:e.type="answer"}return e.sdp||"offer"!==e.type&&"answer"!==e.type?n.apply(this,[e]):("offer"===e.type?this.createOffer:this.createAnswer).apply(this).then(e=>n.apply(this,[e]))})}em.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)},em.localCName=em.generateIdentifier(),em.splitLines=function(e){return e.trim().split("\n").map(e=>e.trim())},em.splitSections=function(e){return e.split("\nm=").map((e,t)=>(t>0?"m="+e:e).trim()+"\r\n")},em.getDescription=function(e){let t=em.splitSections(e);return t&&t[0]},em.getMediaSections=function(e){let t=em.splitSections(e);return t.shift(),t},em.matchPrefix=function(e,t){return em.splitLines(e).filter(e=>0===e.indexOf(t))},em.parseCandidate=function(e){let t;let n={foundation:(t=0===e.indexOf("a=candidate:")?e.substring(12).split(" "):e.substring(10).split(" "))[0],component:{1:"rtp",2:"rtcp"}[t[1]]||t[1],protocol:t[2].toLowerCase(),priority:parseInt(t[3],10),ip:t[4],address:t[4],port:parseInt(t[5],10),type:t[7]};for(let e=8;e<t.length;e+=2)switch(t[e]){case"raddr":n.relatedAddress=t[e+1];break;case"rport":n.relatedPort=parseInt(t[e+1],10);break;case"tcptype":n.tcpType=t[e+1];break;case"ufrag":n.ufrag=t[e+1],n.usernameFragment=t[e+1];break;default:void 0===n[t[e]]&&(n[t[e]]=t[e+1])}return n},em.writeCandidate=function(e){let t=[];t.push(e.foundation);let n=e.component;"rtp"===n?t.push(1):"rtcp"===n?t.push(2):t.push(n),t.push(e.protocol.toUpperCase()),t.push(e.priority),t.push(e.address||e.ip),t.push(e.port);let r=e.type;return t.push("typ"),t.push(r),"host"!==r&&e.relatedAddress&&e.relatedPort&&(t.push("raddr"),t.push(e.relatedAddress),t.push("rport"),t.push(e.relatedPort)),e.tcpType&&"tcp"===e.protocol.toLowerCase()&&(t.push("tcptype"),t.push(e.tcpType)),(e.usernameFragment||e.ufrag)&&(t.push("ufrag"),t.push(e.usernameFragment||e.ufrag)),"candidate:"+t.join(" ")},em.parseIceOptions=function(e){return e.substring(14).split(" ")},em.parseRtpMap=function(e){let t=e.substring(9).split(" "),n={payloadType:parseInt(t.shift(),10)};return t=t[0].split("/"),n.name=t[0],n.clockRate=parseInt(t[1],10),n.channels=3===t.length?parseInt(t[2],10):1,n.numChannels=n.channels,n},em.writeRtpMap=function(e){let t=e.payloadType;void 0!==e.preferredPayloadType&&(t=e.preferredPayloadType);let n=e.channels||e.numChannels||1;return"a=rtpmap:"+t+" "+e.name+"/"+e.clockRate+(1!==n?"/"+n:"")+"\r\n"},em.parseExtmap=function(e){let t=e.substring(9).split(" ");return{id:parseInt(t[0],10),direction:t[0].indexOf("/")>0?t[0].split("/")[1]:"sendrecv",uri:t[1],attributes:t.slice(2).join(" ")}},em.writeExtmap=function(e){return"a=extmap:"+(e.id||e.preferredId)+(e.direction&&"sendrecv"!==e.direction?"/"+e.direction:"")+" "+e.uri+(e.attributes?" "+e.attributes:"")+"\r\n"},em.parseFmtp=function(e){let t;let n={},r=e.substring(e.indexOf(" ")+1).split(";");for(let e=0;e<r.length;e++)n[(t=r[e].trim().split("="))[0].trim()]=t[1];return n},em.writeFmtp=function(e){let t="",n=e.payloadType;if(void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.parameters&&Object.keys(e.parameters).length){let r=[];Object.keys(e.parameters).forEach(t=>{void 0!==e.parameters[t]?r.push(t+"="+e.parameters[t]):r.push(t)}),t+="a=fmtp:"+n+" "+r.join(";")+"\r\n"}return t},em.parseRtcpFb=function(e){let t=e.substring(e.indexOf(" ")+1).split(" ");return{type:t.shift(),parameter:t.join(" ")}},em.writeRtcpFb=function(e){let t="",n=e.payloadType;return void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.rtcpFeedback&&e.rtcpFeedback.length&&e.rtcpFeedback.forEach(e=>{t+="a=rtcp-fb:"+n+" "+e.type+(e.parameter&&e.parameter.length?" "+e.parameter:"")+"\r\n"}),t},em.parseSsrcMedia=function(e){let t=e.indexOf(" "),n={ssrc:parseInt(e.substring(7,t),10)},r=e.indexOf(":",t);return r>-1?(n.attribute=e.substring(t+1,r),n.value=e.substring(r+1)):n.attribute=e.substring(t+1),n},em.parseSsrcGroup=function(e){let t=e.substring(13).split(" ");return{semantics:t.shift(),ssrcs:t.map(e=>parseInt(e,10))}},em.getMid=function(e){let t=em.matchPrefix(e,"a=mid:")[0];if(t)return t.substring(6)},em.parseFingerprint=function(e){let t=e.substring(14).split(" ");return{algorithm:t[0].toLowerCase(),value:t[1].toUpperCase()}},em.getDtlsParameters=function(e,t){return{role:"auto",fingerprints:em.matchPrefix(e+t,"a=fingerprint:").map(em.parseFingerprint)}},em.writeDtlsParameters=function(e,t){let n="a=setup:"+t+"\r\n";return e.fingerprints.forEach(e=>{n+="a=fingerprint:"+e.algorithm+" "+e.value+"\r\n"}),n},em.parseCryptoLine=function(e){let t=e.substring(9).split(" ");return{tag:parseInt(t[0],10),cryptoSuite:t[1],keyParams:t[2],sessionParams:t.slice(3)}},em.writeCryptoLine=function(e){return"a=crypto:"+e.tag+" "+e.cryptoSuite+" "+("object"==typeof e.keyParams?em.writeCryptoKeyParams(e.keyParams):e.keyParams)+(e.sessionParams?" "+e.sessionParams.join(" "):"")+"\r\n"},em.parseCryptoKeyParams=function(e){if(0!==e.indexOf("inline:"))return null;let t=e.substring(7).split("|");return{keyMethod:"inline",keySalt:t[0],lifeTime:t[1],mkiValue:t[2]?t[2].split(":")[0]:void 0,mkiLength:t[2]?t[2].split(":")[1]:void 0}},em.writeCryptoKeyParams=function(e){return e.keyMethod+":"+e.keySalt+(e.lifeTime?"|"+e.lifeTime:"")+(e.mkiValue&&e.mkiLength?"|"+e.mkiValue+":"+e.mkiLength:"")},em.getCryptoParameters=function(e,t){return em.matchPrefix(e+t,"a=crypto:").map(em.parseCryptoLine)},em.getIceParameters=function(e,t){let n=em.matchPrefix(e+t,"a=ice-ufrag:")[0],r=em.matchPrefix(e+t,"a=ice-pwd:")[0];return n&&r?{usernameFragment:n.substring(12),password:r.substring(10)}:null},em.writeIceParameters=function(e){let t="a=ice-ufrag:"+e.usernameFragment+"\r\na=ice-pwd:"+e.password+"\r\n";return e.iceLite&&(t+="a=ice-lite\r\n"),t},em.parseRtpParameters=function(e){let t={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=em.splitLines(e)[0].split(" ");t.profile=n[2];for(let r=3;r<n.length;r++){let i=n[r],o=em.matchPrefix(e,"a=rtpmap:"+i+" ")[0];if(o){let n=em.parseRtpMap(o),r=em.matchPrefix(e,"a=fmtp:"+i+" ");switch(n.parameters=r.length?em.parseFmtp(r[0]):{},n.rtcpFeedback=em.matchPrefix(e,"a=rtcp-fb:"+i+" ").map(em.parseRtcpFb),t.codecs.push(n),n.name.toUpperCase()){case"RED":case"ULPFEC":t.fecMechanisms.push(n.name.toUpperCase())}}}em.matchPrefix(e,"a=extmap:").forEach(e=>{t.headerExtensions.push(em.parseExtmap(e))});let r=em.matchPrefix(e,"a=rtcp-fb:* ").map(em.parseRtcpFb);return t.codecs.forEach(e=>{r.forEach(t=>{e.rtcpFeedback.find(e=>e.type===t.type&&e.parameter===t.parameter)||e.rtcpFeedback.push(t)})}),t},em.writeRtpDescription=function(e,t){let n="";n+="m="+e+" "+(t.codecs.length>0?"9":"0")+" "+(t.profile||"UDP/TLS/RTP/SAVPF")+" "+t.codecs.map(e=>void 0!==e.preferredPayloadType?e.preferredPayloadType:e.payloadType).join(" ")+"\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\n",t.codecs.forEach(e=>{n+=em.writeRtpMap(e)+em.writeFmtp(e)+em.writeRtcpFb(e)});let r=0;return t.codecs.forEach(e=>{e.maxptime>r&&(r=e.maxptime)}),r>0&&(n+="a=maxptime:"+r+"\r\n"),t.headerExtensions&&t.headerExtensions.forEach(e=>{n+=em.writeExtmap(e)}),n},em.parseRtpEncodingParameters=function(e){let t;let n=[],r=em.parseRtpParameters(e),i=-1!==r.fecMechanisms.indexOf("RED"),o=-1!==r.fecMechanisms.indexOf("ULPFEC"),s=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute),a=s.length>0&&s[0].ssrc,c=em.matchPrefix(e,"a=ssrc-group:FID").map(e=>e.substring(17).split(" ").map(e=>parseInt(e,10)));c.length>0&&c[0].length>1&&c[0][0]===a&&(t=c[0][1]),r.codecs.forEach(e=>{if("RTX"===e.name.toUpperCase()&&e.parameters.apt){let r={ssrc:a,codecPayloadType:parseInt(e.parameters.apt,10)};a&&t&&(r.rtx={ssrc:t}),n.push(r),i&&((r=JSON.parse(JSON.stringify(r))).fec={ssrc:a,mechanism:o?"red+ulpfec":"red"},n.push(r))}}),0===n.length&&a&&n.push({ssrc:a});let l=em.matchPrefix(e,"b=");return l.length&&(l=0===l[0].indexOf("b=TIAS:")?parseInt(l[0].substring(7),10):0===l[0].indexOf("b=AS:")?950*parseInt(l[0].substring(5),10)-16e3:void 0,n.forEach(e=>{e.maxBitrate=l})),n},em.parseRtcpParameters=function(e){let t={},n=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute)[0];n&&(t.cname=n.value,t.ssrc=n.ssrc);let r=em.matchPrefix(e,"a=rtcp-rsize");t.reducedSize=r.length>0,t.compound=0===r.length;let i=em.matchPrefix(e,"a=rtcp-mux");return t.mux=i.length>0,t},em.writeRtcpParameters=function(e){let t="";return e.reducedSize&&(t+="a=rtcp-rsize\r\n"),e.mux&&(t+="a=rtcp-mux\r\n"),void 0!==e.ssrc&&e.cname&&(t+="a=ssrc:"+e.ssrc+" cname:"+e.cname+"\r\n"),t},em.parseMsid=function(e){let t;let n=em.matchPrefix(e,"a=msid:");if(1===n.length)return{stream:(t=n[0].substring(7).split(" "))[0],track:t[1]};let r=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"msid"===e.attribute);if(r.length>0)return{stream:(t=r[0].value.split(" "))[0],track:t[1]}},em.parseSctpDescription=function(e){let t;let n=em.parseMLine(e),r=em.matchPrefix(e,"a=max-message-size:");r.length>0&&(t=parseInt(r[0].substring(19),10)),isNaN(t)&&(t=65536);let i=em.matchPrefix(e,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:n.fmt,maxMessageSize:t};let o=em.matchPrefix(e,"a=sctpmap:");if(o.length>0){let e=o[0].substring(10).split(" ");return{port:parseInt(e[0],10),protocol:e[1],maxMessageSize:t}}},em.writeSctpDescription=function(e,t){let n=[];return n="DTLS/SCTP"!==e.protocol?["m="+e.kind+" 9 "+e.protocol+" "+t.protocol+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctp-port:"+t.port+"\r\n"]:["m="+e.kind+" 9 "+e.protocol+" "+t.port+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctpmap:"+t.port+" "+t.protocol+" 65535\r\n"],void 0!==t.maxMessageSize&&n.push("a=max-message-size:"+t.maxMessageSize+"\r\n"),n.join("")},em.generateSessionId=function(){return Math.random().toString().substr(2,22)},em.writeSessionBoilerplate=function(e,t,n){return"v=0\r\no="+(n||"thisisadapterortc")+" "+(e||em.generateSessionId())+" "+(void 0!==t?t:2)+" IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"},em.getDirection=function(e,t){let n=em.splitLines(e);for(let e=0;e<n.length;e++)switch(n[e]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return n[e].substring(2)}return t?em.getDirection(t):"sendrecv"},em.getKind=function(e){return em.splitLines(e)[0].split(" ")[0].substring(2)},em.isRejected=function(e){return"0"===e.split(" ",2)[1]},em.parseMLine=function(e){let t=em.splitLines(e)[0].substring(2).split(" ");return{kind:t[0],port:parseInt(t[1],10),protocol:t[2],fmt:t.slice(3).join(" ")}},em.parseOLine=function(e){let t=em.matchPrefix(e,"o=")[0].substring(2).split(" ");return{username:t[0],sessionId:t[1],sessionVersion:parseInt(t[2],10),netType:t[3],addressType:t[4],address:t[5]}},em.isValidSDP=function(e){if("string"!=typeof e||0===e.length)return!1;let t=em.splitLines(e);for(let e=0;e<t.length;e++)if(t[e].length<2||"="!==t[e].charAt(1))return!1;return!0},ef=em;let eS=function({window:e}={},t={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let n=function(e){let t={browser:null,version:null};if(void 0===e||!e.navigator||!e.navigator.userAgent)return t.browser="Not a browser.",t;let{navigator:n}=e;if(n.userAgentData&&n.userAgentData.brands){let e=n.userAgentData.brands.find(e=>"Chromium"===e.brand);if(e)return{browser:"chrome",version:parseInt(e.version,10)}}return n.mozGetUserMedia?(t.browser="firefox",t.version=p(n.userAgent,/Firefox\/(\d+)\./,1)):n.webkitGetUserMedia||!1===e.isSecureContext&&e.webkitRTCPeerConnection?(t.browser="chrome",t.version=p(n.userAgent,/Chrom(e|ium)\/(\d+)\./,2)):e.RTCPeerConnection&&n.userAgent.match(/AppleWebKit\/(\d+)\./)?(t.browser="safari",t.version=p(n.userAgent,/AppleWebKit\/(\d+)\./,1),t.supportsUnifiedPlan=e.RTCRtpTransceiver&&"currentDirection"in e.RTCRtpTransceiver.prototype):t.browser="Not a supported browser.",t}(e),r={browserDetails:n,commonShim:eu,extractVersion:p,disableLog:h,disableWarnings:u,sdp:ef};switch(n.browser){case"chrome":if(!j||!j.shimPeerConnection||!t.shimChrome){f("Chrome shim is not included in this adapter release.");break}if(null===n.version){f("Chrome shim can not determine version, not shimming.");break}f("adapter.js shimming chrome."),r.browserShim=j,ek(e,n),eT(e,n),j.shimGetUserMedia(e,n),j.shimMediaStream(e,n),j.shimPeerConnection(e,n),j.shimOnTrack(e,n),j.shimAddTrackRemoveTrack(e,n),j.shimGetSendersWithDtmf(e,n),j.shimSenderReceiverGetStats(e,n),j.fixNegotiationNeeded(e,n),eg(e,n),ey(e,n),eb(e,n),e_(e,n),eC(e,n),ev(e,n);break;case"firefox":if(!V||!V.shimPeerConnection||!t.shimFirefox){f("Firefox shim is not included in this adapter release.");break}f("adapter.js shimming firefox."),r.browserShim=V,ek(e,n),eT(e,n),V.shimGetUserMedia(e,n),V.shimPeerConnection(e,n),V.shimOnTrack(e,n),V.shimRemoveStream(e,n),V.shimSenderGetStats(e,n),V.shimReceiverGetStats(e,n),V.shimRTCDataChannel(e,n),V.shimAddTransceiver(e,n),V.shimGetParameters(e,n),V.shimCreateOffer(e,n),V.shimCreateAnswer(e,n),eg(e,n),eb(e,n),e_(e,n),eC(e,n);break;case"safari":if(!er||!t.shimSafari){f("Safari shim is not included in this adapter release.");break}f("adapter.js shimming safari."),r.browserShim=er,ek(e,n),eT(e,n),er.shimRTCIceServerUrls(e,n),er.shimCreateOfferLegacy(e,n),er.shimCallbacksAPI(e,n),er.shimLocalStreamsAPI(e,n),er.shimRemoteStreamsAPI(e,n),er.shimTrackEventTransceiver(e,n),er.shimGetUserMedia(e,n),er.shimAudioContext(e,n),eg(e,n),ey(e,n),e_(e,n),eC(e,n),ev(e,n);break;default:f("Unsupported browser!")}return r}({window:"undefined"==typeof window?void 0:window}),eR=eS.default||eS,eP=new class{isWebRTCSupported(){return"undefined"!=typeof RTCPeerConnection}isBrowserSupported(){let e=this.getBrowser(),t=this.getVersion();return!!this.supportedBrowsers.includes(e)&&("chrome"===e?t>=this.minChromeVersion:"firefox"===e?t>=this.minFirefoxVersion:"safari"===e&&!this.isIOS&&t>=this.minSafariVersion)}getBrowser(){return eR.browserDetails.browser}getVersion(){return eR.browserDetails.version||0}isUnifiedPlanSupported(){let e;let t=this.getBrowser(),n=eR.browserDetails.version||0;if("chrome"===t&&n<this.minChromeVersion)return!1;if("firefox"===t&&n>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r=!1;try{(e=new RTCPeerConnection).addTransceiver("audio"),r=!0}catch(e){}finally{e&&e.close()}return r}toString(){return`Supports:
+    browser:${this.getBrowser()}
+    version:${this.getVersion()}
+    isIOS:${this.isIOS}
+    isWebRTCSupported:${this.isWebRTCSupported()}
+    isBrowserSupported:${this.isBrowserSupported()}
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},ew=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eE=()=>Math.random().toString(36).slice(2),eD={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ex=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eD,this.browser=eP.getBrowser(),this.browserVersion=eP.getVersion(),this.pack=o,this.unpack=i,this.supports=function(){let e;let t={browser:eP.isBrowserSupported(),webRTC:eP.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eD),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!eP.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=ew,this.randomToken=eE}};(_=P||(P={}))[_.Disabled=0]="Disabled",_[_.Errors=1]="Errors",_[_.Warnings=2]="Warnings",_[_.All=3]="All";var eI=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},eM={},eO=Object.prototype.hasOwnProperty,ej="~";function eL(){}function eA(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eB(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var o=new eA(n,r||e,i),s=ej?ej+t:t;return e._events[s]?e._events[s].fn?e._events[s]=[e._events[s],o]:e._events[s].push(o):(e._events[s]=o,e._eventsCount++),e}function eF(e,t){0==--e._eventsCount?e._events=new eL:delete e._events[t]}function eU(){this._events=new eL,this._eventsCount=0}Object.create&&(eL.prototype=Object.create(null),new eL().__proto__||(ej=!1)),eU.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eO.call(e,t)&&n.push(ej?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eU.prototype.listeners=function(e){var t=ej?ej+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,o=Array(i);r<i;r++)o[r]=n[r].fn;return o},eU.prototype.listenerCount=function(e){var t=ej?ej+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eU.prototype.emit=function(e,t,n,r,i,o){var s=ej?ej+e:e;if(!this._events[s])return!1;var a,c,l=this._events[s],p=arguments.length;if(l.fn){switch(l.once&&this.removeListener(e,l.fn,void 0,!0),p){case 1:return l.fn.call(l.context),!0;case 2:return l.fn.call(l.context,t),!0;case 3:return l.fn.call(l.context,t,n),!0;case 4:return l.fn.call(l.context,t,n,r),!0;case 5:return l.fn.call(l.context,t,n,r,i),!0;case 6:return l.fn.call(l.context,t,n,r,i,o),!0}for(c=1,a=Array(p-1);c<p;c++)a[c-1]=arguments[c];l.fn.apply(l.context,a)}else{var d,h=l.length;for(c=0;c<h;c++)switch(l[c].once&&this.removeListener(e,l[c].fn,void 0,!0),p){case 1:l[c].fn.call(l[c].context);break;case 2:l[c].fn.call(l[c].context,t);break;case 3:l[c].fn.call(l[c].context,t,n);break;case 4:l[c].fn.call(l[c].context,t,n,r);break;default:if(!a)for(d=1,a=Array(p-1);d<p;d++)a[d-1]=arguments[d];l[c].fn.apply(l[c].context,a)}}return!0},eU.prototype.on=function(e,t,n){return eB(this,e,t,n,!1)},eU.prototype.once=function(e,t,n){return eB(this,e,t,n,!0)},eU.prototype.removeListener=function(e,t,n,r){var i=ej?ej+e:e;if(!this._events[i])return this;if(!t)return eF(this,i),this;var o=this._events[i];if(o.fn)o.fn!==t||r&&!o.once||n&&o.context!==n||eF(this,i);else{for(var s=0,a=[],c=o.length;s<c;s++)(o[s].fn!==t||r&&!o[s].once||n&&o[s].context!==n)&&a.push(o[s]);a.length?this._events[i]=1===a.length?a[0]:a:eF(this,i)}return this},eU.prototype.removeAllListeners=function(e){var t;return e?(t=ej?ej+e:e,this._events[t]&&eF(this,t)):(this._events=new eL,this._eventsCount=0),this},eU.prototype.off=eU.prototype.removeListener,eU.prototype.addListener=eU.prototype.on,eU.prefixed=ej,eU.EventEmitter=eU,eM=eU,(C=w||(w={})).Data="data",C.Media="media",(b=E||(E={})).BrowserIncompatible="browser-incompatible",b.Disconnected="disconnected",b.InvalidID="invalid-id",b.InvalidKey="invalid-key",b.Network="network",b.PeerUnavailable="peer-unavailable",b.SslUnavailable="ssl-unavailable",b.ServerError="server-error",b.SocketError="socket-error",b.SocketClosed="socket-closed",b.UnavailableID="unavailable-id",b.WebRTC="webrtc",(v=D||(D={})).NegotiationFailed="negotiation-failed",v.ConnectionClosed="connection-closed",(k=x||(x={})).NotOpenYet="not-open-yet",k.MessageToBig="message-too-big",(T=I||(I={})).Binary="binary",T.BinaryUTF8="binary-utf8",T.JSON="json",T.None="raw",(S=M||(M={})).Message="message",S.Disconnected="disconnected",S.Error="error",S.Close="close",(R=O||(O={})).Heartbeat="HEARTBEAT",R.Candidate="CANDIDATE",R.Offer="OFFER",R.Answer="ANSWER",R.Open="OPEN",R.Error="ERROR",R.IdTaken="ID-TAKEN",R.InvalidKey="INVALID-KEY",R.Leave="LEAVE",R.Expire="EXPIRE";var ez={};ez=JSON.parse('{"name":"peerjs","version":"1.5.4","keywords":["peerjs","webrtc","p2p","rtc"],"description":"PeerJS client","homepage":"https://peerjs.com","bugs":{"url":"https://github.com/peers/peerjs/issues"},"repository":{"type":"git","url":"https://github.com/peers/peerjs"},"license":"MIT","contributors":["Michelle Bu <michelle@michellebu.com>","afrokick <devbyru@gmail.com>","ericz <really.ez@gmail.com>","Jairo <kidandcat@gmail.com>","Jonas Gloning <34194370+jonasgloning@users.noreply.github.com>","Jairo Caro-Accino Viciana <jairo@galax.be>","Carlos Caballero <carlos.caballero.gonzalez@gmail.com>","hc <hheennrryy@gmail.com>","Muhammad Asif <capripio@gmail.com>","PrashoonB <prashoonbhattacharjee@gmail.com>","Harsh Bardhan Mishra <47351025+HarshCasper@users.noreply.github.com>","akotynski <aleksanderkotbury@gmail.com>","lmb <i@lmb.io>","Jairooo <jairocaro@msn.com>","Moritz Stückler <moritz.stueckler@gmail.com>","Simon <crydotsnakegithub@gmail.com>","Denis Lukov <denismassters@gmail.com>","Philipp Hancke <fippo@andyet.net>","Hans Oksendahl <hansoksendahl@gmail.com>","Jess <jessachandler@gmail.com>","khankuan <khankuan@gmail.com>","DUODVK <kurmanov.work@gmail.com>","XiZhao <kwang1imsa@gmail.com>","Matthias Lohr <matthias@lohr.me>","=frank tree <=frnktrb@googlemail.com>","Andre Eckardt <aeckardt@outlook.com>","Chris Cowan <agentme49@gmail.com>","Alex Chuev <alex@chuev.com>","alxnull <alxnull@e.mail.de>","Yemel Jardi <angel.jardi@gmail.com>","Ben Parnell <benjaminparnell.94@gmail.com>","Benny Lichtner <bennlich@gmail.com>","fresheneesz <bitetrudpublic@gmail.com>","bob.barstead@exaptive.com <bob.barstead@exaptive.com>","chandika <chandika@gmail.com>","emersion <contact@emersion.fr>","Christopher Van <cvan@users.noreply.github.com>","eddieherm <edhermoso@gmail.com>","Eduardo Pinho <enet4mikeenet@gmail.com>","Evandro Zanatta <ezanatta@tray.net.br>","Gardner Bickford <gardner@users.noreply.github.com>","Gian Luca <gianluca.cecchi@cynny.com>","PatrickJS <github@gdi2290.com>","jonnyf <github@jonathanfoss.co.uk>","Hizkia Felix <hizkifw@gmail.com>","Hristo Oskov <hristo.oskov@gmail.com>","Isaac Madwed <i.madwed@gmail.com>","Ilya Konanykhin <ilya.konanykhin@gmail.com>","jasonbarry <jasbarry@me.com>","Jonathan Burke <jonathan.burke.1311@googlemail.com>","Josh Hamit <josh.hamit@gmail.com>","Jordan Austin <jrax86@gmail.com>","Joel Wetzell <jwetzell@yahoo.com>","xizhao <kevin.wang@cloudera.com>","Alberto Torres <kungfoobar@gmail.com>","Jonathan Mayol <mayoljonathan@gmail.com>","Jefferson Felix <me@jsfelix.dev>","Rolf Erik Lekang <me@rolflekang.com>","Kevin Mai-Husan Chia <mhchia@users.noreply.github.com>","Pepijn de Vos <pepijndevos@gmail.com>","JooYoung <qkdlql@naver.com>","Tobias Speicher <rootcommander@gmail.com>","Steve Blaurock <sblaurock@gmail.com>","Kyrylo Shegeda <shegeda@ualberta.ca>","Diwank Singh Tomer <singh@diwank.name>","Sören Balko <Soeren.Balko@gmail.com>","Arpit Solanki <solankiarpit1997@gmail.com>","Yuki Ito <yuki@gnnk.net>","Artur Zayats <zag2art@gmail.com>"],"funding":{"type":"opencollective","url":"https://opencollective.com/peer"},"collective":{"type":"opencollective","url":"https://opencollective.com/peer"},"files":["dist/*"],"sideEffects":["lib/global.ts","lib/supports.ts"],"main":"dist/bundler.cjs","module":"dist/bundler.mjs","browser-minified":"dist/peerjs.min.js","browser-unminified":"dist/peerjs.js","browser-minified-msgpack":"dist/serializer.msgpack.mjs","types":"dist/types.d.ts","engines":{"node":">= 14"},"targets":{"types":{"source":"lib/exports.ts"},"main":{"source":"lib/exports.ts","sourceMap":{"inlineSources":true}},"module":{"source":"lib/exports.ts","includeNodeModules":["eventemitter3"],"sourceMap":{"inlineSources":true}},"browser-minified":{"context":"browser","outputFormat":"global","optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-unminified":{"context":"browser","outputFormat":"global","optimize":false,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-minified-msgpack":{"context":"browser","outputFormat":"esmodule","isLibrary":true,"optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 102, safari >= 15"},"source":"lib/dataconnection/StreamConnection/MsgPack.ts"}},"scripts":{"contributors":"git-authors-cli --print=false && prettier --write package.json && git add package.json package-lock.json && git commit -m \\"chore(contributors): update and sort contributors list\\"","check":"tsc --noEmit && tsc -p e2e/tsconfig.json --noEmit","watch":"parcel watch","build":"rm -rf dist && parcel build","prepublishOnly":"npm run build","test":"jest","test:watch":"jest --watch","coverage":"jest --coverage --collectCoverageFrom=\\"./lib/**\\"","format":"prettier --write .","format:check":"prettier --check .","semantic-release":"semantic-release","e2e":"wdio run e2e/wdio.local.conf.ts","e2e:bstack":"wdio run e2e/wdio.bstack.conf.ts"},"devDependencies":{"@parcel/config-default":"^2.9.3","@parcel/packager-ts":"^2.9.3","@parcel/transformer-typescript-tsc":"^2.9.3","@parcel/transformer-typescript-types":"^2.9.3","@semantic-release/changelog":"^6.0.1","@semantic-release/git":"^10.0.1","@swc/core":"^1.3.27","@swc/jest":"^0.2.24","@types/jasmine":"^4.3.4","@wdio/browserstack-service":"^8.11.2","@wdio/cli":"^8.11.2","@wdio/globals":"^8.11.2","@wdio/jasmine-framework":"^8.11.2","@wdio/local-runner":"^8.11.2","@wdio/spec-reporter":"^8.11.2","@wdio/types":"^8.10.4","http-server":"^14.1.1","jest":"^29.3.1","jest-environment-jsdom":"^29.3.1","mock-socket":"^9.0.0","parcel":"^2.9.3","prettier":"^3.0.0","semantic-release":"^21.0.0","ts-node":"^10.9.1","typescript":"^5.0.0","wdio-geckodriver-service":"^5.0.1"},"dependencies":{"@msgpack/msgpack":"^2.8.0","eventemitter3":"^4.0.7","peerjs-js-binarypack":"^2.1.0","webrtc-adapter":"^9.0.0"},"alias":{"process":false,"buffer":false}}');class eN extends eM.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+ez.version),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),eI.log("Server message received:",t)}catch(t){eI.log("Invalid server message",e.data);return}this.emit(M.Message,t)},this._socket.onclose=e=>{this._disconnected||(eI.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(M.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),eI.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){eI.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:O.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(M.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class e${startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===w.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){eI.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;eI.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(eI.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:O.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":eI.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(D.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":eI.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(D.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":eI.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},eI.log("Listening for data channel"),e.ondatachannel=e=>{eI.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},eI.log("Listening for remote stream"),e.ontrack=e=>{eI.log("Received remote stream");let r=e.streams[0],o=i.getConnection(t,n);o.type===w.Media&&this._addStreamToMediaConnection(r,o)}}cleanup(){eI.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);eI.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===w.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:O.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();eI.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:O.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;eI.log("Setting remote description",t);try{await n.setRemoteDescription(t),eI.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(E.WebRTC,e),eI.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){eI.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),eI.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(E.WebRTC,e),eI.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(eI.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return eI.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){eI.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eJ extends eM.EventEmitter{emitError(e,t){eI.error("Error:",t),this.emit("error",new eV(`${e}`,t))}}class eV extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class eG extends eJ{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eW extends eG{get type(){return w.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){eI.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case O.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case O.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:eI.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream){eI.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eW.ID_PREFIX+ex.randomToken(),this._negotiator=new e$(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eW.ID_PREFIX="mc_";class eH{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:o}=this._options,s=new URL(`${t}://${n}:${r}${i}${o}/${e}`);return s.searchParams.set("ts",`${Date.now()}${Math.random()}`),s.searchParams.set("version",ez.version),fetch(s.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){eI.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ex.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ex.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw eI.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eY extends eG{get type(){return w.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{eI.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(x.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case O.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case O.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:eI.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eY.ID_PREFIX+eE(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new e$(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eY.ID_PREFIX="dc_",eY.MAX_BUFFERED_AMOUNT=8388608;class eK extends eY{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eY.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return eI.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class eX extends eK{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n){if("close"===n.type){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=o(e);if(n instanceof Promise)return this._send_blob(n);if(!t&&n.byteLength>this.chunker.chunkedMTU){this._sendChunks(n);return}this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(eI.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=I.Binary,this._chunkedData={}}}class eq extends eK{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=I.None}}class eQ extends eK{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type){this.close();return}this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ex.chunkedMTU){this.emitError(x.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=I.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eZ extends eJ{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eN(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(M.Message,e=>{this._handleMessage(e)}),e.on(M.Error,e=>{this._abort(E.SocketError,e)}),e.on(M.Disconnected,()=>{this.disconnected||(this.emitError(E.Network,"Lost connection to server."),this.disconnect())}),e.on(M.Close,()=>{this.disconnected||this._abort(E.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case O.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case O.Error:this._abort(E.ServerError,n.msg);break;case O.IdTaken:this._abort(E.UnavailableID,`ID "${this.id}" is taken`);break;case O.InvalidKey:this._abort(E.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case O.Leave:eI.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case O.Expire:this.emitError(E.PeerUnavailable,`Could not connect to peer ${r}`);break;case O.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),eI.warn(`Offer received for existing Connection ID:${e}`)),n.type===w.Media){let i=new eW(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else if(n.type===w.Data){let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}else{eI.warn(`Received malformed connection type:${n.type}`);return}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n){eI.warn(`You received a malformed message from ${r} of type ${t}`);return}let i=n.connectionId,o=this.getConnection(r,i);o&&o.peerConnection?o.handleMessage(e):i?this._storeMessage(i,e):eI.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){eI.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let r=new eW(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){eI.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){eI.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(eI.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;eI.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)eI.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else eI.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(E.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:eq,json:eQ,binary:eX,"binary-utf8":eX,default:eX},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ex.CLOUD_HOST,port:ex.CLOUD_PORT,path:"/",key:eZ.DEFAULT_KEY,token:ex.randomToken(),config:ex.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ex.CLOUD_HOST?this._options.secure=ex.isSecure():this._options.host==ex.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&eI.setLogFunction(this._options.logFunction),eI.logLevel=this._options.debug||0,this._api=new eH(t),this._socket=this._createServerConnection(),!ex.supports.audioVideo&&!ex.supports.data){this._delayedAbort(E.BrowserIncompatible,"The current browser does not support WebRTC");return}if(n&&!ex.validateId(n)){this._delayedAbort(E.InvalidID,`ID "${n}" is invalid`);return}n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(E.ServerError,e))}}eZ.DEFAULT_KEY="peerjs",window.peerjs={Peer:eZ,util:ex},window.Peer=eZ})();
+
+</script>
+<script>/* 卡牌對決 規則引擎（瀏覽器與 Node 共用） */
+(function (root) {
+  'use strict';
+
+  const CARDS = {
+    atk:      { n: '攻',       k: 'atk',  icon: '🗡️', d: '攻擊對手，打中扣 1 滴血。一回合只能出一次攻（除非有特性）。' },
+    atkJ:     { n: '攻',       k: 'atk',  icon: '🗡️', job: 1, d: '攻擊對手，打中扣 1 滴血。使用後抽一張職業卡。' },
+    def:      { n: '防',       k: 'def',  icon: '🛡️', d: '對手攻擊你時打出，擋下這次攻擊。' },
+    defJ:     { n: '防',       k: 'def',  icon: '🛡️', job: 1, d: '對手攻擊你時打出，擋下這次攻擊。使用後抽一張職業卡。' },
+    parry:    { n: '格擋',     k: 'def',  icon: '🤺', job: 1, d: '視為「防」：擋下對手的攻擊，而且對手的回合直接結束。使用後抽一張職業卡。' },
+    heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。' },
+    breakdef: { n: '破防',     k: 'tec',  icon: '💥', d: '這個回合，對手不能用「防」擋你的攻擊。' },
+    breakJ:   { n: '破防',     k: 'tec',  icon: '💥', job: 1, d: '這個回合，對手不能用「防」擋你的攻擊。使用後抽一張職業卡。' },
+    arrow:    { n: '穿透箭',   k: 'atk',  icon: '🏹', d: '視為一次「攻」，而且對手的「防」無效。' },
+    counter:  { n: '反擊',     k: 'def',  icon: '↩️', d: '對手用「攻」打你時打出：你不會受傷，並反擊對手 2 點傷害（對手可以用「防」擋）。' },
+    duel:     { n: '決鬥',     k: 'tec',  icon: '⚔️', d: '對手必須丟出一張「攻」，否則扣 1 滴血。' },
+    draw2:    { n: '抽2張卡',  k: 'tec',  icon: '🃏', d: '從牌庫抽 2 張牌。' },
+    job:      { n: '抽職業卡', k: 'job',  icon: '✨', job: 1, d: '抽一張你的角色專屬技能。四招都拿到後再抽，就獲得大招！' },
+    magnet:   { n: '磁鐵',     k: 'tec',  icon: '🧲', job: 1, d: '吸走對手的一張手牌（隨機），或吸走一件裝備直接裝到你身上（你原本那件會被丟掉）。使用後抽一張職業卡。' },
+    seal:     { n: '無效',     k: 'tec',  icon: '🚫', d: '隨時可以用：對手出牌、發動角色技能或裝備能力的當下，把它無效掉（用掉的牌直接丟棄）。' },
+    destroy:  { n: '破壞',     k: 'tec',  icon: '🔨', d: '破壞對手身上的一件裝備。' },
+    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」。回合結束時回到手牌（會佔一格手牌，不能丟棄）。' },
+    unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '本回合可以無限使用「攻」。' },
+    w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
+    w_spear:  { n: '破甲長槍',   k: 'eq', slot: 'weapon', icon: '🔱', d: '武器。你的攻擊，對手的「防」無效。' },
+    w_staff:  { n: '連擊寶杖',   k: 'eq', slot: 'weapon', icon: '🪄', d: '武器。你可以無限使用「攻」。' },
+    w_dual:   { n: '死亡雙刀',   k: 'eq', slot: 'weapon', icon: '☠️', d: '武器。你的每個回合開始時，雙方各扣 1 滴血。你使用「回」時多回 1 滴。' },
+    w_hero:   { n: '勇者之劍',   k: 'eq', slot: 'weapon', icon: '⚜️', d: '武器。對手每次受傷時，你回 1 滴血。' },
+    w_axe:    { n: '巨人斧',     k: 'eq', slot: 'weapon', icon: '🪓', d: '武器。對手要出 2 張「防」才能擋下你的攻擊；被擋下時你抽 1 張牌。但你一回合最多只能攻擊 1 次。' },
+    w_sixth:  { n: '第六聖劍',   k: 'eq', slot: 'weapon', icon: '☀️', d: '武器。每回合可以額外攻擊一次（不用出攻）。' },
+    w_gold:   { n: '金刀',       k: 'eq', slot: 'weapon', icon: '🔪', d: '武器。你每扣 1 滴血就抽 1 張牌。你剛好 2 滴血時，每回合可以額外攻擊一次（不用出攻）。' },
+    w_ruth:   { n: '無情雙刀',   k: 'eq', slot: 'weapon', icon: '✂️', d: '武器。你的攻擊對對手造成傷害時，對手要丟掉一張手牌。' },
+    w_judge:  { n: '判定之劍',   k: 'eq', slot: 'weapon', icon: '⚖️', d: '武器。每回合第一次用「攻」時，翻開牌庫頂一張牌判定：翻到「攻」可以再攻擊一次；翻到「回」抽 1 張牌；翻到「防」這件裝備被破壞。翻出的牌丟棄。' },
+    a_thorn:  { n: '棘盾',       k: 'eq', slot: 'armor',  icon: '🌵', d: '防具。你受傷時，對手也受到 1 點傷害。' },
+    a_ritual: { n: '邪惡儀式',   k: 'eq', slot: 'armor',  icon: '🌑', d: '防具。對手無法使用「回」，而且雙方所有「攻」的傷害 +1。' },
+    a_samurai:{ n: '武士鎧甲',   k: 'eq', slot: 'armor',  icon: '🥋', d: '防具。對手無法使用「回」。' },
+    a_spike:  { n: '尖刺盾',     k: 'eq', slot: 'armor',  icon: '🦔', d: '防具。你用「防」擋下攻擊時，自動對對手使用一次「攻」（對手可以防）。' },
+    a_giant:  { n: '巨人血甲',   k: 'eq', slot: 'armor',  icon: '🩸', d: '防具。血量上限 +1。另外有一次機會，可以在自己回合任何時候回 1 滴血（只能用一次）。' }
+  };
+
+  const CHARS = {
+    mantis: { n: '巨鎌螳螂', icon: '🦗', hp: 4, d: '每回合可以攻擊 2 次（最多 2 次，無限攻擊效果對牠無效）。如果這回合不攻擊，可以回 1 滴血。',
+      ult: { n: '巨鎌魔螳', d: '大招：每回合可以額外發動 2 次不用出牌的「攻」。' } },
+    snake:  { n: '蛇王', icon: '🐍', hp: 4, d: '每回合多抽 1 張牌。每回合一次，可以把一張「防」當作「攻」使用。',
+      ult: { n: '吞天魔蛇', d: '大招：獲得時血量回滿。之後你的每個回合開始時對手扣 1 滴血、你多抽 1 張牌。另外有 2 次額外抽牌機會（各抽 1 張，用掉就沒了）。' } }
+  };
+
+  const SKILLS = {
+    m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 1 張牌（每回合只抽一次）。' },
+    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」，回合結束回到手牌。' },
+    m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
+    m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
+    s_fang:   { c: 'snake', n: '蛇牙', d: '你的攻擊，對手的「防」無效。' },
+    s_tail:   { c: 'snake', n: '響尾', d: '可以把「回」當作「攻」使用。手牌上限 +1。' },
+    s_skin:   { c: 'snake', n: '堅硬蛇皮', d: '血量上限 +2，並回 2 滴血。' },
+    s_nest:   { c: 'snake', n: '蛇窟', d: '可以無限使用「攻」。' }
+  };
+
+  // 牌庫張數（由模擬調整）
+  const DECK = {
+    atk: 12, atkJ: 3, def: 15, defJ: 3, parry: 2, heal: 10,
+    breakdef: 1, breakJ: 1, arrow: 1, counter: 2, duel: 3, draw2: 4, job: 3,
+    magnet: 2, seal: 3, destroy: 4, unlimited: 1,
+    w_wood: 1, w_spear: 1, w_staff: 1, w_dual: 1, w_hero: 1, w_axe: 1,
+    w_sixth: 1, w_gold: 1, w_ruth: 1, w_judge: 1, a_thorn: 1,
+    a_ritual: 1, a_samurai: 1, a_spike: 1, a_giant: 1
+  };
+
+  function rnd(s) {
+    s.seed = (s.seed + 0x6D2B79F5) | 0;
+    let t = s.seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function shuffle(s, a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd(s) * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  const err = (m) => ({ err: m });
+  const P = (p) => '«' + p + '»';
+  const isDef = (c) => c === 'def' || c === 'defJ' || c === 'parry';
+  const isAtk = (c) => c === 'atk' || c === 'atkJ';
+
+  function newGame(seed, opt) {
+    opt = opt || {};
+    const s = { giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
+    const spec = opt.deck || DECK;
+    s.deck = [];
+    for (const id in spec) for (let i = 0; i < spec[id]; i++) s.deck.push(id);
+    shuffle(s, s.deck);
+    let chars = opt.chars;
+    if (!chars) chars = rnd(s) < 0.5 ? ['mantis', 'snake'] : ['snake', 'mantis'];
+    s.players = chars.map((c) => ({ char: c, hp: CHARS[c].hp, maxHp: CHARS[c].hp, hand: [], skills: [], ult: false, weapon: null, armor: null, slashOut: false, ultDraws: 0 }));
+    s.first = rnd(s) < 0.5 ? 0 : 1;
+    s.log.push('🪙 擲硬幣：' + P(s.first) + ' 先攻！');
+    draw(s, 0, 5, true); draw(s, 1, 5, true);
+    s.turn = 1 - s.first;
+    startTurn(s, s.first);
+    return s;
+  }
+
+  function draw(s, p, n, quiet) {
+    let got = 0;
+    for (let i = 0; i < n; i++) {
+      if (!s.deck.length) {
+        if (!s.discard.length) break;
+        s.deck = shuffle(s, s.discard); s.discard = [];
+        s.log.push('♻️ 牌庫用完，棄牌堆洗回牌庫');
+      }
+      s.players[p].hand.push(s.deck.pop()); got++;
+    }
+    if (!quiet && got) s.log.push(P(p) + ' 抽了 ' + got + ' 張牌');
+    return got;
+  }
+
+  // 能力是否有效（被封印時失效）
+  const active = () => true;
+  const hasSk = (s, p, id) => active(s, p) && s.players[p].skills.indexOf(id) >= 0;
+  const hasEq = (s, p, id) => active(s, p) && (s.players[p].weapon === id || s.players[p].armor === id);
+  const hasUlt = (s, p) => active(s, p) && s.players[p].ult;
+  const isChar = (s, p, c) => active(s, p) && s.players[p].char === c;
+
+  function atkLimit(s, p) {
+    if (s.tf.noAtk) return 0;
+    if (hasEq(s, p, 'w_axe')) return 1;
+    const b = s.tf.bonus || 0;
+    if (isChar(s, p, 'mantis')) return 2 + (hasSk(s, p, 'm_combo') ? 1 : 0) + b;
+    if (s.tf.unlimited || hasEq(s, p, 'w_staff') || hasSk(s, p, 's_nest')) return 99;
+    return 1 + b;
+  }
+  const atkLeft = (s, p) => Math.max(0, atkLimit(s, p) - s.tf.used);
+  const handLimit = (s, p) => Math.max(0, s.players[p].hp) + (s.players[p].skills.indexOf('m_combo') >= 0 ? 3 : 0) + (s.players[p].skills.indexOf('s_tail') >= 0 ? 1 : 0);
+  const endOver = (s, p) => { const h = s.players[p].hand; return Math.max(0, Math.min(h.filter((c) => c !== 'm_slashc').length, h.length + (s.players[p].slashOut ? 1 : 0) - handLimit(s, p))); };
+  const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || hasEq(s, 1 - p, 'a_ritual'));
+  const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear') || hasSk(s, p, 's_fang'));
+  const atkDmg = (s) => 1 + ((hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual')) ? 1 : 0);
+
+  function heal(s, p, n) {
+    const pl = s.players[p], b = pl.hp;
+    pl.hp = Math.min(pl.maxHp, pl.hp + n);
+    if (pl.hp > b) s.log.push('💚 ' + P(p) + ' 回了 ' + (pl.hp - b) + ' 滴血');
+  }
+  function hurt(s, p, n) {
+    if (n <= 0) return;
+    s.players[p].hp -= n;
+    s.log.push('💔 ' + P(p) + ' 扣了 ' + n + ' 滴血');
+    if (hasEq(s, 1 - p, 'w_hero') && s.players[1 - p].hp > 0) heal(s, 1 - p, 1);
+    if (hasEq(s, p, 'w_gold') && s.players[p].hp > 0) { s.log.push('🔪 金刀：扣 ' + n + ' 血，抽 ' + n + ' 張'); draw(s, p, n, true); }
+    if (hasEq(s, p, 'a_thorn') && !s.refl) { s.refl = true; s.log.push('🌵 棘盾反傷！'); hurt(s, 1 - p, 1); s.refl = false; }
+  }
+  // 攻擊命中
+  function hit(s, p, pd, n) {
+    hurt(s, p, n);
+    const pl = s.players[p];
+    if (pl.hp > 0 && s.players[pd.att].hp > 0 && hasEq(s, pd.att, 'w_ruth') && pl.hand.some((c) => c !== 'm_slashc')) {
+      s.log.push('✂️ 無情雙刀：' + P(p) + ' 要丟掉一張手牌');
+      s.stack.push({ type: 'toss', p: p, att: pd.att });
+    }
+  }
+  function judge(s, p) {
+    s.tf.judged = true;
+    if (!s.deck.length) { if (!s.discard.length) return; s.deck = shuffle(s, s.discard); s.discard = []; }
+    const c = s.deck.pop(), k = CARDS[c].k; s.discard.push(c);
+    let t = '沒有效果';
+    if (k === 'atk') { s.tf.bonus = (s.tf.bonus || 0) + 1; t = '可以再攻擊一次'; }
+    else if (k === 'heal') { draw(s, p, 1, true); t = '抽 1 張牌'; }
+    else if (k === 'def') { unequip(s, p, 'weapon'); t = '判定之劍被破壞了'; }
+    s.log.push('⚖️ 判定：翻到【' + CARDS[c].n + '】，' + t);
+  }
+  function checkWin(s) {
+    if (s.winner != null) return;
+    const a = s.players[0].hp <= 0, b = s.players[1].hp <= 0;
+    if (a || b) {
+      s.winner = a && b ? 2 : (a ? 1 : 0);
+      s.stack = [];
+      s.log.push(s.winner === 2 ? '🤝 雙方同時倒下，平手！' : '🏆 ' + P(s.winner) + ' 獲勝！');
+    }
+  }
+
+  function drawJob(s, p) {
+    const pl = s.players[p];
+    const left = Object.keys(SKILLS).filter((k) => SKILLS[k].c === pl.char && pl.skills.indexOf(k) < 0);
+    if (left.length) {
+      const k = left[Math.floor(rnd(s) * left.length)];
+      pl.skills.push(k);
+      s.log.push('✨ ' + P(p) + ' 學會技能【' + SKILLS[k].n + '】');
+      if (k === 's_skin') { pl.maxHp += 2; heal(s, p, 2); }
+      if (k === 'm_slash') pl.hand.push('m_slashc');
+    } else if (!pl.ult) {
+      pl.ult = true;
+      s.log.push('🌟 ' + P(p) + ' 獲得大招【' + CHARS[pl.char].ult.n + '】！');
+      if (pl.char === 'mantis' && s.turn === p) s.tf.free = 2;
+      if (pl.char === 'snake') { heal(s, p, pl.maxHp); pl.ultDraws = 2; }
+    } else {
+      s.log.push(P(p) + ' 的技能已全部學會，改抽 1 張牌');
+      draw(s, p, 1, true);
+    }
+  }
+
+  function unequip(s, p, slot, keep) {
+    const pl = s.players[p], id = pl[slot];
+    if (!id) return null;
+    pl[slot] = null;
+    if (id === 'a_giant') { pl.maxHp -= 1; pl.hp = Math.min(pl.hp, pl.maxHp); }
+    if (!keep) { s.discard.push(id); if (id === 'a_giant') s.giantUsed = false; }
+    return id;
+  }
+  function equip(s, p, c) {
+    const pl = s.players[p], slot = CARDS[c].slot;
+    if (pl[slot]) { s.log.push(P(p) + ' 丟掉【' + CARDS[pl[slot]].n + '】'); unequip(s, p, slot); }
+    pl[slot] = c;
+    s.log.push('🎽 ' + P(p) + ' 裝備【' + CARDS[c].n + '】');
+    if (c === 'a_giant') pl.maxHp += 1;
+  }
+
+  function startTurn(s, p) {
+    s.turn = p; s.turnNo++;
+    s.tf = { used: 0, count: 0, unlimited: false, breakdef: false, healUsed: false, convUsed: false, noAtk: false, forceEnd: false, free: 0, six: false, goldD: false, goldA: false, judged: false, bonus: 0 };
+    s.log.push('—— 第 ' + s.turnNo + ' 回合：' + P(p) + ' ——');
+    if (hasEq(s, p, 'w_dual')) {
+      s.log.push('☠️ 死亡雙刀發動');
+      s.players[0].hp -= 1; s.players[1].hp -= 1;
+      s.log.push('💔 雙方各扣 1 滴血');
+      if (hasEq(s, 1 - p, 'w_gold') && s.players[1 - p].hp > 0) { s.log.push('🔪 金刀：抽 1 張'); draw(s, 1 - p, 1, true); }
+    }
+    if (s.players[0].hp > 0 && s.players[1].hp > 0 && hasUlt(s, p) && s.players[p].char === 'snake') {
+      s.log.push('🐍 吞天魔蛇發動');
+      hurt(s, 1 - p, 1);
+    }
+    checkWin(s);
+    if (s.winner != null) return;
+    if (hasUlt(s, p) && s.players[p].char === 'mantis') s.tf.free = 2;
+    let n = 2;
+    if (s.players[p].char === 'snake') n += 1 + (s.players[p].ult ? 1 : 0);
+    draw(s, p, n);
+  }
+
+  function declareAttack(s, p, o) {
+    o = o || {};
+    s.tf.count++;
+    if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
+    const axe = hasEq(s, p, 'w_axe');
+    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe ? 2 : 1, axe: axe });
+  }
+
+  function useCard(s, p, i) {
+    const pl = s.players[p], c = pl.hand.splice(i, 1)[0];
+    if (c === 'm_slashc') pl.slashOut = true;
+    else if (CARDS[c].k !== 'eq') s.discard.push(c);
+    return c;
+  }
+
+  // 出牌後，如果對手手上有「無效」，先給對手一次回應的機會
+  function propose(s, p, eff, label) {
+    if (s.players[1 - p].hand.indexOf('seal') >= 0) s.stack.push({ type: 'nullify', p: 1 - p, actor: p, eff: eff, label: label, neg: false });
+    else run(s, p, eff);
+  }
+  function nullAct(s, p, a, pd) {
+    if (a.t !== 'nullify') return err('請先決定要不要用「無效」');
+    if (a.use) {
+      const i = s.players[p].hand.indexOf('seal');
+      if (i < 0) return err('你沒有「無效」');
+      useCard(s, p, i);
+      pd.neg = !pd.neg;
+      s.log.push('🚫 ' + P(p) + ' 使用【無效】' + (pd.neg ? '' : '反制'));
+      if (s.players[1 - p].hand.indexOf('seal') >= 0) { pd.p = 1 - p; return; }
+    }
+    s.stack.pop();
+    if (pd.neg) {
+      s.log.push('🚫 ' + P(pd.actor) + ' 的【' + pd.label + '】被無效了');
+      if (pd.eff.c && CARDS[pd.eff.c].k === 'eq') s.discard.push(pd.eff.c);
+    } else run(s, pd.actor, pd.eff);
+  }
+
+  function run(s, p, e) {
+    const pl = s.players[p], o = 1 - p, op = s.players[o];
+    const top = s.stack[s.stack.length - 1];
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); if (hasEq(s, p, 'w_judge') && !s.tf.judged) judge(s, p); return; }
+    if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
+    if (e.k === 'sk') return runSkill(s, p, e);
+    if (e.k === 'dance') {
+      if (!draw(s, p, 1, true)) { s.log.push('沒有牌可抽，飛舞失敗'); return; }
+      const c = pl.hand[pl.hand.length - 1], k = CARDS[c].k;
+      if (k === 'atk' || k === 'def' || k === 'heal') { s.log.push('🦋 飛舞：抽到【' + CARDS[c].n + '】，成功！'); run(s, p, { k: 'block', ids: [] }); }
+      else { s.stack.pop(); s.log.push('🦋 飛舞：抽到【' + CARDS[c].n + '】，失敗，傷害 +1'); hit(s, p, top, top.dmg + 1); }
+      return;
+    }
+    if (e.k === 'block') {
+      s.stack.pop();
+      s.log.push('🛡️ ' + P(p) + ' 擋下了攻擊');
+      if (top.axe) { s.log.push('🪓 巨人斧：攻擊被擋下，抽 1 張'); draw(s, top.att, 1, true); }
+      if (top.chain && hasEq(s, p, 'a_spike')) {
+        s.log.push('🦔 尖刺盾反刺！');
+        s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 1, unblock: false, chain: false, need: 1 });
+      }
+      e.ids.forEach((c) => { if (CARDS[c].job) drawJob(s, p); });
+      if (e.ids.indexOf('parry') >= 0 && s.turn === top.att) { s.tf.forceEnd = true; s.log.push('🤺 格擋！' + P(top.att) + ' 的回合直接結束'); }
+      return;
+    }
+    if (e.k === 'counter') {
+      s.stack.pop();
+      s.log.push('↩️ 反擊成功，攻擊被化解');
+      s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 2, unblock: false, chain: false, need: 1 });
+      return;
+    }
+    if (e.k === 'duelAtk') { s.stack.pop(); if (e.job) drawJob(s, p); return; }
+    const c = e.c;
+    if (c === 'magnet') {
+      const t = e.target;
+      if (t === 'hand') {
+        const cand = []; op.hand.forEach((x, k) => { if (x !== 'm_slashc') cand.push(k); });
+        if (cand.length) { pl.hand.push(op.hand.splice(cand[Math.floor(rnd(s) * cand.length)], 1)[0]); s.log.push('🧲 ' + P(p) + ' 吸走 ' + P(o) + ' 一張手牌'); }
+      } else if (op[t]) {
+        s.log.push('🧲 ' + P(p) + ' 吸走 ' + P(o) + ' 的【' + CARDS[op[t]].n + '】');
+        equip(s, p, unequip(s, o, t, true));
+      }
+    } else if (c === 'destroy') {
+      if (op[e.target]) { s.log.push('🔨 ' + P(o) + ' 的【' + CARDS[op[e.target]].n + '】被破壞了'); unequip(s, o, e.target); }
+    } else if (CARDS[c].k === 'eq') equip(s, p, c);
+    else if (c === 'breakdef' || c === 'breakJ') s.tf.breakdef = true;
+    else if (c === 'duel') s.stack.push({ type: 'duel', p: o, att: p });
+    else if (c === 'draw2') draw(s, p, 2);
+    else if (c === 'unlimited') s.tf.unlimited = true;
+    if (CARDS[c].job) drawJob(s, p);
+  }
+
+  function play(s, p, a) {
+    const pl = s.players[p], c = pl.hand[a.i], op = s.players[1 - p];
+    if (!c) return err('沒有這張牌');
+    if (s.tf.forceEnd) return err('被格擋了，這回合只能結束');
+    const C = CARDS[c];
+    const asAtk = (label) => {
+      if (atkLeft(s, p) <= 0) return err('這回合不能再攻擊了');
+      useCard(s, p, a.i); s.tf.used++;
+      s.log.push('🗡️ ' + P(p) + ' ' + label);
+      propose(s, p, { k: 'atk', c: c, arrow: c === 'arrow', job: C.job }, c === 'arrow' ? '穿透箭' : c === 'm_slashc' ? '鐮刀斬' : '攻');
+    };
+    if (isAtk(c)) return asAtk('使用【攻】');
+    if (c === 'arrow') return asAtk('射出【穿透箭】（防無效）');
+    if (c === 'm_slashc') {
+      if (s.tf.used < 1 && s.tf.count < 1) return err('要先用過「攻」才能打出鐮刀斬');
+      return asAtk('打出【鐮刀斬】');
+    }
+    if (isDef(c)) {
+      if (!a.asAtk) return err('「防」要在對手攻擊時才能用');
+      if (pl.char !== 'snake') return err('只有蛇王能把防當作攻');
+      if (s.tf.convUsed) return err('這回合已經用過了');
+      const r = asAtk('把【' + C.n + '】當作攻使用');
+      if (!r) s.tf.convUsed = true;
+      return r;
+    }
+    if (c === 'counter') return err('「反擊」要在對手攻擊時才能用');
+    if (c === 'seal') return err('「無效」要在對手出牌的當下使用');
+    if (c === 'heal') {
+      if (a.asAtk) {
+        if (!hasSk(s, p, 's_tail')) return err('需要技能【響尾】');
+        return asAtk('把【回】當作攻使用');
+      }
+      if (!canHeal(s, p)) return err('對手的裝備讓你無法使用「回」');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      useCard(s, p, a.i);
+      s.log.push(P(p) + ' 使用【回】');
+      propose(s, p, { k: 'heal', c: c }, '回');
+      return;
+    }
+    const e = { k: 'card', c: c };
+    if (c === 'magnet') {
+      const t = a.target;
+      if (t === 'hand') { if (!op.hand.some((x) => x !== 'm_slashc')) return err('對手沒有可以吸的手牌'); }
+      else if (t === 'weapon' || t === 'armor') { if (!op[t]) return err('對手沒有這件裝備'); }
+      else return err('請選擇目標');
+      e.target = t;
+    }
+    if (c === 'destroy') {
+      if ((a.target !== 'weapon' && a.target !== 'armor') || !op[a.target]) return err('請選擇對手的一件裝備');
+      e.target = a.target;
+    }
+    useCard(s, p, a.i);
+    s.log.push(P(p) + ' 使用【' + C.n + '】');
+    propose(s, p, e, C.n);
+  }
+
+  function skill(s, p, a) {
+    const pl = s.players[p];
+    if (s.tf.forceEnd) return err('被格擋了，這回合只能結束');
+    const go = (label, as) => propose(s, p, { k: 'sk', id: a.id, as: as }, label);
+    if (a.id === 'heal') {
+      if (pl.char !== 'mantis') return err('只有螳螂能用');
+      if (s.tf.healUsed) return err('這回合已經用過了');
+      if (s.tf.used > 0 || s.tf.count > 0) return err('這回合已經攻擊過，不能回血');
+      if (!canHeal(s, p)) return err('對手的裝備讓你無法回血');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      s.tf.healUsed = true; s.tf.noAtk = true; s.log.push(P(p) + ' 這回合不攻擊，發動螳螂回血'); return go('螳螂回血');
+    }
+    if (a.id === 'free') {
+      if (s.tf.free <= 0) return err('沒有免費攻擊了');
+      if (s.tf.noAtk) return err('這回合選擇了不攻擊');
+      s.tf.free--; s.log.push('🗡️ ' + P(p) + ' 發動【巨鎌魔螳】的攻擊'); return go('巨鎌魔螳');
+    }
+    if (a.id === 'six' || a.id === 'golda') {
+      const six = a.id === 'six';
+      if (pl.weapon !== (six ? 'w_sixth' : 'w_gold')) return err('沒有這件武器');
+      if (!six && pl.hp !== 2) return err('要剛好 2 滴血才能用');
+      if (s.tf[six ? 'six' : 'goldA']) return err('這回合已經用過了');
+      if (s.tf.noAtk) return err('這回合選擇了不攻擊');
+      s.tf[six ? 'six' : 'goldA'] = true;
+      s.log.push('🗡️ ' + P(p) + ' 用【' + CARDS[pl.weapon].n + '】額外攻擊'); return go(CARDS[pl.weapon].n);
+    }
+    if (a.id === 'giant') {
+      if (pl.armor !== 'a_giant') return err('沒有巨人血甲');
+      if (s.giantUsed) return err('巨人血甲的回血已經用掉了');
+      if (!canHeal(s, p)) return err('對手的裝備讓你無法回血');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      s.giantUsed = true; s.log.push('🩸 ' + P(p) + ' 發動巨人血甲回血'); return go('巨人血甲');
+    }
+    if (a.id === 'sdraw') {
+      if (pl.ultDraws <= 0) return err('沒有額外抽牌機會了');
+      pl.ultDraws--; s.log.push('🐍 ' + P(p) + ' 使用額外抽牌'); return go('吞天魔蛇的抽牌');
+    }
+    if (a.id === 'wood') {
+      if (pl.weapon !== 'w_wood') return err('沒有世界樹木劍');
+      if (a.as === 'atk') {
+        if (atkLeft(s, p) <= 0) return err('這回合不能再攻擊了');
+        unequip(s, p, 'weapon'); s.tf.used++; s.log.push('🌳 ' + P(p) + ' 破壞世界樹木劍，當作【攻】'); return go('世界樹木劍', 'atk');
+      }
+      if (a.as === 'heal') {
+        if (!canHeal(s, p)) return err('對手的裝備讓你無法使用「回」');
+        if (pl.hp >= pl.maxHp) return err('血量已滿');
+        unequip(s, p, 'weapon'); s.log.push('🌳 ' + P(p) + ' 破壞世界樹木劍，當作【回】'); return go('世界樹木劍', 'heal');
+      }
+      if (a.as === 'draw') { unequip(s, p, 'weapon'); s.log.push('🌳 ' + P(p) + ' 破壞世界樹木劍，抽 2 張'); return go('世界樹木劍', 'draw'); }
+      return err('請選擇用途');
+    }
+    return err('未知的技能');
+  }
+  function runSkill(s, p, e) {
+    const id = e.id;
+    if (id === 'heal' || id === 'giant' || (id === 'wood' && e.as === 'heal')) heal(s, p, 1);
+    else if (id === 'free' || id === 'six' || id === 'golda' || (id === 'wood' && e.as === 'atk')) declareAttack(s, p);
+    else if (id === 'sdraw') draw(s, p, 1, true);
+    else if (id === 'wood') draw(s, p, 2, true);
+  }
+
+  function respond(s, p, a, pd) {
+    const pl = s.players[p];
+    if (a.t !== 'respond') return err('請先回應這次攻擊');
+    if (a.kind === 'take') { s.stack.pop(); s.log.push(P(p) + ' 沒有擋'); hit(s, p, pd, pd.dmg); return; }
+    if (a.kind === 'block') {
+      const cs = (a.cards || []).slice(), wood = !!a.wood;
+      if (pd.unblock) return err('這次攻擊「防」無效');
+      if (new Set(cs).size !== cs.length || cs.some((i) => !isDef(pl.hand[i]))) return err('要用「防」來擋');
+      if (wood && !hasEq(s, p, 'w_wood')) return err('沒有世界樹木劍');
+      if (cs.length + (wood ? 1 : 0) !== pd.need) return err('這次攻擊需要 ' + pd.need + ' 張「防」才能擋下');
+      const ids = cs.sort((x, y) => y - x).map((i) => useCard(s, p, i));
+      if (wood) unequip(s, p, 'weapon');
+      s.log.push('🛡️ ' + P(p) + ' 打出' + ids.map((c) => '【' + CARDS[c].n + '】').join('') + (wood ? '【世界樹木劍】' : ''));
+      propose(s, p, { k: 'block', ids: ids }, ids.length ? CARDS[ids[0]].n : '防');
+      return;
+    }
+    if (a.kind === 'counter') {
+      if (pl.hand[a.i] !== 'counter') return err('這張不是反擊');
+      if (!pd.chain) return err('這次不能反擊');
+      useCard(s, p, a.i);
+      s.log.push('↩️ ' + P(p) + ' 打出【反擊】');
+      propose(s, p, { k: 'counter' }, '反擊');
+      return;
+    }
+    if (a.kind === 'dance') {
+      if (!hasSk(s, p, 'm_dance')) return err('沒有技能【飛舞】');
+      if (pd.unblock) return err('這次攻擊「防」無效');
+      if (pd.need > 1) return err('這次攻擊需要 2 張「防」，飛舞擋不住');
+      if (pd.danced) return err('這次攻擊已經用過飛舞了');
+      if (!s.deck.length && !s.discard.length) return err('沒有牌可抽');
+      pd.danced = true; s.log.push('🦋 ' + P(p) + ' 發動【飛舞】');
+      propose(s, p, { k: 'dance' }, '飛舞');
+      return;
+    }
+    return err('未知的回應');
+  }
+
+  function tossAct(s, p, a) {
+    const pl = s.players[p];
+    if (a.t !== 'toss' || !(a.i >= 0 && a.i < pl.hand.length)) return err('請選一張手牌丟掉');
+    if (pl.hand[a.i] === 'm_slashc') return err('鐮刀斬不能丟棄');
+    s.discard.push(pl.hand.splice(a.i, 1)[0]); s.stack.pop();
+    s.log.push(P(p) + ' 丟掉一張手牌');
+  }
+
+  function duelAct(s, p, a) {
+    if (a.t !== 'duel') return err('請先回應決鬥');
+    if (a.i == null) { s.stack.pop(); s.log.push(P(p) + ' 沒有丟出攻'); hurt(s, p, 1); return; }
+    const c = s.players[p].hand[a.i];
+    if (!isAtk(c)) return err('要丟出一張「攻」');
+    useCard(s, p, a.i);
+    s.log.push('⚔️ ' + P(p) + ' 丟出【攻】應戰');
+    propose(s, p, { k: 'duelAtk', job: CARDS[c].job }, '攻');
+  }
+
+  function endTurn(s, p, a) {
+    const pl = s.players[p], over = endOver(s, p);
+    const d = (a.discard || []).slice();
+    if (d.length !== over || new Set(d).size !== d.length || d.some((i) => !(i >= 0 && i < pl.hand.length))) return err('需要丟掉 ' + over + ' 張手牌');
+    if (d.some((i) => pl.hand[i] === 'm_slashc')) return err('鐮刀斬不能丟棄');
+    d.sort((x, y) => y - x).forEach((i) => s.discard.push(pl.hand.splice(i, 1)[0]));
+    if (over) s.log.push(P(p) + ' 丟掉 ' + over + ' 張手牌');
+    if (pl.slashOut) { pl.slashOut = false; pl.hand.push('m_slashc'); }
+    startTurn(s, 1 - p);
+  }
+
+  function act(s, p, a) {
+    if (s.winner != null) return err('遊戲已結束');
+    const pd = s.stack[s.stack.length - 1];
+    let r;
+    if (pd) {
+      if (pd.p !== p) return err('等待對手回應');
+      r = pd.type === 'defend' ? respond(s, p, a, pd) : pd.type === 'nullify' ? nullAct(s, p, a, pd) : pd.type === 'toss' ? tossAct(s, p, a) : duelAct(s, p, a);
+    } else {
+      if (s.turn !== p) return err('還沒輪到你');
+      if (a.t === 'play') r = play(s, p, a);
+      else if (a.t === 'skill') r = skill(s, p, a);
+      else if (a.t === 'end') r = endTurn(s, p, a);
+      else r = err('未知的動作');
+    }
+    if (r && r.err) return r;
+    checkWin(s);
+    if (s.log.length > 200) s.log.splice(0, s.log.length - 200);
+    return { ok: 1 };
+  }
+
+  const actor = (s) => (s.winner != null ? -1 : s.stack.length ? s.stack[s.stack.length - 1].p : s.turn);
+
+  function view(s, me) {
+    return {
+      me: me, gid: s.gid, first: s.first, turn: s.turn, turnNo: s.turnNo, winner: s.winner,
+      deckN: s.deck.length, discardN: s.discard.length, top: s.discard[s.discard.length - 1] || null,
+      players: s.players.map((pl, i) => ({
+        char: pl.char, hp: pl.hp, maxHp: pl.maxHp, handN: pl.hand.length, hand: i === me ? pl.hand.slice() : null,
+        skills: pl.skills.slice(), ult: pl.ult, weapon: pl.weapon, armor: pl.armor,
+        handLimit: handLimit(s, i), canHeal: canHeal(s, i), sealed: false, endOver: endOver(s, i), ultDraws: pl.ultDraws, slashOut: pl.slashOut,
+        giantReady: pl.armor === 'a_giant' && !s.giantUsed
+      })),
+      tf: s.tf, pending: s.stack[s.stack.length - 1] || null, actor: actor(s),
+      atkLeft: atkLeft(s, s.turn), unblock: unblock(s, s.turn), dmg: atkDmg(s),
+      log: s.log.slice(-60)
+    };
+  }
+
+  /* ---------- 電腦玩家 ---------- */
+  const KEEP = { def: 9, defJ: 10, parry: 11, counter: 8, heal: 8, atkJ: 7, atk: 6, arrow: 7, job: 9, draw2: 9, magnet: 8, duel: 6, seal: 9, destroy: 5, breakdef: 5, breakJ: 6, unlimited: 3, m_slashc: 99 };
+  function bot(s, p) {
+    const pl = s.players[p], op = s.players[1 - p], h = pl.hand;
+    const find = (f) => h.findIndex(f);
+    const pd = s.stack[s.stack.length - 1];
+    if (pd) {
+      if (pd.type === 'nullify') {
+        const e = pd.eff, c = e.c;
+        let use = false;
+        if (pd.neg) use = e.k === 'atk' || e.k === 'block' || e.k === 'counter';
+        else if (e.k === 'atk') use = pl.hp <= 2 && (!h.some(isDef) || e.arrow || unblock(s, pd.actor));
+        else if (e.k === 'block' || e.k === 'counter') use = op.hp <= 2 || e.k === 'counter';
+        else if (e.k === 'heal') use = op.hp <= 1;
+        else if (e.k === 'dance') use = op.hp <= 2;
+        else if (e.k === 'sk') use = (e.id === 'free' || e.id === 'six' || e.id === 'golda' || e.as === 'atk') && pl.hp <= 2 && !h.some(isDef);
+        else if (c === 'destroy' || (c === 'magnet' && e.target !== 'hand')) use = true;
+        else if (c && CARDS[c].k === 'eq') use = c === 'w_spear' || c === 'a_ritual' || c === 'w_staff';
+        return { t: 'nullify', use: use };
+      }
+      if (pd.type === 'toss') {
+        let b = -1, bv = 1e9; h.forEach((c, k) => { const v = KEEP[c] || (CARDS[c].k === 'eq' ? 2 : 5); if (c !== 'm_slashc' && v < bv) { bv = v; b = k; } });
+        return { t: 'toss', i: b };
+      }
+      if (pd.type === 'duel') {
+        let i = find((c) => c === 'atk'); if (i < 0) i = find((c) => c === 'atkJ');
+        return { t: 'duel', i: i < 0 ? null : i };
+      }
+      if (!pd.unblock) {
+        const ds = []; h.forEach((c, k) => { if (isDef(c)) ds.push(k); });
+        ds.sort((x, y) => (KEEP[h[y]] || 0) - (KEEP[h[x]] || 0));
+        if (ds.length >= pd.need) return { t: 'respond', kind: 'block', cards: ds.slice(0, pd.need) };
+        if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) return { t: 'respond', kind: 'block', cards: ds, wood: true };
+      }
+      const ci = find((c) => c === 'counter');
+      if (pd.chain && ci >= 0) return { t: 'respond', kind: 'counter', i: ci };
+      if (!pd.unblock && pd.need === 1 && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
+      return { t: 'respond', kind: 'take' };
+    }
+    const end = () => {
+      const over = endOver(s, p), d = [];
+      if (over > 0) {
+        const order = h.map((c, k) => [KEEP[c] || (CARDS[c].k === 'eq' ? 2 : 5), k]).sort((x, y) => x[0] - y[0]);
+        for (let k = 0; k < over; k++) d.push(order[k][1]);
+      }
+      return { t: 'end', discard: d };
+    };
+    if (s.tf.forceEnd) return end();
+    let i;
+    if (pl.ultDraws > 0) return { t: 'skill', id: 'sdraw' };
+    for (i = 0; i < h.length; i++) {
+      const C = CARDS[h[i]];
+      if (C.k === 'eq' && !pl[C.slot]) {
+        if (h[i] === 'w_dual' && !(pl.hp > op.hp && pl.hp > 1)) continue;
+        if (h[i] === 'a_ritual' && pl.hp < op.hp) continue;
+        return { t: 'play', i: i };
+      }
+    }
+    if ((i = find((c) => c === 'job' || c === 'draw2')) >= 0) return { t: 'play', i: i };
+    const nAtk = h.filter((c) => isAtk(c) || c === 'arrow').length;
+    if (pl.hp < pl.maxHp && canHeal(s, p)) {
+      if (pl.armor === 'a_giant' && !s.giantUsed) return { t: 'skill', id: 'giant' };
+      if ((i = find((c) => c === 'heal')) >= 0) return { t: 'play', i: i };
+      if (pl.weapon === 'w_wood' && pl.hp <= 1) return { t: 'skill', id: 'wood', as: 'heal' };
+    }
+    if ((i = find((c) => c === 'destroy')) >= 0 && (op.weapon || op.armor)) return { t: 'play', i: i, target: op.weapon ? 'weapon' : 'armor' };
+    if ((i = find((c) => c === 'magnet')) >= 0) {
+      const t = op.weapon && op.weapon !== 'w_dual' ? 'weapon' : op.armor ? 'armor' : op.hand.some((x) => x !== 'm_slashc') ? 'hand' : null;
+      if (t) return { t: 'play', i: i, target: t };
+    }
+    if ((i = find((c) => c === 'duel')) >= 0) return { t: 'play', i: i };
+    if (pl.char === 'mantis' && !s.tf.healUsed && !s.tf.used && !s.tf.count && pl.hp < pl.maxHp && canHeal(s, p) && (nAtk === 0 || pl.hp <= 1) && !s.tf.free)
+      return { t: 'skill', id: 'heal' };
+    if (s.tf.free > 0 && !s.tf.noAtk) return { t: 'skill', id: 'free' };
+    if (pl.weapon === 'w_sixth' && !s.tf.six && !s.tf.noAtk) return { t: 'skill', id: 'six' };
+    if (pl.weapon === 'w_gold' && pl.hp === 2 && !s.tf.goldA && !s.tf.noAtk) return { t: 'skill', id: 'golda' };
+    if (atkLeft(s, p) > 0) {
+      if (nAtk > 0) {
+        if (!unblock(s, p) && (i = find((c) => c === 'breakdef' || c === 'breakJ')) >= 0) return { t: 'play', i: i };
+        if (nAtk >= 2 && atkLimit(s, p) === 1 && (i = find((c) => c === 'unlimited')) >= 0) return { t: 'play', i: i };
+      }
+      if ((i = find((c) => c === 'atkJ')) >= 0) return { t: 'play', i: i };
+      if ((i = find((c) => c === 'arrow')) >= 0) return { t: 'play', i: i };
+      if ((i = find((c) => c === 'atk')) >= 0) return { t: 'play', i: i };
+      if ((s.tf.used > 0 || s.tf.count > 0) && (i = find((c) => c === 'm_slashc')) >= 0) return { t: 'play', i: i };
+      if (hasSk(s, p, 's_tail') && h.filter((c) => c === 'heal').length > 1) return { t: 'play', i: find((c) => c === 'heal'), asAtk: true };
+      if (pl.char === 'snake' && !s.tf.convUsed && h.filter(isDef).length >= 2) return { t: 'play', i: find(isDef), asAtk: true };
+    }
+    return end();
+  }
+
+  const E = { CARDS, CHARS, SKILLS, DECK, newGame, act, view, actor, bot, isDef, isAtk };
+  if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.E = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const C = E.CARDS, CH = E.CHARS, SK = E.SKILLS;
+  const PREFIX = 'zhipai-duel-v1-';
+  const G = { mode: null, state: null, me: 0, view: null, peer: null, conn: null, code: '', disc: null, lastGid: null, overGid: null, botT: 0, retry: 0 };
+  window.G = G;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function show(id) { ['menu', 'lobby', 'game'].forEach((s) => $(s).classList.toggle('on', s === id)); }
+  let toastT;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1900); }
+  function closeSheet() { $('sheet').classList.remove('on'); }
+  $('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+
+  /* ---------- 連線與流程 ---------- */
+  function newState() { return E.newGame((Date.now() ^ (Math.random() * 0x7fffffff)) | 0); }
+  function send(a) {
+    closeSheet();
+    if (G.mode === 'guest') {
+      if (!G.conn || !G.conn.open) return toast('連線中斷，重新連線中…');
+      G.conn.send({ k: 'act', a: a });
+      return;
+    }
+    const r = E.act(G.state, G.me, a);
+    if (r.err) return toast(r.err);
+    sync();
+  }
+  function sync() {
+    G.view = E.view(G.state, G.me);
+    if (G.mode === 'host' && G.conn && G.conn.open) G.conn.send({ k: 'view', v: E.view(G.state, 1) });
+    render();
+    if (G.mode === 'cpu') botTick();
+  }
+  function botTick() {
+    clearTimeout(G.botT);
+    if (!G.state || E.actor(G.state) !== 1) return;
+    G.botT = setTimeout(() => {
+      if (G.mode !== 'cpu' || E.actor(G.state) !== 1) return;
+      const r = E.act(G.state, 1, E.bot(G.state, 1));
+      if (r.err) { const t = G.state.stack[G.state.stack.length - 1]; E.act(G.state, 1, !t ? { t: 'end', discard: [] } : t.type === 'nullify' ? { t: 'nullify', use: false } : t.type === 'toss' ? { t: 'toss', i: G.state.players[1].hand.findIndex((c) => c !== 'm_slashc') } : t.type === 'duel' ? { t: 'duel', i: null } : { t: 'respond', kind: 'take' }); }
+      sync();
+    }, 850);
+  }
+  function startLocal() { G.state = newState(); G.me = 0; G.disc = null; show('game'); sync(); }
+  function leave() {
+    clearTimeout(G.botT);
+    try { if (G.peer) G.peer.destroy(); } catch (e) { /* 忽略 */ }
+    G.peer = G.conn = G.state = G.view = null; G.mode = null; G.disc = null; G.prev = null; G.lastGid = null; $('fx').innerHTML = '';
+    $('over').classList.remove('on'); closeSheet(); show('menu');
+  }
+
+  function lobby(html) { $('lobbyBody').innerHTML = html; show('lobby'); }
+  function peerErr(e) {
+    const t = e && e.type;
+    if (t === 'peer-unavailable') { if (G.mode === 'guest' && G.view) return; lobby('<div class="note">找不到這個房間。<br>請確認房號，並請房主停在等待畫面。</div>'); }
+    else if (t === 'unavailable-id') host();
+    else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') toast('網路不穩，正在重試…');
+    else if (t === 'browser-incompatible') lobby('<div class="note">這個瀏覽器不支援線上對戰，請改用 Chrome 或 Safari。</div>');
+    else toast('連線問題：' + (t || e));
+  }
+
+  function host() {
+    if (G.peer) try { G.peer.destroy(); } catch (e) { /* 忽略 */ }
+    G.mode = 'host'; G.me = 0; G.state = null;
+    G.code = String(Math.floor(10000 + Math.random() * 90000));
+    lobby('<div class="note">正在開房間…</div>');
+    const peer = G.peer = new Peer(PREFIX + G.code);
+    peer.on('open', () => {
+      const url = location.origin + location.pathname + '?room=' + G.code;
+      lobby('<div class="note">把房號告訴朋友</div><div class="bigcode">' + G.code + '</div>' +
+        '<button class="btn pri" id="bShare">📨 分享邀請連結</button><div class="note">等朋友加入後會自動開始。<br>請不要關掉或離開這個畫面。</div>');
+      $('bShare').onclick = () => {
+        if (navigator.share) navigator.share({ title: '紙牌對決', text: '來跟我打一場紙牌對決！房號 ' + G.code, url: url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('已複製邀請連結'));
+        else toast(url);
+      };
+    });
+    peer.on('connection', (conn) => {
+      if (G.conn && G.conn.open && G.conn !== conn) try { G.conn.close(); } catch (e) { /* 忽略 */ }
+      G.conn = conn;
+      conn.on('open', () => {
+        if (!G.state) { G.state = newState(); show('game'); } else toast('對手已連線');
+        sync();
+      });
+      conn.on('data', (m) => {
+        if (!m || G.conn !== conn) return;
+        if (m.k === 'act') { const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
+        else if (m.k === 'hello') sync();
+      });
+      conn.on('close', () => { if (G.conn === conn && G.mode === 'host') toast('對手斷線了，等他重新加入…'); });
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* 忽略 */ } });
+    peer.on('error', peerErr);
+  }
+
+  function join(code) {
+    code = String(code || '').replace(/\D/g, '');
+    if (code.length !== 5) return toast('請輸入 5 位數房號');
+    G.mode = 'guest'; G.me = 1; G.code = code; G.view = null; G.retry = 0;
+    lobby('<div class="note">正在加入房間 ' + code + ' …</div>');
+    const peer = G.peer = new Peer();
+    peer.on('open', connectGuest);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { /* 忽略 */ } });
+    peer.on('error', (e) => { peerErr(e); if (G.view && e.type === 'peer-unavailable') retryGuest(); });
+  }
+  function connectGuest() {
+    if (G.mode !== 'guest' || !G.peer || G.peer.destroyed) return;
+    const conn = G.conn = G.peer.connect(PREFIX + G.code, { reliable: true });
+    conn.on('open', () => { G.retry = 0; conn.send({ k: 'hello' }); });
+    conn.on('data', (m) => {
+      if (!m) return;
+      if (m.k === 'view') { G.view = m.v; G.me = 1; show('game'); render(); }
+      else if (m.k === 'err') toast(m.m);
+    });
+    conn.on('close', () => { if (G.conn === conn) retryGuest(); });
+  }
+  function retryGuest() {
+    if (G.mode !== 'guest' || !G.view) return;
+    if (G.retry++ > 20) return toast('無法重新連線，請回主選單重新加入');
+    toast('連線中斷，重新連線中…');
+    setTimeout(connectGuest, 2500);
+  }
+
+  /* ---------- 畫面 ---------- */
+  const ART = {
+    mantis: '<svg viewBox="0 0 100 100"><defs><radialGradient id="mg" cx="50%" cy="35%"><stop offset="0" stop-color="#3cff9a"/><stop offset=".55" stop-color="#0c6b4a"/><stop offset="1" stop-color="#03140f"/></radialGradient><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b8ffd0"/><stop offset="1" stop-color="#1fa05c"/></linearGradient></defs><rect width="100" height="100" fill="url(#mg)"/><path d="M46 30Q36 14 22 8M54 30Q64 14 78 8" stroke="#d6ffe4" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 100Q-2 62 26 20Q22 56 46 84Z" fill="url(#mb)" stroke="#063" stroke-width="1.5"/><path d="M78 100Q102 62 74 20Q78 56 54 84Z" fill="url(#mb)" stroke="#063" stroke-width="1.5"/><path d="M50 26L70 46L50 70L30 46Z" fill="#14b866" stroke="#eafff2" stroke-width="2"/><path d="M50 40L56 52L50 64L44 52Z" fill="#0a7a44"/><ellipse cx="37" cy="44" rx="6" ry="9" fill="#fff36b" transform="rotate(-28 37 44)"/><ellipse cx="63" cy="44" rx="6" ry="9" fill="#fff36b" transform="rotate(28 63 44)"/><circle cx="38" cy="46" r="2.2" fill="#222"/><circle cx="62" cy="46" r="2.2" fill="#222"/></svg>',
+    snake: '<svg viewBox="0 0 100 100"><defs><radialGradient id="sg" cx="50%" cy="35%"><stop offset="0" stop-color="#c58bff"/><stop offset=".55" stop-color="#4a1c8f"/><stop offset="1" stop-color="#0d0420"/></radialGradient><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dffd6"/><stop offset="1" stop-color="#0d8f7a"/></linearGradient></defs><rect width="100" height="100" fill="url(#sg)"/><path d="M8 92Q40 70 74 86Q98 94 90 72Q82 56 52 62Q20 68 24 50Q28 40 44 44" stroke="url(#sb)" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M8 92Q40 70 74 86Q98 94 90 72Q82 56 52 62Q20 68 24 50Q28 40 44 44" stroke="#eafffa" stroke-width="2" stroke-dasharray="2 9" fill="none" stroke-linecap="round"/><path d="M34 46Q24 22 50 16Q76 22 66 46Q50 60 34 46Z" fill="#19c2a0" stroke="#eafffa" stroke-width="2"/><path d="M38 17L41 4L50 12L59 4L62 17Z" fill="#ffd25a" stroke="#7a5200" stroke-width="1.5"/><path d="M39 32L47 36L40 39Z" fill="#fff36b"/><path d="M61 32L53 36L60 39Z" fill="#fff36b"/><path d="M50 50L50 62M50 62L45 69M50 62L55 69" stroke="#ff4d6a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M43 49L45 56M57 49L55 56" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  };
+  let artN = 0;
+  function art(ch) { const n = '_' + (++artN); return ART[ch].replace(/id="(\w+)"/g, (m, k) => 'id="' + k + n + '"').replace(/url\(#(\w+)\)/g, (m, k) => 'url(#' + k + n + ')'); }
+  const GEM = { atk: '攻', def: '防', heal: '回', tec: '技', job: '職', eq: '裝' };
+  const nameOf = (v, p) => (p === v.me ? '你' : '對手');
+  const logText = (v, t) => esc(t).replace(/«(\d)»/g, (m, d) => '<b>' + nameOf(v, +d) + '</b>');
+  function heroHtml(ch, hp, id, big) {
+    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + art(ch) + '</div>' +
+      (hp == null ? '' : '<div class="hpw"></div><div class="hp">' + hp + '</div>') + '</div>';
+  }
+  function slotHtml(id, label, ghost) {
+    if (!id) return '<div class="slot"><span>' + ghost + '</span>' + label + '</div>';
+    return '<div class="slot on" data-info="c:' + id + '"><div><span>' + C[id].icon + '</span>' + C[id].n + '</div></div>';
+  }
+  function panel(v, p) {
+    const pl = v.players[p], ch = CH[pl.char], mine = p === v.me;
+    let socks = '';
+    const own = Object.keys(SK).filter((k) => SK[k].c === pl.char);
+    pl.skills.forEach((k) => { socks += '<div class="sock on" data-info="s:' + k + '">' + SK[k].n[0] + '</div>'; });
+    for (let i = pl.skills.length; i < own.length; i++) socks += '<div class="sock"></div>';
+    socks += '<div class="sock ult' + (pl.ult ? ' on" data-info="u:' + pl.char : '') + '">★</div>';
+    return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
+      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO') +
+      '<div class="pinfo"><div class="pname">' + ch.n + '<small>' + (mine ? '你' : '對手') + '</small></div><div class="socks">' + socks + '</div>' +
+      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handN + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
+      '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
+  }
+  function cardHtml(id, i, cls) {
+    const c = C[id];
+    return '<div class="card k-' + c.k + ' ' + (cls || '') + '" data-i="' + i + '"><div class="in"><div class="art"><span>' + c.icon + '</span></div><div class="cn">' + c.n + '</div></div>' +
+      '<div class="gw"></div><div class="gem">' + GEM[c.k] + '</div>' + (c.job && c.k !== 'job' ? '<div class="jb">✦</div>' : '') + '</div>';
+  }
+  function btn(label, act, cls, dis) { return '<button class="btn sm ' + (cls || '') + '" data-act="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
+  function blockPlan(v, prefer) {
+    const my = v.players[v.me], pd = v.pending, ds = [];
+    if (!pd || pd.type !== 'defend' || pd.unblock) return null;
+    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) ds.push(i); });
+    ds.sort((x, y) => (my.hand[x] === 'def' ? 0 : 1) - (my.hand[y] === 'def' ? 0 : 1));
+    if (prefer != null) ds.unshift(prefer);
+    if (ds.length >= pd.need) return { cards: ds.slice(0, pd.need), wood: false };
+    if (my.weapon === 'w_wood' && ds.length === pd.need - 1) return { cards: ds, wood: true };
+    return null;
+  }
+  function usable(v, id) {
+    const me = v.me, my = v.players[me], op = v.players[1 - me], pd = v.pending;
+    if (v.winner != null) return false;
+    if (pd) {
+      if (pd.p !== me) return false;
+      if (pd.type === 'nullify') return id === 'seal';
+      if (pd.type === 'toss') return id !== 'm_slashc';
+      if (pd.type === 'duel') return E.isAtk(id);
+      return (E.isDef(id) && !!blockPlan(v)) || (id === 'counter' && pd.chain);
+    }
+    if (v.turn !== me || v.tf.forceEnd) return false;
+    const atk = v.atkLeft > 0;
+    if (E.isAtk(id) || id === 'arrow') return atk;
+    if (id === 'm_slashc') return atk && (v.tf.used > 0 || v.tf.count > 0);
+    if (E.isDef(id)) return my.char === 'snake' && !v.tf.convUsed && atk;
+    if (id === 'counter' || id === 'seal') return false;
+    if (id === 'heal') return (my.canHeal && my.hp < my.maxHp) || (my.skills.indexOf('s_tail') >= 0 && atk);
+    if (id === 'magnet') return !!(op.handN || op.weapon || op.armor);
+    if (id === 'destroy') return !!(op.weapon || op.armor);
+    return true;
+  }
+
+  function render() {
+    const v = G.view; if (!v) return;
+    const me = v.me, my = v.players[me], op = v.players[1 - me], pd = v.pending;
+    const myTurn = v.turn === me, prev = G.prev && G.prev.gid === v.gid ? G.prev : null;
+    $('opp').innerHTML = panel(v, 1 - me);
+    $('mine').innerHTML = panel(v, me);
+    let backs = ''; for (let i = 0; i < Math.min(op.handN, 10); i++) backs += '<div class="back"></div>';
+    $('ohand').innerHTML = backs;
+    $('pile').innerHTML = '<span>🂠 <b>' + v.deckN + '</b></span><span>♻ <b>' + v.discardN + '</b></span><span>第 <b>' + v.turnNo + '</b> 回</span>';
+    $('last').innerHTML = v.top ? cardHtml(v.top, -1, prev && prev.discardN !== v.discardN ? 'pop' : '') : '';
+    $('ticker').innerHTML = v.log.filter((t) => t.indexOf('——') !== 0).slice(-4).map((t) => '<div>' + logText(v, t) + '</div>').join('');
+
+    let pr = '', cls = '', acts = '';
+    const over = my.endOver;
+    const mainPhase = myTurn && !pd && v.winner == null;
+    if (v.winner != null) { pr = v.winner === 2 ? '平手！' : v.winner === me ? '勝利！' : '敗北…'; G.disc = null; }
+    else if (pd && pd.p === me && pd.type === 'nullify') {
+      cls = 'warn';
+      pr = pd.neg ? '對手用「無效」擋掉你的【' + pd.label + '】！要用「無效」反制嗎？' : '對手使用【' + pd.label + '】！要用「無效」嗎？';
+      acts += btn('🚫 使用無效', 'nul:1', 'pri') + btn('不用', 'nul:0');
+    } else if (pd && pd.p === me && pd.type === 'defend') {
+      cls = 'warn';
+      pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
+      const plan = blockPlan(v), ci = my.hand.indexOf('counter');
+      if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
+      if (!pd.unblock && pd.need === 1) {
+        if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
+        if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
+      }
+      if (pd.chain && ci >= 0) acts += btn('↩️ 反擊', 'counter:' + ci);
+      acts += btn('不擋（扣 ' + pd.dmg + ' 血）', 'take', 'dng');
+    } else if (pd && pd.p === me && pd.type === 'toss') {
+      cls = 'warn'; pr = '被無情雙刀砍中！點一張手牌把它丟掉';
+    } else if (pd && pd.p === me && pd.type === 'duel') {
+      cls = 'warn'; pr = '對手發起決鬥！丟出一張「攻」，否則扣 1 滴血';
+      const ai = my.hand.findIndex((c) => c === 'atk'), aj = my.hand.findIndex(E.isAtk);
+      if (aj >= 0) acts += btn('🗡️ 丟出攻', 'duel:' + (ai >= 0 ? ai : aj), 'pri');
+      acts += btn('扣 1 滴血', 'duel:x', 'dng');
+    } else if (pd) { cls = 'wait'; pr = '等待對手回應…'; }
+    else if (myTurn && G.disc) {
+      pr = '手牌最多留 ' + my.handLimit + ' 張，請選 ' + over + ' 張丟掉（已選 ' + G.disc.size + '）';
+      acts += btn('確定丟棄並結束', 'enddisc', 'pri', G.disc.size !== over) + btn('取消', 'canceldisc');
+    } else if (myTurn && v.tf.forceEnd) {
+      cls = 'warn'; pr = '被對手格擋！你的回合直接結束，請按「回合結束」';
+    } else if (myTurn) {
+      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不攻擊' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
+      if (my.char === 'mantis') acts += btn('💚 不攻擊，回 1 血', 'sk:heal', '', v.tf.healUsed || v.tf.used > 0 || v.tf.count > 0 || my.hp >= my.maxHp || !my.canHeal);
+      if (v.tf.free > 0 && !v.tf.noAtk) acts += btn('🌟 免費攻擊 ×' + v.tf.free, 'sk:free');
+      if (my.weapon === 'w_sixth') acts += btn('☀️ 聖劍攻擊', 'sk:six', '', v.tf.six || v.tf.noAtk);
+      if (my.weapon === 'w_gold' && my.hp === 2) acts += btn('🔪 金刀攻擊', 'sk:golda', '', v.tf.goldA || v.tf.noAtk);
+      if (my.giantReady) acts += btn('🩸 血甲回 1 血', 'sk:giant', '', my.hp >= my.maxHp || !my.canHeal);
+      if (my.ultDraws > 0) acts += btn('🐍 額外抽牌 ×' + my.ultDraws, 'sk:sdraw');
+      if (my.weapon === 'w_wood') acts += btn('🌳 木劍', 'wood');
+    } else { cls = 'wait'; pr = '對手的回合…'; }
+    $('prompt').className = cls; $('prompt').textContent = pr; $('acts').innerHTML = acts;
+
+    const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
+    let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+    $('side').innerHTML = '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
+      '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
+
+    const hand = $('hand');
+    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
+      '<div class="note" style="margin:auto">沒有手牌</div>';
+    const nC = my.hand.length, first = hand.querySelector('.card');
+    if (first && nC > 1) {
+      const cw = first.offsetWidth, w = hand.clientWidth - 24;
+      hand.style.setProperty('--ov', Math.max(-cw * 0.3, Math.min(6, (w - cw * nC) / (nC - 1))) + 'px');
+    }
+
+    // 扣血／回血特效
+    if (prev) [0, 1].forEach((p) => {
+      const d = v.players[p].hp - prev.hp[p]; if (!d) return;
+      const el = $(p === me ? 'heroM' : 'heroO'), f = document.createElement('div');
+      f.className = 'float ' + (d < 0 ? 'd' : 'h'); f.textContent = (d > 0 ? '+' : '') + d; el.appendChild(f);
+      if (d < 0) el.classList.add('hit');
+    });
+    G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
+    drawFx();
+
+    if (v.gid !== G.lastGid) { G.lastGid = v.gid; G.overGid = null; intro(v); }
+    else if (v.winner != null && G.overGid !== v.gid) { G.overGid = v.gid; setTimeout(() => gameOver(v), 900); }
+  }
+
+  // 攻擊指示光弧：從攻擊者連到被攻擊者
+  function drawFx() {
+    const v = G.view, fx = $('fx'), pd = v && v.pending;
+    if (!pd || pd.type !== 'defend' || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
+    const a = $(pd.p === v.me ? 'heroO' : 'heroM').getBoundingClientRect(), b = $(pd.p === v.me ? 'heroM' : 'heroO').getBoundingClientRect();
+    const x1 = a.left + a.width / 2, y1 = a.top + a.height / 2, x2 = b.left + b.width / 2, y2 = b.top + b.height / 2;
+    const cx = Math.min(window.innerWidth - 30, Math.max(x1, x2) + window.innerWidth * 0.45), cy = (y1 + y2) / 2;
+    const d = 'M' + x1 + ' ' + y1 + ' Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2;
+    fx.setAttribute('class', pd.p === v.me ? 'red' : '');
+    fx.innerHTML = '<path class="g" d="' + d + '"/><path class="l" d="' + d + '"/><circle cx="' + x2 + '" cy="' + y2 + '" r="7"/>';
+  }
+  window.addEventListener('resize', () => { if (G.view && $('game').classList.contains('on')) render(); });
+
+  function intro(v) {
+    const my = v.players[v.me], op = v.players[1 - v.me], ch = CH[my.char];
+    $('overBox').innerHTML = '<div class="vs" style="justify-content:center">' + heroHtml(my.char, null, null, true) + '<b>VS</b>' + heroHtml(op.char, null, null, true) + '</div>' +
+      '<div class="coin">🪙</div><h3>' + (v.first === v.me ? '你先攻！' : '對手先攻') + '</h3>' +
+      '<p>你的角色：<b>' + ch.n + '</b><br>' + esc(ch.d) + '</p><button class="btn pri" id="bGo">開始對戰</button>';
+    $('over').classList.add('on');
+    $('bGo').onclick = () => $('over').classList.remove('on');
+  }
+  function gameOver(v) {
+    if (!G.view || G.view.gid !== v.gid) return;
+    const win = v.winner === v.me, dr = v.winner === 2;
+    $('overBox').innerHTML = '<div class="result ' + (win || dr ? 'w' : 'l') + '">' + (dr ? '平手' : win ? '勝利' : '敗北') + '</div>' +
+      '<div class="row">' + heroHtml(v.players[v.me].char, null, null, true) + '</div>' +
+      '<div class="col" style="margin-top:16px">' + (G.mode === 'guest' ? '<p class="note" style="margin:auto">等房主按「再來一局」…</p>' : '<button class="btn pri" id="bAgain">再來一局</button>') +
+      '<button class="btn" id="bSee">看看戰況</button><button class="btn" id="bQuit">回主選單</button></div>';
+    $('over').classList.add('on');
+    if ($('bAgain')) $('bAgain').onclick = () => { $('over').classList.remove('on'); G.state = newState(); G.disc = null; sync(); };
+    $('bSee').onclick = () => $('over').classList.remove('on');
+    $('bQuit').onclick = leave;
+  }
+  function logSheet() {
+    const v = G.view;
+    sheet('<h3>對戰紀錄</h3><div class="flog">' + v.log.map((t) => '<div' + (t.indexOf('——') === 0 ? ' class="t"' : '') + '>' + logText(v, t) + '</div>').join('') + '</div>');
+    $('sheetBox').scrollTop = 1e6;
+  }
+  function menuSheet() {
+    sheet('<h3>選單</h3><div class="col"><button class="btn" data-act="log">對戰紀錄</button><button class="btn" data-act="lib">規則與卡牌圖鑑</button><button class="btn dng" data-act="quit">離開對戰</button></div>');
+  }
+
+  /* ---------- 卡片說明與出牌 ---------- */
+  function sheet(html) { $('sheetBox').innerHTML = html + '<div class="col" style="margin-top:9px"><button class="btn sm" data-close="1">關閉</button></div>'; $('sheet').classList.add('on'); }
+  function info(key) {
+    const t = key[0], id = key.slice(2);
+    if (t === 'c') sheet('<h3>' + C[id].icon + ' ' + C[id].n + '</h3><p>' + esc(C[id].d) + '</p>');
+    else if (t === 's') sheet('<h3>✨ ' + SK[id].n + '</h3><p>' + esc(SK[id].d) + '</p>');
+    else if (t === 'u') sheet('<h3>🌟 ' + CH[id].ult.n + '</h3><p>' + esc(CH[id].ult.d) + '</p>');
+    else if (t === 'h') sheet('<h3>' + CH[id].icon + ' ' + CH[id].n + '</h3><p>' + esc(CH[id].d) + '</p><p>' + esc(CH[id].ult.d) + '</p>');
+  }
+  function cardSheet(i) {
+    const v = G.view, me = v.me, my = v.players[me], op = v.players[1 - me], id = my.hand[i], c = C[id], pd = v.pending;
+    let b = '', why = '';
+    const B = (label, act, pri) => { b += '<button class="btn ' + (pri ? 'pri' : '') + '" data-act="' + act + '">' + label + '</button>'; };
+    if (v.winner != null) why = '';
+    else if (pd && pd.p === me && pd.type === 'nullify') {
+      if (id === 'seal') B('🚫 使用無效', 'nul:1', 1); else why = '現在只能決定要不要用「無效」';
+    } else if (pd && pd.p === me && pd.type === 'defend') {
+      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B('🛡️ 用來防禦' + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
+      else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
+      else why = '現在要先回應對手的攻擊';
+    } else if (pd && pd.p === me && pd.type === 'toss') {
+      if (id === 'm_slashc') why = '鐮刀斬不能丟棄'; else B('🗑️ 丟掉這張', 'toss:' + i, 1);
+    } else if (pd && pd.p === me && pd.type === 'duel') {
+      if (E.isAtk(id)) B('🗡️ 丟出這張攻', 'duel:' + i, 1); else why = '決鬥只能丟出「攻」';
+    } else if (pd || v.turn !== me) why = id === 'seal' ? '「無效」要在對手出牌的當下使用' : '還沒輪到你';
+    else if (v.tf.forceEnd) why = '被格擋了，這回合只能結束';
+    else {
+      const noAtk = v.atkLeft <= 0;
+      if (E.isAtk(id) || id === 'arrow') { if (noAtk) why = '這回合不能再攻擊了'; else B('🗡️ 攻擊！', 'play:' + i, 1); }
+      else if (id === 'm_slashc') { if (!(v.tf.used > 0 || v.tf.count > 0)) why = '要先用過「攻」才能打出'; else if (noAtk) why = '這回合不能再攻擊了'; else B('🌙 鐮刀斬！', 'play:' + i, 1); }
+      else if (id === 'seal') why = '「無效」要在對手出牌的當下使用';
+      else if (id === 'destroy') {
+        if (op.weapon) B('🔨 破壞武器【' + C[op.weapon].n + '】', 'mag:' + i + ':weapon', 1);
+        if (op.armor) B('🔨 破壞防具【' + C[op.armor].n + '】', 'mag:' + i + ':armor', !op.weapon);
+        if (!b) why = '對手沒有裝備';
+      }
+      else if (E.isDef(id)) {
+        if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+        else why = '「防」要等對手攻擊時才能出';
+      } else if (id === 'counter') why = '「反擊」要等對手攻擊時才能出';
+      else if (id === 'heal') {
+        if (!my.canHeal) why = '對手的裝備讓你無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血', 'play:' + i, 1);
+        if (my.skills.indexOf('s_tail') >= 0 && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+      } else if (id === 'magnet') {
+        if (op.handN) B('🧲 吸一張手牌（隨機）', 'mag:' + i + ':hand', 1);
+        if (op.weapon) B('🧲 吸武器【' + C[op.weapon].n + '】' + (my.weapon ? '（丟掉你的 ' + C[my.weapon].n + '）' : ''), 'mag:' + i + ':weapon');
+        if (op.armor) B('🧲 吸防具【' + C[op.armor].n + '】' + (my.armor ? '（丟掉你的 ' + C[my.armor].n + '）' : ''), 'mag:' + i + ':armor');
+        if (!b) why = '對手沒有東西可以吸';
+      } else if (c.k === 'eq') {
+        const old = my[c.slot];
+        B('🎽 裝備' + (old ? '（丟掉 ' + C[old].n + '）' : ''), 'play:' + i, 1);
+      } else B('使用', 'play:' + i, 1);
+    }
+    sheet('<div class="row" style="justify-content:flex-start;gap:14px;flex-wrap:nowrap"><div class="cwrap">' + cardHtml(id, -1) + '</div><div style="flex:1"><h3>' + c.n + '</h3><p>' + esc(c.d) + '</p></div></div>' +
+      '<div class="col">' + b + '</div>' + (why ? '<div class="why">' + why + '</div>' : ''));
+  }
+  function woodSheet() {
+    sheet('<h3>🌳 世界樹木劍</h3><p>' + esc(C.w_wood.d) + '</p><div class="col">' +
+      '<button class="btn" data-act="wd:atk">🗡️ 當作「攻」</button><button class="btn" data-act="wd:heal">💚 當作「回」</button><button class="btn" data-act="wd:draw">🃏 抽 2 張牌</button></div>');
+  }
+
+  function doAct(a) {
+    const v = G.view, my = v.players[v.me], p = a.split(':');
+    switch (p[0]) {
+      case 'play': return send({ t: 'play', i: +p[1] });
+      case 'playatk': return send({ t: 'play', i: +p[1], asAtk: true });
+      case 'mag': return send({ t: 'play', i: +p[1], target: p[2] });
+      case 'sk': return send({ t: 'skill', id: p[1] });
+      case 'wood': return woodSheet();
+      case 'wd': return send({ t: 'skill', id: 'wood', as: p[1] });
+      case 'block': { const pl = blockPlan(v, p[1] == null ? null : +p[1]); if (!pl) return toast('防不夠'); return send({ t: 'respond', kind: 'block', cards: pl.cards, wood: pl.wood }); }
+      case 'toss': return send({ t: 'toss', i: +p[1] });
+      case 'nul': return send({ t: 'nullify', use: p[1] === '1' });
+      case 'counter': return send({ t: 'respond', kind: 'counter', i: +p[1] });
+      case 'rwood': return send({ t: 'respond', kind: 'block', cards: [], wood: true });
+      case 'dance': return send({ t: 'respond', kind: 'dance' });
+      case 'take': return send({ t: 'respond', kind: 'take' });
+      case 'duel': return send({ t: 'duel', i: p[1] === 'x' ? null : +p[1] });
+      case 'end':
+        if (my.endOver > 0) { G.disc = new Set(); render(); } else send({ t: 'end', discard: [] });
+        return;
+      case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
+      case 'canceldisc': G.disc = null; return render();
+      case 'log': return logSheet();
+      case 'menu': return menuSheet();
+      case 'lib': return library();
+      case 'quit': closeSheet(); return leave();
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    if (!t) return;
+    if (t.dataset.close) return closeSheet();
+    if (t.dataset.act) return doAct(t.dataset.act);
+    if (t.dataset.info) return info(t.dataset.info);
+    if (t.classList.contains('card') && t.parentNode.id === 'hand') {
+      const i = +t.dataset.i, v = G.view;
+      if (G.disc) {
+        const over = v.players[v.me].endOver;
+        if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟棄');
+        if (G.disc.has(i)) G.disc.delete(i); else if (G.disc.size < over) G.disc.add(i); else toast('只需要丟 ' + over + ' 張');
+        return render();
+      }
+      cardSheet(i);
+    }
+  });
+
+  function library() {
+    let h = '<div class="lib"><h3>規則</h3>' +
+      '<div class="it">1. 兩位玩家共用一個牌庫，擲硬幣決定先攻，角色隨機分配，每人 4 滴血。</div>' +
+      '<div class="it">2. 開局各抽 5 張。輪到你時先抽 2 張，再自由出牌，最後結束回合（手牌最多留的張數＝你現在的血量，有些技能會再加）。</div>' +
+      '<div class="it">3.「攻」一回合只能出一次（除非有特性），打中扣 1 滴血；對手可以用「防」擋。其他牌可以無限出。</div>' +
+      '<div class="it">　「無效」可以在對手出牌、發動角色技能或裝備能力的當下使用，把它無效掉。</div>' +
+      '<div class="it">4. 寫著「＋抽職業卡」的牌，使用後可以抽一張角色專屬技能。四招抽完再抽就獲得大招。</div>' +
+      '<div class="it">5. 可以裝一件武器和一件防具，換新的就要把舊的丟掉。</div>' +
+      '<div class="it">6. 對手血量歸零就獲勝。</div><h4>角色</h4>';
+    Object.keys(CH).forEach((k) => {
+      h += '<div class="it"><b>' + CH[k].icon + ' ' + CH[k].n + '</b>：' + esc(CH[k].d) + '</div>';
+      Object.keys(SK).filter((s) => SK[s].c === k).forEach((s) => { h += '<div class="it">　✨<b>' + SK[s].n + '</b>：' + esc(SK[s].d) + '</div>'; });
+      h += '<div class="it">　🌟<b>' + CH[k].ult.n + '</b>：' + esc(CH[k].ult.d.replace('大招：', '')) + '</div>';
+    });
+    h += '<h4>牌庫（共 ' + Object.values(E.DECK).reduce((a, b) => a + b, 0) + ' 張）</h4>';
+    Object.keys(E.DECK).forEach((k) => { h += '<div class="it"><b>' + C[k].icon + ' ' + C[k].n + (C[k].job && C[k].k !== 'job' ? '＋' : '') + '</b> ×' + E.DECK[k] + '：' + esc(C[k].d) + '</div>'; });
+    sheet(h + '</div>');
+  }
+
+  $('menuVs').innerHTML = heroHtml('mantis', null, null, true) + '<b>VS</b>' + heroHtml('snake', null, null, true);
+  $('bHost').onclick = host;
+  $('bJoin').onclick = () => join($('joinCode').value);
+  $('bCpu').onclick = () => { G.mode = 'cpu'; startLocal(); };
+  $('bLib').onclick = library;
+  $('bBack').onclick = leave;
+  window.addEventListener('beforeunload', (e) => { if (G.view && G.view.winner == null && G.mode !== 'cpu') { e.preventDefault(); e.returnValue = ''; } });
+  const q = new URLSearchParams(location.search).get('room');
+  if (q) { $('joinCode').value = q.replace(/\D/g, '').slice(0, 5); }
+})();
+</script>
+</body>
+</html>
