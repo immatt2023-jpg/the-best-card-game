@@ -207,6 +207,13 @@ input.code.txt{width:250px;font-size:18px;letter-spacing:1px}
 .avb{background:none;border:2px solid transparent;border-radius:50%;padding:2px}
 .avb.sel{border-color:var(--cy);box-shadow:0 0 14px var(--cy)}
 .vsn{font-size:16px!important}.vsn i{color:var(--gold);margin:0 6px;font-style:normal}
+.hero .ring .avbig{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:38px;line-height:1}
+.hero.big .ring .avbig{font-size:54px}
+.hero .ring .avbig img{width:100%;height:100%;object-fit:cover;display:block}
+.av.ch{width:22px;height:22px;margin-right:5px;vertical-align:-6px}
+.av.ch svg{width:100%;height:100%;display:block}
+.pname small{margin-left:8px}
+@media (max-height:560px){.hero .ring .avbig{font-size:26px}}
 /* 出牌亮相 */
 #cast{position:fixed;left:38%;top:44%;z-index:6;pointer-events:none;display:none;--rc:#8fa6c4}
 #cast.on{display:block}
@@ -360,18 +367,26 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     atkJ:     { n: '攻',       k: 'atk',  icon: '🗡️', job: 1, d: '攻擊對手，打中扣 1 滴血。使用後抽一張職業卡。' },
     def:      { n: '防',       k: 'def',  icon: '🛡️', d: '對手攻擊你時打出，擋下這次攻擊。' },
     defJ:     { n: '防',       k: 'def',  icon: '🛡️', job: 1, d: '對手攻擊你時打出，擋下這次攻擊。使用後抽一張職業卡。' },
-    parry:    { n: '格擋',     k: 'def',  icon: '🤺', job: 1, d: '視為「防」：擋下對手的攻擊，而且對手的回合直接結束。使用後抽一張職業卡。' },
+    parry:    { n: '格擋',     k: 'tec',  icon: '🤺', job: 1, d: '技能（不算「防」）：對手攻擊你時打出，直接化解這次攻擊，而且對手的回合直接結束。使用後抽一張職業卡。' },
     heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。任何時候都可以用，對手的回合也可以。' },
     breakdef: { n: '破防',     k: 'tec',  icon: '💥', d: '這個回合，對手不能用「防」擋你的攻擊。' },
     breakJ:   { n: '破防',     k: 'tec',  icon: '💥', job: 1, d: '這個回合，對手不能用「防」擋你的攻擊。使用後抽一張職業卡。' },
     arrow:    { n: '穿透箭',   k: 'atk',  icon: '🏹', d: '視為一次「攻」，而且對手的「防」無效。' },
-    counter:  { n: '反擊',     k: 'def',  icon: '↩️', d: '對手用「攻」打你時打出：你不會受傷，並反擊對手 2 點傷害（對手可以用「防」擋）。' },
+    counter:  { n: '反擊',     k: 'tec',  icon: '↩️', d: '技能（不算「防」）：對手用「攻」打你時打出，你不會受傷，並反擊對手 2 點傷害（對手可以用「防」擋）。' },
     duel:     { n: '決鬥',     k: 'tec',  icon: '⚔️', d: '對手必須丟出一張「攻」，否則扣 1 滴血。對手丟出攻之後換你也要丟一張攻，這樣一直輪流，先丟不出來的人扣 1 滴血。' },
     draw2:    { n: '抽2張卡',  k: 'tec',  icon: '🃏', d: '從牌庫抽 2 張牌。' },
     job:      { n: '抽職業卡', k: 'job',  icon: '✨', job: 1, d: '抽一張你的角色專屬技能。四招都拿到後再抽，就獲得大招！' },
     magnet:   { n: '磁鐵',     k: 'tec',  icon: '🧲', job: 1, d: '吸走對手的一張手牌（隨機），或吸走一件裝備直接裝到你身上（你原本那件會被丟掉）。使用後抽一張職業卡。' },
     seal:     { n: '無效',     k: 'tec',  icon: '🚫', d: '隨時可以用：對手出牌、發動角色技能或裝備能力的當下，把它無效掉（用掉的牌直接丟棄）。' },
     destroy:  { n: '破壞',     k: 'tec',  icon: '🔨', d: '破壞對手身上的一件裝備。' },
+    dragon:   { n: '龍之吐息', k: 'tec',  icon: '🐲', d: '丟掉一張手牌，直接對對手造成 1 點傷害（不能用防擋）。' },
+    vortex:   { n: '無限吸力', k: 'tec',  icon: '🌪️', d: '對手的下一個回合不能使用「攻」。' },
+    iron:     { n: '鐵盾',     k: 'def',  icon: '🔰', d: '視為「防」：擋下對手的攻擊，並抽 1 張牌。' },
+    balance:  { n: '生命均衡', k: 'tec',  icon: '☯️', d: '把對手的血量變成跟你一樣（不會超過對手的血量上限）。' },
+    bigheal:  { n: '大補補',   k: 'tec',  icon: '💗', d: '這個回合，你可以把「防」當作「回」使用。' },
+    holy:     { n: '神聖祝福', k: 'tec',  icon: '🕊️', d: '抽一張牌判定：抽到裝備卡就把那張丟掉，然後雙方各抽一張職業卡；抽到其他牌就留在手上。' },
+    bless:    { n: '大祝福',   k: 'tec',  icon: '🙏', d: '雙方各抽一張職業卡。' },
+    equal:    { n: '平等武士', k: 'tec',  icon: '👺', d: '雙方血量都設為 2，手牌補到 3 張（超過的隨機丟掉），並破壞雙方所有裝備。' },
     m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，不算攻擊次數；對手要用 1 張「防」再加任意 1 張牌才能擋下。回合結束時回到手牌（不佔手牌數，不能丟棄）。' },
     unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '使用後，這個回合可以無限使用「攻」（就算這回合已經攻擊過也可以）。' },
     w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
@@ -414,6 +429,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     atk: 12, atkJ: 3, def: 15, defJ: 3, parry: 2, heal: 10,
     breakdef: 1, breakJ: 1, arrow: 1, counter: 2, duel: 3, draw2: 4, job: 3,
     magnet: 2, seal: 3, destroy: 4, unlimited: 1,
+    dragon: 1, vortex: 1, iron: 2, balance: 1, bigheal: 1, holy: 1, bless: 1, equal: 1,
     w_wood: 1, w_spear: 1, w_staff: 1, w_dual: 1, w_hero: 1, w_axe: 1,
     w_sixth: 1, w_gold: 1, w_ruth: 1, w_judge: 1, a_thorn: 1,
     a_ritual: 1, a_samurai: 1, a_spike: 1, a_giant: 1
@@ -435,12 +451,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   }
   const err = (m) => ({ err: m });
   const P = (p) => '«' + p + '»';
-  const isDef = (c) => c === 'def' || c === 'defJ' || c === 'parry';
+  const isDef = (c) => c === 'def' || c === 'defJ' || c === 'iron';
   const isAtk = (c) => c === 'atk' || c === 'atkJ';
 
   function newGame(seed, opt) {
     opt = opt || {};
-    const s = { played: [], playSeq: 0, ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
+    const s = { noAtkNext: null, played: [], playSeq: 0, ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
     const spec = opt.deck || DECK;
     s.deck = [];
     for (const id in spec) for (let i = 0; i < spec[id]; i++) s.deck.push(id);
@@ -576,8 +592,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
   function startTurn(s, p) {
     s.turn = p; s.turnNo++;
-    s.tf = { used: 0, count: 0, unlimited: false, breakdef: false, healUsed: false, convUsed: false, noAtk: false, forceEnd: false, free: 0, six: false, goldD: false, goldA: false, judged: false, bonus: 0 };
+    s.tf = { used: 0, count: 0, unlimited: false, breakdef: false, healUsed: false, convUsed: false, noAtk: s.noAtkNext === p, forceEnd: false, defHeal: -1, free: 0, six: false, goldD: false, goldA: false, judged: false, bonus: 0 };
     s.log.push('—— 第 ' + s.turnNo + ' 回合：' + P(p) + ' ——');
+    if (s.noAtkNext === p) { s.noAtkNext = null; s.log.push('🌪️ 無限吸力：' + P(p) + ' 這回合不能使用「攻」'); }
     if (hasEq(s, p, 'w_dual')) {
       s.log.push('☠️ 死亡雙刀發動');
       s.players[0].hp -= 1; s.players[1].hp -= 1;
@@ -657,8 +674,16 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 1, unblock: false, chain: false, need: 1 });
         if (hasEq(s, p, 'w_judge')) judge(s, p);
       }
-      e.ids.forEach((c) => { if (CARDS[c].job) drawJob(s, p); });
+      e.ids.forEach((c) => { if (CARDS[c].job) drawJob(s, p); if (c === 'iron') { s.log.push('🔰 鐵盾：抽 1 張'); draw(s, p, 1, true); } });
       if (e.ids.indexOf('parry') >= 0 && s.turn === top.att) { s.tf.forceEnd = true; s.log.push('🤺 格擋！' + P(top.att) + ' 的回合直接結束'); }
+      return;
+    }
+    if (e.k === 'parry') {
+      s.stack.pop();
+      s.log.push('🤺 ' + P(p) + ' 格擋成功，攻擊被化解');
+      if (top.axe) { s.log.push('🪓 巨人斧：攻擊被擋下，抽 1 張'); draw(s, top.att, 1, true); }
+      drawJob(s, p);
+      if (s.turn === top.att) { s.tf.forceEnd = true; s.log.push('🤺 ' + P(top.att) + ' 的回合直接結束'); }
       return;
     }
     if (e.k === 'counter') {
@@ -685,6 +710,29 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     else if (c === 'duel') s.stack.push({ type: 'duel', p: o, att: p });
     else if (c === 'draw2') draw(s, p, 2);
     else if (c === 'unlimited') s.tf.unlimited = true;
+    else if (c === 'dragon') { s.log.push('🐲 龍之吐息！'); hurt(s, o, 1); }
+    else if (c === 'vortex') { s.noAtkNext = o; s.log.push('🌪️ ' + P(o) + ' 下個回合不能使用「攻」'); }
+    else if (c === 'balance') { op.hp = Math.min(op.maxHp, pl.hp); s.log.push('☯️ ' + P(o) + ' 的血量變成 ' + op.hp); }
+    else if (c === 'bigheal') s.tf.defHeal = p;
+    else if (c === 'holy') {
+      if (!s.deck.length && s.discard.length) { s.deck = shuffle(s, s.discard); s.discard = []; }
+      if (s.deck.length) {
+        const t = s.deck.pop();
+        if (CARDS[t].k === 'eq') { s.discard.push(t); s.log.push('🕊️ 判定：抽到裝備【' + CARDS[t].n + '】，丟掉，雙方各抽一張職業卡'); drawJob(s, p); drawJob(s, o); }
+        else { pl.hand.push(t); s.log.push('🕊️ 判定：' + P(p) + ' 抽到的不是裝備，留在手上'); }
+      }
+    } else if (c === 'bless') { drawJob(s, p); drawJob(s, o); }
+    else if (c === 'equal') {
+      [p, o].forEach((q) => {
+        const ql = s.players[q];
+        let cand = []; ql.hand.forEach((x, k) => { if (x !== 'm_slashc') cand.push(k); });
+        while (cand.length > 3) { const k = cand.splice(Math.floor(rnd(s) * cand.length), 1)[0]; s.discard.push(ql.hand.splice(k, 1)[0]); cand = []; ql.hand.forEach((x, j) => { if (x !== 'm_slashc') cand.push(j); }); }
+        if (cand.length < 3) draw(s, q, 3 - cand.length, true);
+        unequip(s, q, 'weapon'); unequip(s, q, 'armor');
+        ql.hp = Math.min(ql.maxHp, 2);
+      });
+      s.log.push('👺 平等武士：雙方手牌 3 張、血量 2、裝備全毀');
+    }
     if (CARDS[c].job) drawJob(s, p);
   }
 
@@ -709,6 +757,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       propose(s, p, { k: 'atk', c: c }, '鐮刀斬');
       return;
     }
+    if (isDef(c) && a.asHeal) {
+      if (s.tf.defHeal !== p) return err('要先使用「大補補」');
+      if (!canHeal(s, p)) return err('現在無法使用「回」');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      useCard(s, p, a.i);
+      s.log.push('💗 ' + P(p) + ' 把【' + C.n + '】當作回使用');
+      propose(s, p, { k: 'heal', c: c }, '回');
+      return;
+    }
     if (isDef(c)) {
       if (!a.asAtk) return err('「防」要在對手攻擊時才能用');
       if (pl.char !== 'snake') return err('只有蛇王能把防當作攻');
@@ -718,6 +775,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       return r;
     }
     if (c === 'counter') return err('「反擊」要在對手攻擊時才能用');
+    if (c === 'parry') return err('「格擋」要在對手攻擊時才能用');
     if (c === 'seal') return err('「無效」要在對手出牌的當下使用');
     if (c === 'heal') {
       if (a.asAtk) {
@@ -732,6 +790,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       return;
     }
     const e = { k: 'card', c: c };
+    if (c === 'dragon') {
+      const x = a.extra;
+      if (!(x >= 0 && x < pl.hand.length) || x === a.i || pl.hand[x] === 'm_slashc') return err('要再選一張手牌丟掉');
+      const xc = pl.hand[x];
+      if (x > a.i) { pl.hand.splice(x, 1); } else { pl.hand.splice(x, 1); a = Object.assign({}, a, { i: a.i - 1 }); }
+      s.discard.push(xc);
+      s.log.push(P(p) + ' 丟掉【' + CARDS[xc].n + '】');
+    }
     if (c === 'magnet') {
       const t = a.target;
       if (t === 'hand') { if (!op.hand.some((x) => x !== 'm_slashc')) return err('對手沒有可以吸的手牌'); }
@@ -834,6 +900,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       propose(s, p, { k: 'block', ids: ids }, ids.length ? CARDS[ids[0]].n : '防');
       return;
     }
+    if (a.kind === 'parry') {
+      if (pl.hand[a.i] !== 'parry') return err('這張不是格擋');
+      useCard(s, p, a.i);
+      s.log.push('🤺 ' + P(p) + ' 打出【格擋】');
+      propose(s, p, { k: 'parry' }, '格擋');
+      return;
+    }
     if (a.kind === 'counter') {
       if (pl.hand[a.i] !== 'counter') return err('這張不是反擊');
       if (!pd.chain) return err('這次不能反擊');
@@ -933,7 +1006,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   }
 
   /* ---------- 電腦玩家 ---------- */
-  const KEEP = { def: 9, defJ: 10, parry: 11, counter: 8, heal: 8, atkJ: 7, atk: 6, arrow: 7, job: 9, draw2: 9, magnet: 8, duel: 6, seal: 9, destroy: 5, breakdef: 5, breakJ: 6, unlimited: 3, m_slashc: 99 };
+  const KEEP = { iron: 10, dragon: 7, vortex: 6, balance: 5, bigheal: 4, holy: 8, bless: 7, equal: 4, def: 9, defJ: 10, parry: 11, counter: 8, heal: 8, atkJ: 7, atk: 6, arrow: 7, job: 9, draw2: 9, magnet: 8, duel: 6, seal: 9, destroy: 5, breakdef: 5, breakJ: 6, unlimited: 3, m_slashc: 99 };
   function bot(s, p) {
     const pl = s.players[p], op = s.players[1 - p], h = pl.hand;
     const find = (f) => h.findIndex(f);
@@ -942,9 +1015,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (pd.type === 'nullify') {
         const e = pd.eff, c = e.c;
         let use = false;
-        if (pd.neg) use = e.k === 'atk' || e.k === 'block' || e.k === 'counter';
+        if (pd.neg) use = e.k === 'atk' || e.k === 'block' || e.k === 'counter' || e.k === 'parry';
         else if (e.k === 'atk') use = pl.hp <= 2 && (!h.some(isDef) || e.arrow || unblock(s, pd.actor));
-        else if (e.k === 'block' || e.k === 'counter') use = op.hp <= 2 || e.k === 'counter';
+        else if (e.k === 'block' || e.k === 'counter' || e.k === 'parry') use = op.hp <= 2 || e.k !== 'block';
         else if (e.k === 'heal') use = op.hp <= 1;
         else if (e.k === 'dance') use = op.hp <= 2;
         else if (e.k === 'sk') use = (e.id === 'free' || e.id === 'six' || e.id === 'golda' || e.as === 'atk') && pl.hp <= 2 && !h.some(isDef);
@@ -967,8 +1040,11 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         if (ds.length >= pd.need) { const cs = ds.slice(0, pd.need), x = ext(cs); if (x !== -1) return { t: 'respond', kind: 'block', cards: cs, extra: x < 0 ? undefined : x }; }
         else if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) { const x = ext(ds); if (x !== -1) return { t: 'respond', kind: 'block', cards: ds, wood: true, extra: x < 0 ? undefined : x }; }
       }
+      const pi = find((c) => c === 'parry');
+      if (pi >= 0 && s.turn === pd.att) return { t: 'respond', kind: 'parry', i: pi };
       const ci = find((c) => c === 'counter');
       if (pd.chain && ci >= 0) return { t: 'respond', kind: 'counter', i: ci };
+      if (pi >= 0) return { t: 'respond', kind: 'parry', i: pi };
       const hi = find((c) => c === 'heal');
       if (hi >= 0 && pl.hp <= pd.dmg && pl.hp < pl.maxHp && canHeal(s, p)) return { t: 'play', i: hi };
       if (!pd.unblock && pd.need === 1 && !pd.extra && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
@@ -993,7 +1069,18 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         return { t: 'play', i: i };
       }
     }
-    if ((i = find((c) => c === 'job' || c === 'draw2')) >= 0) return { t: 'play', i: i };
+    if ((i = find((c) => c === 'job' || c === 'draw2' || c === 'holy' || c === 'vortex')) >= 0) return { t: 'play', i: i };
+    if ((i = find((c) => c === 'bless')) >= 0 && pl.skills.length <= op.skills.length) return { t: 'play', i: i };
+    if ((i = find((c) => c === 'balance')) >= 0 && op.hp > pl.hp) return { t: 'play', i: i };
+    if ((i = find((c) => c === 'equal')) >= 0 && (pl.hp < 2 || (op.hp > 2 && pl.hp <= 2))) return { t: 'play', i: i };
+    if ((i = find((c) => c === 'dragon')) >= 0) {
+      let b = -1, bv = 1e9; h.forEach((c, k) => { const v = KEEP[c] || (CARDS[c].k === 'eq' ? 2 : 5); if (k !== i && c !== 'm_slashc' && v < bv) { bv = v; b = k; } });
+      if (b >= 0 && (bv <= 6 || op.hp <= 1)) return { t: 'play', i: i, extra: b };
+    }
+    if (pl.hp < pl.maxHp && canHeal(s, p) && h.filter(isDef).length >= 2) {
+      if (s.tf.defHeal === p) return { t: 'play', i: find(isDef), asHeal: true };
+      if (pl.hp <= 2 && (i = find((c) => c === 'bigheal')) >= 0) return { t: 'play', i: i };
+    }
     const nAtk = h.filter((c) => isAtk(c) || c === 'arrow').length;
     if (pl.hp < pl.maxHp && canHeal(s, p)) {
       if (pl.armor === 'a_giant' && !s.giantUsed) return { t: 'skill', id: 'giant' };
@@ -1252,7 +1339,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     else a = { t: 'respond', kind: 'take' };
     s.log.push('⏰ «' + who + '» 時間到');
     E.act(s, who, a);
-    if (who === G.me) { G.disc = null; G.pickX = null; closeSheet(); }
+    if (who === G.me) { G.disc = null; G.pickX = null; G.pickD = null; closeSheet(); }
     sync();
   }
   function sync() {
@@ -1365,8 +1452,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   const GEM = { atk: '攻', def: '防', heal: '回', tec: '技', job: '職', eq: '裝' };
   const nameOf = (v, p) => (p === v.me ? '你' : '對手');
   const logText = (v, t) => esc(t).replace(/«(\d)»/g, (m, d) => '<b>' + nameOf(v, +d) + '</b>');
-  function heroHtml(ch, hp, id, big) {
-    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + art(ch) + '</div>' +
+  function heroHtml(ch, hp, id, big, av) {
+    let inner = art(ch);
+    if (av) {
+      if (!okAv(av)) av = 'b:0';
+      inner = av[0] === 'd' ? '<div class="avbig"><img src="' + av + '" alt=""></div>' : '<div class="avbig" style="background:radial-gradient(circle at 38% 30%,' + BUILT[+av[2]][1] + ',' + BUILT[+av[2]][2] + ')">' + BUILT[+av[2]][0] + '</div>';
+    }
+    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + inner + '</div>' +
       (hp == null ? '' : '<div class="hpw"></div><div class="hp">' + hp + '</div>') + '</div>';
   }
   function slotHtml(id, label, ghost) {
@@ -1382,8 +1474,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     for (let i = pl.skills.length; i < own.length; i++) socks += '<div class="sock"></div>';
     socks += '<div class="sock ult' + (pl.ult ? ' on" data-info="u:' + pl.char : '') + '">★</div>';
     return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
-      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO') +
-      '<div class="pinfo"><div class="pname">' + avHtml(prof(v, p).av) + esc(prof(v, p).name) + '<small>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
+      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO', false, prof(v, p).av) +
+      '<div class="pinfo"><div class="pname">' + esc(prof(v, p).name) + '<small data-info="h:' + pl.char + '"><span class="av ch">' + art(pl.char) + '</span>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
       '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
       '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
   }
@@ -1417,14 +1509,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (pd.type === 'nullify') return id === 'seal';
       if (pd.type === 'toss') return id !== 'm_slashc';
       if (pd.type === 'duel') return E.isAtk(id);
-      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain);
+      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain) || id === 'parry';
     }
     if (v.turn !== me || v.tf.forceEnd) return false;
     const atk = v.atkLeft > 0;
     if (E.isAtk(id) || id === 'arrow') return atk;
     if (id === 'm_slashc') return atk && (v.tf.used > 0 || v.tf.count > 0);
-    if (E.isDef(id)) return my.char === 'snake' && !v.tf.convUsed && atk;
-    if (id === 'counter' || id === 'seal') return false;
+    if (id === 'dragon') return my.handC >= 2;
+    if (E.isDef(id)) return (my.char === 'snake' && !v.tf.convUsed && atk) || (v.tf.defHeal === me && my.canHeal && my.hp < my.maxHp);
+    if (id === 'counter' || id === 'seal' || id === 'parry') return false;
     if (id === 'heal') return (my.canHeal && my.hp < my.maxHp) || (my.skills.indexOf('s_tail') >= 0 && atk);
     if (id === 'magnet') return !!(op.handC || op.weapon || op.armor);
     if (id === 'destroy') return !!(op.weapon || op.armor);
@@ -1468,7 +1561,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       const plan = blockPlan(v), ci = my.hand.indexOf('counter');
       if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
       const pi = my.hand.indexOf('parry');
-      if (pi >= 0 && blockPlan(v, pi)) acts += btn('🤺 格擋' + (pd.need > 1 ? '＋防' : ''), 'block:' + pi, 'pri');
+      if (pi >= 0) acts += btn('🤺 格擋', 'parry:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1 && !pd.extra) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
         if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
@@ -1490,7 +1583,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     } else if (myTurn && v.tf.forceEnd) {
       cls = 'warn'; pr = '被對手格擋！你的回合直接結束，請按「回合結束」';
     } else if (myTurn) {
-      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不攻擊' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
+      if (G.pickD != null && my.hand[G.pickD] !== 'dragon') G.pickD = null;
+      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不能攻擊' : '') + (v.tf.defHeal === me ? ' ‧ 防可以當回' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
       if (my.char === 'mantis') acts += btn('💚 不攻擊，回 1 血', 'sk:heal', '', v.tf.healUsed || v.tf.used > 0 || v.tf.count > 0 || my.hp >= my.maxHp || !my.canHeal);
       if (v.tf.free > 0 && !v.tf.noAtk) acts += btn('🌟 免費攻擊 ×' + v.tf.free, 'sk:free');
       if (my.weapon === 'w_sixth') acts += btn('☀️ 聖劍攻擊', 'sk:six', '', v.tf.six || v.tf.noAtk);
@@ -1498,10 +1592,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (my.giantReady) acts += btn('🩸 血甲回 1 血', 'sk:giant', '', my.hp >= my.maxHp || !my.canHeal);
       if (my.ultDraws > 0) acts += btn('🐍 額外抽牌 ×' + my.ultDraws, 'sk:sdraw');
       if (my.weapon === 'w_wood') acts += btn('🌳 木劍', 'wood');
+      if (G.pickD != null) { pr = '龍之吐息：點一張要丟掉的手牌'; acts = btn('取消', 'dcancel'); }
     } else { cls = 'wait'; pr = '對手的回合…'; }
     $('prompt').className = cls; $('prompt').textContent = pr; $('acts').innerHTML = acts;
 
     if (!(pd && pd.p === me && pd.type === 'defend')) G.pickX = null;
+    if (!mainPhase) G.pickD = null;
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     const tm = v.timer;
@@ -1511,7 +1607,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
 
     const hand = $('hand');
-    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.pickX ? (G.pickX.cards.indexOf(i) >= 0 ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
+    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.pickD != null ? (i === G.pickD ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.pickX ? (G.pickX.cards.indexOf(i) >= 0 ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
       '<div class="note" style="margin:auto">沒有手牌</div>';
     const nC = my.hand.length, first = hand.querySelector('.card');
     if (first && nC > 1) {
@@ -1647,6 +1743,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     } else if (pd && pd.p === me && pd.type === 'defend') {
       if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B((id === 'parry' ? '🤺 格擋（對手回合直接結束）' : '🛡️ 用來防禦') + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
       else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
+      else if (id === 'parry') B('🤺 格擋（對手回合直接結束）', 'parry:' + i, 1);
       else why = '現在要先回應對手的攻擊';
     } else if (pd && pd.p === me && pd.type === 'toss') {
       if (id === 'm_slashc') why = '鐮刀斬不能丟棄'; else B('🗑️ 丟掉這張', 'toss:' + i, 1);
@@ -1664,10 +1761,16 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         if (op.armor) B('🔨 破壞防具【' + C[op.armor].n + '】', 'mag:' + i + ':armor', !op.weapon);
         if (!b) why = '對手沒有裝備';
       }
+      else if (id === 'dragon') { if (my.handC >= 2) B('🐲 發動（再選一張牌丟掉）', 'dragon:' + i, 1); else why = '需要另外一張手牌可以丟'; }
+      else if (E.isDef(id) && v.tf.defHeal === me && my.canHeal && my.hp < my.maxHp) {
+        B('💗 當作「回」使用', 'playheal:' + i, 1);
+        if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+      }
       else if (E.isDef(id)) {
         if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
         else why = '「防」要等對手攻擊時才能出';
       } else if (id === 'counter') why = '「反擊」要等對手攻擊時才能出';
+      else if (id === 'parry') why = '「格擋」要等對手攻擊時才能出';
       else if (id === 'heal') {
         if (!my.canHeal) why = '對手的裝備讓你無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血', 'play:' + i, 1);
         if (my.skills.indexOf('s_tail') >= 0 && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
@@ -1696,6 +1799,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     switch (p[0]) {
       case 'play': return send({ t: 'play', i: +p[1] });
       case 'playatk': return send({ t: 'play', i: +p[1], asAtk: true });
+      case 'playheal': return send({ t: 'play', i: +p[1], asHeal: true });
+      case 'dragon': G.pickD = +p[1]; closeSheet(); return render();
+      case 'dcancel': G.pickD = null; return render();
       case 'mag': return send({ t: 'play', i: +p[1], target: p[2] });
       case 'sk': return send({ t: 'skill', id: p[1] });
       case 'wood': return woodSheet();
@@ -1705,6 +1811,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       case 'toss': return send({ t: 'toss', i: +p[1] });
       case 'nul': return send({ t: 'nullify', use: p[1] === '1' });
       case 'counter': return send({ t: 'respond', kind: 'counter', i: +p[1] });
+      case 'parry': return send({ t: 'respond', kind: 'parry', i: +p[1] });
       case 'rwood': return send({ t: 'respond', kind: 'block', cards: [], wood: true });
       case 'dance': return send({ t: 'respond', kind: 'dance' });
       case 'take': return send({ t: 'respond', kind: 'take' });
@@ -1738,6 +1845,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     if (t.dataset.info) return info(t.dataset.info);
     if (t.classList.contains('card') && t.parentNode.id === 'hand') {
       const i = +t.dataset.i, v = G.view;
+      if (G.pickD != null) {
+        if (i === G.pickD) return toast('請選另一張牌來丟');
+        if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟');
+        const d = G.pickD; G.pickD = null;
+        return send({ t: 'play', i: d, extra: i });
+      }
       if (G.pickX) {
         if (G.pickX.cards.indexOf(i) >= 0) return toast('這張已經當作防了，請選另一張');
         if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟');
