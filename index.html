@@ -426,7 +426,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 2 張牌（每回合只抽一次）。' },
     m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌（不佔手牌數）：這回合只要攻擊過就可以打出，當成一張「攻」（不算攻擊次數），打出時抽 1 張牌。對手要用 1 張「防」加任意 1 張牌才能擋。回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '手牌數沒有上限。你每次攻擊（包含鐮刀斬）都翻開牌庫頂一張牌判定：翻到「攻」「防」「回」就可以額外攻擊一次（不算次數、不用出攻）。翻出的牌丟棄。' },
-    m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
+    m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就免疫這次攻擊（不算出防，所以防無效、要 2 張防的攻擊也躲得掉），否則這次傷害 +1。抽到的牌加入手牌。' },
     s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
     s_tail:   { c: 'snake', n: '響尾', d: '可以把「回」當作「攻」使用。手牌上限 +1。' },
     s_skin:   { c: 'snake', n: '堅硬蛇皮', d: '血量上限 +2，並回 2 滴血。' },
@@ -489,7 +489,19 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         s.deck = shuffle(s, s.discard); s.discard = [];
         s.log.push('♻️ 牌庫用完，棄牌堆洗回牌庫');
       }
-      s.players[p].hand.push(s.deck.pop()); got++;
+      // 保底：連續抽到同一種攻／防／回時，下一張抽到另外兩種的機率提高
+      const pl = s.players[p], st = pl.streak || (pl.streak = { k: null, n: 0 });
+      const basic = (c) => { const k = CARDS[c].k; return k === 'atk' || k === 'def' || k === 'heal' ? k : null; };
+      const top = s.deck.length - 1;
+      if (st.n >= 2 && basic(s.deck[top]) === st.k && rnd(s) < (st.n >= 3 ? 0.85 : 0.65)) {
+        for (let j = top - 1; j >= 0; j--) {
+          const k = basic(s.deck[j]);
+          if (k && k !== st.k) { const t = s.deck[top]; s.deck[top] = s.deck[j]; s.deck[j] = t; break; }
+        }
+      }
+      const c = s.deck.pop(), ck = basic(c);
+      if (ck && ck === st.k) st.n++; else { st.k = ck; st.n = ck ? 1 : 0; }
+      pl.hand.push(c); got++;
     }
     if (!quiet && got) s.log.push(P(p) + ' 抽了 ' + got + ' 張牌');
     return got;
@@ -679,7 +691,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     if (e.k === 'dance') {
       if (!draw(s, p, 1, true)) { s.log.push('沒有牌可抽，飛舞失敗'); return; }
       const c = pl.hand[pl.hand.length - 1], k = CARDS[c].k;
-      if (k === 'atk' || k === 'def' || k === 'heal') { s.log.push('🦋 飛舞：抽到【' + CARDS[c].n + '】，成功！'); run(s, p, { k: 'block', ids: [] }); }
+      if (k === 'atk' || k === 'def' || k === 'heal') { s.stack.pop(); s.log.push('🦋 飛舞：抽到【' + CARDS[c].n + '】，免疫這次攻擊！'); }
       else { s.stack.pop(); s.log.push('🦋 飛舞：抽到【' + CARDS[c].n + '】，失敗，傷害 +1'); hit(s, p, top, top.dmg + 1); }
       return;
     }
@@ -935,8 +947,6 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     }
     if (a.kind === 'dance') {
       if (!hasSk(s, p, 'm_dance')) return err('沒有技能【飛舞】');
-      if (pd.unblock) return err('這次攻擊「防」無效');
-      if (pd.need > 1 || pd.extra) return err('這次攻擊飛舞擋不住');
       if (pd.danced) return err('這次攻擊已經用過飛舞了');
       if (!s.deck.length && !s.discard.length) return err('沒有牌可抽');
       pd.danced = true; s.log.push('🦋 ' + P(p) + ' 發動【飛舞】');
@@ -1065,7 +1075,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (pi >= 0) return { t: 'respond', kind: 'parry', i: pi };
       const hi = find((c) => c === 'heal');
       if (hi >= 0 && pl.hp <= pd.dmg && pl.hp < pl.maxHp && canHeal(s, p)) return { t: 'play', i: hi };
-      if (!pd.unblock && pd.need === 1 && !pd.extra && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
+      if (hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
       return { t: 'respond', kind: 'take' };
     }
     const end = () => {
@@ -1582,8 +1592,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (pi >= 0) acts += btn('🤺 格擋', 'parry:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1 && !pd.extra) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
-        if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
+
       }
+      if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
       if (pd.chain && ci >= 0) acts += btn('↩️ 反擊', 'counter:' + ci);
       acts += btn('不擋（扣 ' + pd.dmg + ' 血）', 'take', 'dng');
       }

@@ -445,8 +445,9 @@
       if (pi >= 0) acts += btn('🤺 格擋', 'parry:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1 && !pd.extra) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
-        if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
+
       }
+      if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
       if (pd.chain && ci >= 0) acts += btn('↩️ 反擊', 'counter:' + ci);
       acts += btn('不擋（扣 ' + pd.dmg + ' 血）', 'take', 'dng');
       }

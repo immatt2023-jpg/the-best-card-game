@@ -84,4 +84,11 @@ s=mk('snake','mantis');[A,B]=s.players;A.hand=['parry'];bad(E.act(s,0,{t:'play',
 assert.equal(E.CARDS.parry.k,'tec');assert.equal(E.CARDS.counter.k,'tec');
 // 大鐮連斬：手牌無上限；每次攻擊判定，翻到攻防回就多一次免費攻擊（會連鎖）
 s=mk();[A,B]=s.players;A.skills=['m_combo'];A.hand=['atk','def','def','def','def','def','def','def'];s.deck.push('duel','heal','atk');ok(E.act(s,0,{t:'play',i:0}));assert.equal(s.tf.free,1);ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'skill',id:'free'}));assert.equal(s.tf.free,1);ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'skill',id:'free'}));assert.equal(s.tf.free,0);ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);assert.equal(s.tf.used,1);ok(E.act(s,0,{t:'end',discard:[]}));assert.equal(A.hand.length,7);
+// 飛舞是免疫：防無效、要 2 張防也能躲；不觸發尖刺盾與巨人斧抽牌
+s=mk('snake','mantis');[A,B]=s.players;A.weapon='w_axe';B.armor='a_spike';B.skills=['m_dance'];A.hand=['breakdef','atk'];s.deck.push('def');ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'play',i:0}));assert(s.stack[0].unblock);ok(E.act(s,1,{t:'respond',kind:'dance'}));assert.equal(B.hp,4);assert.equal(s.stack.length,0);assert.equal(A.hand.length,0);assert.equal(A.hp,4);
+// 抽牌保底：連續 2 張同一種攻防回後，第 3 張還是同一種的機率明顯下降
+{ let same=0,tot=0,other=0; const kk=(c)=>{const k=E.CARDS[c].k;return k==='atk'||k==='def'||k==='heal'?k:null};
+  for(let g=0;g<4000;g++){ const s2=E.newGame(g*97+3); const h=s2.players[s2.first].hand; // 開局 5 張 + 第一回合抽的牌，依抽牌順序
+    for(let i=2;i<h.length;i++){ const a=kk(h[i-2]),b=kk(h[i-1]),c=kk(h[i]); if(a&&a===b){tot++; if(c===a)same++; else if(c)other++;} } }
+  const r=same/tot; console.log('連抽兩張同種後，第三張仍同種的比例',(r*100).toFixed(1)+'%','換成另外兩種',(other/tot*100).toFixed(1)+'%','樣本',tot); assert(r<0.12); }
 console.log('new equipment tests passed');
