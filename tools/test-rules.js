@@ -51,4 +51,8 @@ s=mk('snake','snake');[A,B]=s.players;A.hand=['duel','atk'];B.hand=['atk','atk']
 // 螳螂可吃無限攻擊；鐮刀斬不算次數
 s=mk();[A,B]=s.players;A.weapon='w_staff';A.hand=['atk','atk','atk','atk'];for(let k=0;k<4;k++){ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));if(s.winner!=null)break;}assert.equal(s.winner,0);
 s=mk();[A,B]=s.players;A.skills=['m_slash'];A.hand=['atk','atk','m_slashc','atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'play',i:1}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);
+// 邪惡儀式：雙方都不能回血；螳螂回血視為「回」
+s=mk();[A,B]=s.players;A.armor='a_ritual';A.hp=2;B.hp=2;A.hand=['heal'];bad(E.act(s,0,{t:'play',i:0}));bad(E.act(s,0,{t:'skill',id:'heal'}));A.weapon='w_hero';A.hand=['atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,0);assert.equal(A.hp,2);
+s=mk();[A,B]=s.players;A.weapon='w_dual';A.hp=1;ok(E.act(s,0,{t:'skill',id:'heal'}));assert.equal(A.hp,3);
+s=mk();[A,B]=s.players;B.armor='a_samurai';A.hp=1;bad(E.act(s,0,{t:'skill',id:'heal'}));
 console.log('new equipment tests passed');
