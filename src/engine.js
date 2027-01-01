@@ -13,13 +13,13 @@
     breakJ:   { n: '破防',     k: 'tec',  icon: '💥', job: 1, d: '這個回合，對手不能用「防」擋你的攻擊。使用後抽一張職業卡。' },
     arrow:    { n: '穿透箭',   k: 'atk',  icon: '🏹', d: '視為一次「攻」，而且對手的「防」無效。' },
     counter:  { n: '反擊',     k: 'def',  icon: '↩️', d: '對手用「攻」打你時打出：你不會受傷，並反擊對手 2 點傷害（對手可以用「防」擋）。' },
-    duel:     { n: '決鬥',     k: 'tec',  icon: '⚔️', d: '對手必須丟出一張「攻」，否則扣 1 滴血。' },
+    duel:     { n: '決鬥',     k: 'tec',  icon: '⚔️', d: '對手必須丟出一張「攻」，否則扣 1 滴血。對手丟出攻之後換你也要丟一張攻，這樣一直輪流，先丟不出來的人扣 1 滴血。' },
     draw2:    { n: '抽2張卡',  k: 'tec',  icon: '🃏', d: '從牌庫抽 2 張牌。' },
     job:      { n: '抽職業卡', k: 'job',  icon: '✨', job: 1, d: '抽一張你的角色專屬技能。四招都拿到後再抽，就獲得大招！' },
     magnet:   { n: '磁鐵',     k: 'tec',  icon: '🧲', job: 1, d: '吸走對手的一張手牌（隨機），或吸走一件裝備直接裝到你身上（你原本那件會被丟掉）。使用後抽一張職業卡。' },
     seal:     { n: '無效',     k: 'tec',  icon: '🚫', d: '隨時可以用：對手出牌、發動角色技能或裝備能力的當下，把它無效掉（用掉的牌直接丟棄）。' },
     destroy:  { n: '破壞',     k: 'tec',  icon: '🔨', d: '破壞對手身上的一件裝備。' },
-    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」。回合結束時回到手牌（會佔一格手牌，不能丟棄）。' },
+    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，而且不算攻擊次數。回合結束時回到手牌（會佔一格手牌，不能丟棄）。' },
     unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '本回合可以無限使用「攻」。' },
     w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
     w_spear:  { n: '破甲長槍',   k: 'eq', slot: 'weapon', icon: '🔱', d: '武器。你的攻擊，對手的「防」無效。' },
@@ -39,7 +39,7 @@
   };
 
   const CHARS = {
-    mantis: { n: '巨鎌螳螂', icon: '🦗', hp: 4, d: '每回合可以攻擊 2 次（最多 2 次，無限攻擊效果對牠無效）。如果這回合不攻擊，可以回 1 滴血。',
+    mantis: { n: '巨鎌螳螂', icon: '🦗', hp: 4, d: '每回合可以攻擊 2 次（可以再疊加其他增加攻擊次數的裝備或技能）。如果這回合不攻擊，可以回 1 滴血。',
       ult: { n: '巨鎌魔螳', d: '大招：每回合可以額外發動 2 次不用出牌的「攻」。' } },
     snake:  { n: '蛇王', icon: '🐍', hp: 4, d: '每回合多抽 1 張牌。每回合一次，可以把一張「防」當作「攻」使用。',
       ult: { n: '吞天魔蛇', d: '大招：獲得時血量回滿。之後你的每個回合開始時對手扣 1 滴血、你多抽 1 張牌。另外有 2 次額外抽牌機會（各抽 1 張，用掉就沒了）。' } }
@@ -47,7 +47,7 @@
 
   const SKILLS = {
     m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 1 張牌（每回合只抽一次）。' },
-    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」，回合結束回到手牌。' },
+    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
     s_fang:   { c: 'snake', n: '蛇牙', d: '你的攻擊，對手的「防」無效。' },
@@ -87,7 +87,7 @@
 
   function newGame(seed, opt) {
     opt = opt || {};
-    const s = { giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
+    const s = { ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
     const spec = opt.deck || DECK;
     s.deck = [];
     for (const id in spec) for (let i = 0; i < spec[id]; i++) s.deck.push(id);
@@ -128,8 +128,8 @@
     if (s.tf.noAtk) return 0;
     if (hasEq(s, p, 'w_axe')) return 1;
     const b = s.tf.bonus || 0;
-    if (isChar(s, p, 'mantis')) return 2 + (hasSk(s, p, 'm_combo') ? 1 : 0) + b;
     if (s.tf.unlimited || hasEq(s, p, 'w_staff') || hasSk(s, p, 's_nest')) return 99;
+    if (isChar(s, p, 'mantis')) return 2 + (hasSk(s, p, 'm_combo') ? 1 : 0) + b;
     return 1 + b;
   }
   const atkLeft = (s, p) => Math.max(0, atkLimit(s, p) - s.tf.used);
@@ -188,11 +188,13 @@
       const k = left[Math.floor(rnd(s) * left.length)];
       pl.skills.push(k);
       s.log.push('✨ ' + P(p) + ' 學會技能【' + SKILLS[k].n + '】');
+      s.ev.push({ q: ++s.evSeq, t: 'skill', p: p, id: k }); if (s.ev.length > 12) s.ev.shift();
       if (k === 's_skin') { pl.maxHp += 2; heal(s, p, 2); }
       if (k === 'm_slash') pl.hand.push('m_slashc');
     } else if (!pl.ult) {
       pl.ult = true;
       s.log.push('🌟 ' + P(p) + ' 獲得大招【' + CHARS[pl.char].ult.n + '】！');
+      s.ev.push({ q: ++s.evSeq, t: 'ult', p: p, id: pl.char }); if (s.ev.length > 12) s.ev.shift();
       if (pl.char === 'mantis' && s.turn === p) s.tf.free = 2;
       if (pl.char === 'snake') { heal(s, p, pl.maxHp); pl.ultDraws = 2; }
     } else {
@@ -307,7 +309,7 @@
       s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 2, unblock: false, chain: false, need: 1 });
       return;
     }
-    if (e.k === 'duelAtk') { s.stack.pop(); if (e.job) drawJob(s, p); return; }
+    if (e.k === 'duelAtk') { top.p = 1 - p; top.n = (top.n || 0) + 1; s.log.push('⚔️ 決鬥繼續，換 ' + P(1 - p) + ' 出攻'); if (e.job) drawJob(s, p); return; }
     const c = e.c;
     if (c === 'magnet') {
       const t = e.target;
@@ -343,7 +345,11 @@
     if (c === 'arrow') return asAtk('射出【穿透箭】（防無效）');
     if (c === 'm_slashc') {
       if (s.tf.used < 1 && s.tf.count < 1) return err('要先用過「攻」才能打出鐮刀斬');
-      return asAtk('打出【鐮刀斬】');
+      if (s.tf.noAtk) return err('這回合選擇了不攻擊');
+      useCard(s, p, a.i);
+      s.log.push('🌙 ' + P(p) + ' 打出【鐮刀斬】');
+      propose(s, p, { k: 'atk', c: c }, '鐮刀斬');
+      return;
     }
     if (isDef(c)) {
       if (!a.asAtk) return err('「防」要在對手攻擊時才能用');
@@ -492,7 +498,7 @@
 
   function duelAct(s, p, a) {
     if (a.t !== 'duel') return err('請先回應決鬥');
-    if (a.i == null) { s.stack.pop(); s.log.push(P(p) + ' 沒有丟出攻'); hurt(s, p, 1); return; }
+    if (a.i == null) { s.stack.pop(); s.log.push(P(p) + ' 丟不出攻，決鬥落敗'); hurt(s, p, 1); return; }
     const c = s.players[p].hand[a.i];
     if (!isAtk(c)) return err('要丟出一張「攻」');
     useCard(s, p, a.i);
@@ -545,7 +551,7 @@
       })),
       tf: s.tf, pending: s.stack[s.stack.length - 1] || null, actor: actor(s),
       atkLeft: atkLeft(s, s.turn), unblock: unblock(s, s.turn), dmg: atkDmg(s),
-      log: s.log.slice(-60)
+      log: s.log.slice(-60), ev: s.ev.slice()
     };
   }
 
@@ -633,10 +639,10 @@
       if ((i = find((c) => c === 'atkJ')) >= 0) return { t: 'play', i: i };
       if ((i = find((c) => c === 'arrow')) >= 0) return { t: 'play', i: i };
       if ((i = find((c) => c === 'atk')) >= 0) return { t: 'play', i: i };
-      if ((s.tf.used > 0 || s.tf.count > 0) && (i = find((c) => c === 'm_slashc')) >= 0) return { t: 'play', i: i };
       if (hasSk(s, p, 's_tail') && h.filter((c) => c === 'heal').length > 1) return { t: 'play', i: find((c) => c === 'heal'), asAtk: true };
       if (pl.char === 'snake' && !s.tf.convUsed && h.filter(isDef).length >= 2) return { t: 'play', i: find(isDef), asAtk: true };
     }
+    if (!s.tf.noAtk && (s.tf.used > 0 || s.tf.count > 0) && (i = find((c) => c === 'm_slashc')) >= 0) return { t: 'play', i: i };
     return end();
   }
 

@@ -46,4 +46,9 @@ s=mk('snake','snake');[A,B]=s.players;A.hp=2;A.skills=['s_tail'];A.hand=['def','
 s=mk('snake','snake');[A,B]=s.players;A.weapon='w_sixth';B.hand=['seal'];ok(E.act(s,0,{t:'skill',id:'six'}));assert.equal(E.actor(s),1);ok(E.act(s,1,{t:'nullify',use:true}));assert.equal(s.stack.length,0);bad(E.act(s,0,{t:'skill',id:'six'}));assert.equal(A.weapon,'w_sixth');
 s=mk();[A,B]=s.players;A.hp=2;B.hand=['seal'];ok(E.act(s,0,{t:'skill',id:'heal'}));ok(E.act(s,1,{t:'nullify',use:true}));assert.equal(A.hp,2);
 s=mk('snake','mantis');[A,B]=s.players;B.skills=['m_dance'];A.hand=['atk','seal'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'dance'}));assert.equal(E.actor(s),0);ok(E.act(s,0,{t:'nullify',use:true}));assert.equal(s.stack[0].type,'defend');bad(E.act(s,1,{t:'respond',kind:'dance'}));
+// 決鬥輪流
+s=mk('snake','snake');[A,B]=s.players;A.hand=['duel','atk'];B.hand=['atk','atk'];ok(E.act(s,0,{t:'play',i:0}));assert.equal(E.actor(s),1);ok(E.act(s,1,{t:'duel',i:0}));assert.equal(E.actor(s),0);ok(E.act(s,0,{t:'duel',i:0}));assert.equal(E.actor(s),1);ok(E.act(s,1,{t:'duel',i:0}));assert.equal(E.actor(s),0);ok(E.act(s,0,{t:'duel',i:null}));assert.equal(A.hp,3);assert.equal(B.hp,4);assert.equal(s.stack.length,0);
+// 螳螂可吃無限攻擊；鐮刀斬不算次數
+s=mk();[A,B]=s.players;A.weapon='w_staff';A.hand=['atk','atk','atk','atk'];for(let k=0;k<4;k++){ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));if(s.winner!=null)break;}assert.equal(s.winner,0);
+s=mk();[A,B]=s.players;A.skills=['m_slash'];A.hand=['atk','atk','m_slashc','atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'play',i:1}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);
 console.log('new equipment tests passed');

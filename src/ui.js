@@ -26,9 +26,42 @@
     if (r.err) return toast(r.err);
     sync();
   }
+  const T_TURN = 30000, T_RESP = 10000;
+  function tickTimer() {
+    const s = G.state; clearTimeout(G.tmT);
+    if (!s || s.winner != null) { G.tm = null; return null; }
+    const now = Date.now(), pd = s.stack[s.stack.length - 1], key = s.gid + ':' + s.turnNo;
+    let tm = G.tm;
+    if (!tm || tm.key !== key) tm = G.tm = { key: key, turnLeft: T_TURN + (s.turnNo === 1 ? 8000 : 0), mode: null };
+    if (pd) {
+      if (tm.mode === 'turn') tm.turnLeft = Math.max(0, tm.end - now);
+      if (tm.mode !== 'resp' || tm.pd !== pd || tm.who !== pd.p) { tm.mode = 'resp'; tm.pd = pd; tm.who = pd.p; tm.end = now + T_RESP; tm.total = T_RESP; }
+    } else if (tm.mode !== 'turn') { tm.mode = 'turn'; tm.pd = null; tm.who = s.turn; tm.end = now + tm.turnLeft; tm.total = T_TURN; }
+    G.tmT = setTimeout(timeUp, Math.max(0, tm.end - now) + 60);
+    return { who: tm.who, left: Math.max(0, tm.end - now), total: tm.total, kind: tm.mode };
+  }
+  function timeUp() {
+    const s = G.state, tm = G.tm;
+    if (!s || !tm || s.winner != null || Date.now() < tm.end) return;
+    const who = E.actor(s), pd = s.stack[s.stack.length - 1], h = s.players[who].hand;
+    let a;
+    if (!pd) {
+      const over = E.view(s, who).players[who].endOver, d = [];
+      for (let i = h.length - 1; i >= 0 && d.length < over; i--) if (h[i] !== 'm_slashc') d.push(i);
+      a = { t: 'end', discard: d };
+    } else if (pd.type === 'nullify') a = { t: 'nullify', use: false };
+    else if (pd.type === 'duel') a = { t: 'duel', i: null };
+    else if (pd.type === 'toss') a = { t: 'toss', i: h.findIndex((c) => c !== 'm_slashc') };
+    else a = { t: 'respond', kind: 'take' };
+    s.log.push('⏰ «' + who + '» 時間到');
+    E.act(s, who, a);
+    if (who === G.me) { G.disc = null; closeSheet(); }
+    sync();
+  }
   function sync() {
-    G.view = E.view(G.state, G.me);
-    if (G.mode === 'host' && G.conn && G.conn.open) G.conn.send({ k: 'view', v: E.view(G.state, 1) });
+    const tmr = tickTimer();
+    G.view = E.view(G.state, G.me); G.view.timer = tmr;
+    if (G.mode === 'host' && G.conn && G.conn.open) { const gv = E.view(G.state, 1); gv.timer = tmr; G.conn.send({ k: 'view', v: gv }); }
     render();
     if (G.mode === 'cpu') botTick();
   }
@@ -44,7 +77,7 @@
   }
   function startLocal() { G.state = newState(); G.me = 0; G.disc = null; show('game'); sync(); }
   function leave() {
-    clearTimeout(G.botT);
+    clearTimeout(G.botT); clearTimeout(G.tmT); G.tm = null;
     try { if (G.peer) G.peer.destroy(); } catch (e) { /* 忽略 */ }
     G.peer = G.conn = G.state = G.view = null; G.mode = null; G.disc = null; G.prev = null; G.lastGid = null; $('fx').innerHTML = '';
     $('over').classList.remove('on'); closeSheet(); show('menu');
@@ -155,8 +188,9 @@
   }
   function cardHtml(id, i, cls) {
     const c = C[id];
-    return '<div class="card k-' + c.k + ' ' + (cls || '') + '" data-i="' + i + '"><div class="in"><div class="art"><span>' + c.icon + '</span></div><div class="cn">' + c.n + '</div></div>' +
-      '<div class="gw"></div><div class="gem">' + GEM[c.k] + '</div>' + (c.job && c.k !== 'job' ? '<div class="jb">✦</div>' : '') + '</div>';
+    const jb = c.job && c.k !== 'job';
+    return '<div class="card k-' + c.k + (jb ? ' jobc ' : ' ') + (cls || '') + '" data-i="' + i + '"><div class="in"><div class="art"><span>' + c.icon + '</span>' + (jb ? '<div class="jr">＋職業卡</div>' : '') + '</div><div class="cn">' + c.n + '</div></div>' +
+      '<div class="gw"></div><div class="gem">' + GEM[c.k] + '</div>' + (jb ? '<div class="jb">✦</div>' : '') + '</div>';
   }
   function btn(label, act, cls, dis) { return '<button class="btn sm ' + (cls || '') + '" data-act="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
   function blockPlan(v, prefer) {
@@ -225,7 +259,7 @@
     } else if (pd && pd.p === me && pd.type === 'toss') {
       cls = 'warn'; pr = '被無情雙刀砍中！點一張手牌把它丟掉';
     } else if (pd && pd.p === me && pd.type === 'duel') {
-      cls = 'warn'; pr = '對手發起決鬥！丟出一張「攻」，否則扣 1 滴血';
+      cls = 'warn'; pr = (pd.n ? '決鬥繼續！對手丟出了攻，換你' : '對手發起決鬥！') + '丟出一張「攻」，否則扣 1 滴血';
       const ai = my.hand.findIndex((c) => c === 'atk'), aj = my.hand.findIndex(E.isAtk);
       if (aj >= 0) acts += btn('🗡️ 丟出攻', 'duel:' + (ai >= 0 ? ai : aj), 'pri');
       acts += btn('扣 1 滴血', 'duel:x', 'dng');
@@ -249,7 +283,10 @@
 
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
-    $('side').innerHTML = '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
+    const tm = v.timer;
+    G.tEnd = tm ? Date.now() + tm.left : 0;
+    $('side').innerHTML = (tm && v.winner == null ? '<div class="clock ' + (tm.who === me ? 'me' : 'op') + (tm.kind === 'resp' ? ' resp' : '') + '" id="clock" data-total="' + tm.total + '"><b></b><span>' + (tm.who === me ? (tm.kind === 'resp' ? '快決定！' : '你的時間') : (tm.kind === 'resp' ? '對手思考中' : '對手的時間')) + '</span></div>' : '') +
+      '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
 
     const hand = $('hand');
@@ -269,10 +306,41 @@
       if (d < 0) el.classList.add('hit');
     });
     G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
-    drawFx();
+    drawFx(); clockTick();
+    // 學到技能的通知
+    if (v.gid !== G.evGid) { G.evGid = v.gid; G.evSeen = v.turnNo <= 1 ? 0 : v.ev.reduce((m, e) => Math.max(m, e.q), 0); }
+    v.ev.forEach((e) => { if (e.q > G.evSeen) { G.evSeen = e.q; fxQ.push({ e: e, mine: e.p === me }); } });
+    pumpFx();
 
     if (v.gid !== G.lastGid) { G.lastGid = v.gid; G.overGid = null; intro(v); }
     else if (v.winner != null && G.overGid !== v.gid) { G.overGid = v.gid; setTimeout(() => gameOver(v), 900); }
+  }
+
+  function clockTick() {
+    const c = $('clock'); if (!c) return;
+    const left = Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
+    c.firstChild.textContent = sec;
+    c.style.setProperty('--pct', Math.min(100, left / (+c.dataset.total) * 100) + '%');
+    c.classList.toggle('low', sec <= 5);
+  }
+  setInterval(clockTick, 200);
+
+  // 技能通知動畫（排隊一個一個播）
+  const fxQ = []; let fxBusy = false;
+  function pumpFx() {
+    if (fxBusy || !fxQ.length) return;
+    fxBusy = true;
+    const it = fxQ.shift(), e = it.e, ult = e.t === 'ult';
+    const name = ult ? CH[e.id].ult.n : SK[e.id].n, desc = (ult ? CH[e.id].ult.d : SK[e.id].d).replace('大招：', '');
+    let sparks = ''; for (let i = 0; i < 14; i++) sparks += '<i style="--a:' + (i * 360 / 14) + 'deg;--d:' + (i % 5) * 0.06 + 's"></i>';
+    const el = $('skfx');
+    el.className = 'on ' + (ult ? 'ult ' : '') + (it.mine ? 'mine' : 'opp');
+    el.innerHTML = '<div class="rays"></div><div class="ring2"></div><div class="sparks">' + sparks + '</div>' +
+      '<div class="who">' + (it.mine ? '你' : '對手') + (ult ? '的大招覺醒！' : '學會新技能！') + '</div>' +
+      '<div class="orb">' + (ult ? '★' : name[0]) + '</div><div class="sname">' + name + '</div><div class="sdesc">' + esc(desc) + '</div>';
+    if (ult) { $('game').classList.add('quake'); setTimeout(() => $('game').classList.remove('quake'), 700); }
+    setTimeout(() => { el.classList.add('out'); }, ult ? 2900 : 2200);
+    setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3300 : 2600);
   }
 
   // 攻擊指示光弧：從攻擊者連到被攻擊者

@@ -135,6 +135,45 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 .card.re{box-shadow:0 0 0 2px #ffd27a,0 0 16px 4px #ff8a2a,0 4px 8px #000;translate:0 -8px}
 .card.pick{translate:0 -14px;box-shadow:0 0 0 2.5px var(--red),0 0 16px 4px var(--red)}
 .card.pick::after{content:"棄";position:absolute;inset:auto 0 38% 0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:18px;border:2px solid #fff}
+/* 帶「抽職業卡」的牌：紫青流光外框＋緞帶 */
+.card.jobc{background:linear-gradient(135deg,#7df9ff,#b46bff 30%,#fff 50%,#b46bff 70%,#7df9ff);background-size:300% 300%;animation:jflow 2.4s linear infinite}
+.card.jobc .in{background:linear-gradient(180deg,#2a1a52,#0d0a26)}
+.card.jobc .art{position:relative;overflow:hidden}
+.card.jobc .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:jshine 2.2s linear infinite}
+.card .jr{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:900;text-align:center;color:#fff;background:linear-gradient(90deg,#6a2cff,#18b4ff);padding:1px 0 2px;letter-spacing:1px;text-shadow:0 1px 1px #000;filter:none;z-index:1}
+.card.jobc .cn{color:#e9d8ff}
+@keyframes jflow{to{background-position:300% 0}}
+@keyframes jshine{from{background-position:120% 0}to{background-position:-120% 0}}
+/* 倒數計時 */
+.clock{--pct:100%;--cc:var(--cy);width:66px;height:66px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--cc) var(--pct),rgba(255,255,255,.08) 0);box-shadow:0 0 14px color-mix(in srgb,var(--cc) 60%,transparent);margin-bottom:12px}
+.clock::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#071226}
+.clock b{position:relative;font-size:26px;font-weight:900;color:#fff;font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 8px var(--cc)}
+.clock span{position:absolute;top:100%;left:50%;translate:-50% 2px;font-size:11px;white-space:nowrap;color:var(--cc)}
+.clock.op{--cc:#ff9a4d}.clock.resp{--cc:#ffd84a}
+.clock.low{--cc:#ff4a3c;animation:tickp .5s infinite alternate}
+@keyframes tickp{to{scale:1.12}}
+/* 技能通知 */
+#skfx{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;--sc:#b98cff;background:radial-gradient(circle at 50% 45%,rgba(90,40,200,.55),rgba(2,6,16,.82) 60%)}
+#skfx.on{display:flex;animation:skin .35s ease-out}
+#skfx.out{animation:skout .4s ease-in forwards}
+#skfx.opp{--sc:#ff7a5a;background:radial-gradient(circle at 50% 45%,rgba(200,50,40,.5),rgba(2,6,16,.82) 60%)}
+#skfx.ult{--sc:#ffc84a;background:radial-gradient(circle at 50% 45%,rgba(230,150,20,.6),rgba(2,6,16,.86) 62%)}
+#skfx .rays{position:absolute;left:50%;top:45%;width:150vmax;height:150vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--sc) 50%,transparent) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);animation:spin 7s linear infinite}
+#skfx .ring2{position:absolute;left:50%;top:45%;width:150px;height:150px;translate:-50% -50%;border-radius:50%;border:4px solid var(--sc);animation:ringout 1.1s ease-out infinite}
+#skfx .sparks{position:absolute;left:50%;top:45%}
+#skfx .sparks i{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--sc);animation:spark 1.2s ease-out var(--d) infinite}
+#skfx .who{position:relative;font-size:20px;font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 0 12px var(--sc),0 2px 0 #000;animation:drop .45s cubic-bezier(.2,1.5,.4,1) both}
+#skfx .orb{position:relative;width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);background:radial-gradient(circle at 38% 30%,#fff,var(--sc) 42%,color-mix(in srgb,var(--sc) 35%,#000));border:4px solid #fff3c4;box-shadow:0 0 50px 12px var(--sc),inset 0 0 24px rgba(255,255,255,.6);animation:orbin .7s cubic-bezier(.2,1.7,.3,1) both,orbf 1.4s ease-in-out .7s infinite alternate}
+#skfx .sname{position:relative;font-size:38px;font-weight:900;letter-spacing:6px;background:linear-gradient(180deg,#fff,var(--sc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 3px 0 #000);animation:drop .5s .25s cubic-bezier(.2,1.5,.4,1) both}
+#skfx.ult .sname{font-size:46px}
+#skfx .sdesc{position:relative;max-width:82%;text-align:center;font-size:15px;line-height:1.6;color:#fff;background:rgba(4,10,24,.8);border:1px solid var(--sc);border-radius:10px;padding:8px 12px;animation:drop .5s .45s both}
+@keyframes skin{from{opacity:0}}@keyframes skout{to{opacity:0;scale:1.15}}
+@keyframes orbin{from{scale:0;rotate:-200deg}}@keyframes orbf{to{translate:0 -8px;filter:brightness(1.25)}}
+@keyframes drop{from{opacity:0;translate:0 -30px;scale:1.6}}
+@keyframes ringout{from{scale:.6;opacity:1}to{scale:3.2;opacity:0}}
+@keyframes spark{from{transform:rotate(var(--a)) translateX(40px) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(190px) scale(.2);opacity:0}}
+#game.quake{animation:quake .6s}
+@keyframes quake{10%{translate:-8px 4px}25%{translate:7px -5px}40%{translate:-6px -3px}55%{translate:5px 4px}70%{translate:-3px 2px}85%{translate:2px -1px}}
 /* 特效層 */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #fx path{fill:none;stroke-linecap:round}
@@ -172,7 +211,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
  .pn{padding:3px 12px;margin:1px 8px}.hero{width:48px;height:48px}.hero .hp{width:28px;height:32px;font-size:17px}.hero .hpw{width:32px;height:36px}
  .slot{width:40px;height:44px;font-size:0}.slot span{font-size:20px}.psub{display:none}
  #arena{flex-direction:row}#last{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
- #side{flex-direction:row;width:auto}.endb,.endb[disabled]{width:50px;height:50px;font-size:12px;letter-spacing:0;padding:0;border-width:2px}.pp .orbs{display:none}.pp{width:auto;padding:4px 8px}#pwrap{display:flex;gap:8px;align-items:center;justify-content:center}#acts{margin:0}#prompt{padding:5px 24px}
+ #side{flex-direction:row;width:auto}.clock{width:44px;height:44px;margin:0}.clock b{font-size:17px}.clock span{display:none}.endb,.endb[disabled]{width:50px;height:50px;font-size:12px;letter-spacing:0;padding:0;border-width:2px}.pp .orbs{display:none}.pp{width:auto;padding:4px 8px}#pwrap{display:flex;gap:8px;align-items:center;justify-content:center}#acts{margin:0}#prompt{padding:5px 24px}
  #hand{min-height:96px;padding:8px 12px 6px}#hand .card{width:60px;height:86px}#hand .card .art{font-size:24px}#hand .card .cn{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -213,6 +252,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 <div id="over"><div class="box" id="overBox"></div></div>
+<div id="skfx"></div>
 <div id="toast"></div>
 
 <script>/*PEERJS*/</script>
