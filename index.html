@@ -214,6 +214,14 @@ input.code.txt{width:250px;font-size:18px;letter-spacing:1px}
 .av.ch svg{width:100%;height:100%;display:block}
 .pname small{margin-left:8px}
 @media (max-height:560px){.hero .ring .avbig{font-size:26px}}
+/* 換回合提示 */
+#tban{position:fixed;left:0;right:0;top:40%;z-index:18;pointer-events:none;display:none;--bc:var(--cy)}
+#tban.on{display:block}
+#tban.op{--bc:#ff9a4d}
+.tbin{text-align:center;padding:12px 0 14px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bc) 42%,#04101f) 18%,color-mix(in srgb,var(--bc) 42%,#04101f) 82%,transparent);border-top:2px solid var(--bc);border-bottom:2px solid var(--bc);box-shadow:0 0 34px color-mix(in srgb,var(--bc) 70%,transparent);animation:tban 1.5s cubic-bezier(.2,1,.3,1) both}
+.tbin small{display:block;font-size:13px;letter-spacing:4px;color:#fff;opacity:.85}
+.tbin b{display:block;font-size:38px;font-weight:900;letter-spacing:10px;color:#fff;text-shadow:0 0 18px var(--bc),0 3px 0 rgba(0,0,0,.6)}
+@keyframes tban{0%{opacity:0;translate:-60% 0;scale:1 .2}18%{opacity:1;translate:0 0;scale:1 1}78%{opacity:1;translate:0 0}100%{opacity:0;translate:60% 0;scale:1 .2}}
 /* 出牌亮相 */
 #cast{position:fixed;left:38%;top:44%;z-index:6;pointer-events:none;display:none;--rc:#8fa6c4}
 #cast.on{display:block}
@@ -344,6 +352,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 <div id="over"><div class="box" id="overBox"></div></div>
 <input type="file" id="avFile" accept="image/*" hidden>
+<div id="tban"></div>
 <div id="cast"></div>
 <div id="pz"></div>
 <div id="skfx"></div>
@@ -387,7 +396,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     holy:     { n: '神聖祝福', k: 'tec',  icon: '🕊️', d: '抽一張牌判定：抽到裝備卡就把那張丟掉，然後雙方各抽一張職業卡；抽到其他牌就留在手上。' },
     bless:    { n: '大祝福',   k: 'tec',  icon: '🙏', d: '雙方各抽一張職業卡。' },
     equal:    { n: '平等武士', k: 'tec',  icon: '👺', d: '雙方血量都設為 2，手牌補到 3 張（超過的隨機丟掉），並破壞雙方所有裝備。' },
-    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，不算攻擊次數；對手要用 1 張「防」再加任意 1 張牌才能擋下。回合結束時回到手牌（不佔手牌數，不能丟棄）。' },
+    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合只要攻擊過就能打出，當成一張「攻」，不算攻擊次數，打出時抽 1 張牌；對手要用 1 張「防」再加任意 1 張牌才能擋下。回合結束時回到手牌（不佔手牌數，不能丟棄）。' },
     unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '使用後，這個回合可以無限使用「攻」（就算這回合已經攻擊過也可以）。' },
     w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
     w_spear:  { n: '破甲長槍',   k: 'eq', slot: 'weapon', icon: '🔱', d: '武器。你的攻擊，對手的「防」無效。' },
@@ -414,9 +423,9 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   };
 
   const SKILLS = {
-    m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 1 張牌（每回合只抽一次）。' },
-    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌（不佔手牌數）：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），對手要用 1 張「防」加任意 1 張牌才能擋。回合結束回到手牌。' },
-    m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
+    m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 2 張牌（每回合只抽一次）。' },
+    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌（不佔手牌數）：這回合只要攻擊過就可以打出，當成一張「攻」（不算攻擊次數），打出時抽 1 張牌。對手要用 1 張「防」加任意 1 張牌才能擋。回合結束回到手牌。' },
+    m_combo:  { c: 'mantis', n: '大鐮連斬', d: '手牌數沒有上限。你每次攻擊（包含鐮刀斬）都翻開牌庫頂一張牌判定：翻到「攻」「防」「回」就可以額外攻擊一次（不算次數、不用出攻）。翻出的牌丟棄。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
     s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
     s_tail:   { c: 'snake', n: '響尾', d: '可以把「回」當作「攻」使用。手牌上限 +1。' },
@@ -498,11 +507,11 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     if (hasEq(s, p, 'w_axe')) return 1;
     const b = s.tf.bonus || 0;
     if (s.tf.unlimited || hasEq(s, p, 'w_staff') || hasSk(s, p, 's_nest')) return 99;
-    if (isChar(s, p, 'mantis')) return 2 + (hasSk(s, p, 'm_combo') ? 1 : 0) + b;
+    if (isChar(s, p, 'mantis')) return 2 + b;
     return 1 + b;
   }
   const atkLeft = (s, p) => Math.max(0, atkLimit(s, p) - s.tf.used);
-  const handLimit = (s, p) => Math.max(0, s.players[p].hp) + (s.players[p].skills.indexOf('m_combo') >= 0 ? 3 : 0) + (s.players[p].skills.indexOf('s_tail') >= 0 ? 1 : 0);
+  const handLimit = (s, p) => (s.players[p].skills.indexOf('m_combo') >= 0 ? 99 : Math.max(0, s.players[p].hp) + (s.players[p].skills.indexOf('s_tail') >= 0 ? 1 : 0));
   const endOver = (s, p) => Math.max(0, s.players[p].hand.filter((c) => c !== 'm_slashc').length - handLimit(s, p));
   const ritual = (s) => hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual');
   const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || ritual(s));
@@ -616,10 +625,19 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   function declareAttack(s, p, o) {
     o = o || {};
     s.tf.count++;
-    if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
+    if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 2 張'); draw(s, p, 2, true); }
     const axe = hasEq(s, p, 'w_axe');
     s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe, extra: o.slash ? 1 : 0 });
     if (hasEq(s, p, 'w_judge')) judge(s, p);
+    if (hasSk(s, p, 'm_combo') && s.turn === p) {
+      if (!s.deck.length && s.discard.length) { s.deck = shuffle(s, s.discard); s.discard = []; }
+      if (s.deck.length) {
+        const c = s.deck.pop(), k = CARDS[c].k; s.discard.push(c);
+        const hitJ = k === 'atk' || k === 'def' || k === 'heal';
+        if (hitJ) s.tf.free++;
+        s.log.push('🌙 大鐮連斬判定：翻到【' + CARDS[c].n + '】' + (hitJ ? '，可以額外攻擊一次！' : '，沒有效果'));
+      }
+    }
   }
 
   function useCard(s, p, i) {
@@ -655,7 +673,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   function run(s, p, e) {
     const pl = s.players[p], o = 1 - p, op = s.players[o];
     const top = s.stack[s.stack.length - 1];
-    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow, slash: e.c === 'm_slashc' }); if (e.job) drawJob(s, p); return; }
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow, slash: e.c === 'm_slashc' }); if (e.job) drawJob(s, p); if (e.c === 'm_slashc') { s.log.push('🌙 鐮刀斬：抽 1 張'); draw(s, p, 1, true); } return; }
     if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
     if (e.k === 'sk') return runSkill(s, p, e);
     if (e.k === 'dance') {
@@ -829,7 +847,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     if (a.id === 'free') {
       if (s.tf.free <= 0) return err('沒有免費攻擊了');
       if (s.tf.noAtk) return err('這回合選擇了不攻擊');
-      s.tf.free--; s.log.push('🗡️ ' + P(p) + ' 發動【巨鎌魔螳】的攻擊'); return go('巨鎌魔螳');
+      s.tf.free--; s.log.push('🗡️ ' + P(p) + ' 發動額外攻擊'); return go('額外攻擊');
     }
     if (a.id === 'six' || a.id === 'golda') {
       const six = a.id === 'six';
@@ -1476,7 +1494,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
       heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO', false, prof(v, p).av) +
       '<div class="pinfo"><div class="pname">' + esc(prof(v, p).name) + '<small data-info="h:' + pl.char + '"><span class="av ch">' + art(pl.char) + '</span>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
-      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
+      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + (pl.handLimit > 50 ? '∞' : pl.handLimit) + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
       '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
   }
   function cardHtml(id, i, cls) {
@@ -1580,6 +1598,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     else if (myTurn && G.disc) {
       pr = '手牌最多留 ' + my.handLimit + ' 張，請選 ' + over + ' 張丟掉（已選 ' + G.disc.size + '）';
       acts += btn('確定丟棄並結束', 'enddisc', 'pri', G.disc.size !== over) + btn('取消', 'canceldisc');
+      const hi = my.hand.indexOf('heal');
+      if (hi >= 0 && my.canHeal && my.hp < my.maxHp) acts += btn('💚 先用一張回', 'dischel:' + hi);
     } else if (myTurn && v.tf.forceEnd) {
       cls = 'warn'; pr = '被對手格擋！你的回合直接結束，請按「回合結束」';
     } else if (myTurn) {
@@ -1624,6 +1644,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       if (d < 0) el.classList.add('hit');
     });
     if (prev && prev.turn !== v.turn && v.turn === me && v.winner == null) sfx('turn');
+    if (v.winner == null && (!prev || prev.turn !== v.turn)) turnBanner(v.turn === me, v.turnNo);
     G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN, turn: v.turn };
     drawFx(); clockTick();
     // 暫停畫面
@@ -1645,6 +1666,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
     else if (v.winner != null && G.overGid !== v.gid) { G.overGid = v.gid; setTimeout(() => gameOver(v), 900); }
   }
 
+  // 換回合提示
+  let tbT = 0;
+  function turnBanner(mine, no) {
+    const el = $('tban');
+    el.className = ''; void el.offsetWidth;
+    el.innerHTML = '<div class="tbin"><small>第 ' + no + ' 回合</small><b>' + (mine ? '你的回合' : '對手的回合') + '</b></div>';
+    el.className = 'on ' + (mine ? 'me' : 'op');
+    clearTimeout(tbT); tbT = setTimeout(() => { el.className = ''; el.innerHTML = ''; }, 1500);
+  }
   function clockTick() {
     const c = $('clock'); if (!c) return;
     const left = G.tHold != null ? G.tHold : Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
@@ -1821,6 +1851,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         return;
       case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
       case 'canceldisc': G.disc = null; return render();
+      case 'dischel': G.disc = null; return send({ t: 'play', i: +p[1] });
       case 'av': G.acc.av = 'b:' + p[1]; saveAcc(); return profileSheet();
       case 'avup': return $('avFile').click();
       case 'pfname': { const n = $('pfName').value.trim().slice(0, 12); if (!n) return toast('名字不能空白'); G.acc.name = n; saveAcc(); return toast('名字已更新'); }
@@ -1895,6 +1926,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   $('avFile').onchange = (e) => { upload(e.target.files[0]); e.target.value = ''; };
   document.addEventListener('pointerdown', () => { ac(); }, { passive: true });
   document.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('click'); }, true);
+  if (window.NO_ONLINE) $('bHost').onclick = $('bJoin').onclick = () => lobby('<div class="note">這個頁面是 Claude 作品版，環境不允許連線，所以不能線上對戰。<br>要線上對戰請用放在 GitHub Pages 的版本；這裡可以跟電腦練習。</div>');
   if (!enter(store.get('zp_ses'))) show('auth');
   $('bLib').onclick = library;
   $('bBack').onclick = leave;

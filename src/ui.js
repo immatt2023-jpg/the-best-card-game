@@ -220,7 +220,7 @@
     else a = { t: 'respond', kind: 'take' };
     s.log.push('⏰ «' + who + '» 時間到');
     E.act(s, who, a);
-    if (who === G.me) { G.disc = null; G.pickX = null; closeSheet(); }
+    if (who === G.me) { G.disc = null; G.pickX = null; G.pickD = null; closeSheet(); }
     sync();
   }
   function sync() {
@@ -333,8 +333,13 @@
   const GEM = { atk: '攻', def: '防', heal: '回', tec: '技', job: '職', eq: '裝' };
   const nameOf = (v, p) => (p === v.me ? '你' : '對手');
   const logText = (v, t) => esc(t).replace(/«(\d)»/g, (m, d) => '<b>' + nameOf(v, +d) + '</b>');
-  function heroHtml(ch, hp, id, big) {
-    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + art(ch) + '</div>' +
+  function heroHtml(ch, hp, id, big, av) {
+    let inner = art(ch);
+    if (av) {
+      if (!okAv(av)) av = 'b:0';
+      inner = av[0] === 'd' ? '<div class="avbig"><img src="' + av + '" alt=""></div>' : '<div class="avbig" style="background:radial-gradient(circle at 38% 30%,' + BUILT[+av[2]][1] + ',' + BUILT[+av[2]][2] + ')">' + BUILT[+av[2]][0] + '</div>';
+    }
+    return '<div class="hero' + (big ? ' big' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-info="h:' + ch + '"><div class="ring">' + inner + '</div>' +
       (hp == null ? '' : '<div class="hpw"></div><div class="hp">' + hp + '</div>') + '</div>';
   }
   function slotHtml(id, label, ghost) {
@@ -350,9 +355,9 @@
     for (let i = pl.skills.length; i < own.length; i++) socks += '<div class="sock"></div>';
     socks += '<div class="sock ult' + (pl.ult ? ' on" data-info="u:' + pl.char : '') + '">★</div>';
     return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
-      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO') +
-      '<div class="pinfo"><div class="pname">' + avHtml(prof(v, p).av) + esc(prof(v, p).name) + '<small>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
-      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
+      heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO', false, prof(v, p).av) +
+      '<div class="pinfo"><div class="pname">' + esc(prof(v, p).name) + '<small data-info="h:' + pl.char + '"><span class="av ch">' + art(pl.char) + '</span>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
+      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + (pl.handLimit > 50 ? '∞' : pl.handLimit) + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
       '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
   }
   function cardHtml(id, i, cls) {
@@ -385,14 +390,15 @@
       if (pd.type === 'nullify') return id === 'seal';
       if (pd.type === 'toss') return id !== 'm_slashc';
       if (pd.type === 'duel') return E.isAtk(id);
-      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain);
+      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain) || id === 'parry';
     }
     if (v.turn !== me || v.tf.forceEnd) return false;
     const atk = v.atkLeft > 0;
     if (E.isAtk(id) || id === 'arrow') return atk;
     if (id === 'm_slashc') return atk && (v.tf.used > 0 || v.tf.count > 0);
-    if (E.isDef(id)) return my.char === 'snake' && !v.tf.convUsed && atk;
-    if (id === 'counter' || id === 'seal') return false;
+    if (id === 'dragon') return my.handC >= 2;
+    if (E.isDef(id)) return (my.char === 'snake' && !v.tf.convUsed && atk) || (v.tf.defHeal === me && my.canHeal && my.hp < my.maxHp);
+    if (id === 'counter' || id === 'seal' || id === 'parry') return false;
     if (id === 'heal') return (my.canHeal && my.hp < my.maxHp) || (my.skills.indexOf('s_tail') >= 0 && atk);
     if (id === 'magnet') return !!(op.handC || op.weapon || op.armor);
     if (id === 'destroy') return !!(op.weapon || op.armor);
@@ -436,7 +442,7 @@
       const plan = blockPlan(v), ci = my.hand.indexOf('counter');
       if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
       const pi = my.hand.indexOf('parry');
-      if (pi >= 0 && blockPlan(v, pi)) acts += btn('🤺 格擋' + (pd.need > 1 ? '＋防' : ''), 'block:' + pi, 'pri');
+      if (pi >= 0) acts += btn('🤺 格擋', 'parry:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1 && !pd.extra) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
         if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
@@ -455,10 +461,13 @@
     else if (myTurn && G.disc) {
       pr = '手牌最多留 ' + my.handLimit + ' 張，請選 ' + over + ' 張丟掉（已選 ' + G.disc.size + '）';
       acts += btn('確定丟棄並結束', 'enddisc', 'pri', G.disc.size !== over) + btn('取消', 'canceldisc');
+      const hi = my.hand.indexOf('heal');
+      if (hi >= 0 && my.canHeal && my.hp < my.maxHp) acts += btn('💚 先用一張回', 'dischel:' + hi);
     } else if (myTurn && v.tf.forceEnd) {
       cls = 'warn'; pr = '被對手格擋！你的回合直接結束，請按「回合結束」';
     } else if (myTurn) {
-      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不攻擊' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
+      if (G.pickD != null && my.hand[G.pickD] !== 'dragon') G.pickD = null;
+      pr = '你的回合' + (v.tf.noAtk ? ' ‧ 這回合不能攻擊' : '') + (v.tf.defHeal === me ? ' ‧ 防可以當回' : '') + (v.unblock ? ' ‧ 對手「防」無效' : '') + (v.dmg > 1 ? ' ‧ 攻擊傷害 ' + v.dmg : '');
       if (my.char === 'mantis') acts += btn('💚 不攻擊，回 1 血', 'sk:heal', '', v.tf.healUsed || v.tf.used > 0 || v.tf.count > 0 || my.hp >= my.maxHp || !my.canHeal);
       if (v.tf.free > 0 && !v.tf.noAtk) acts += btn('🌟 免費攻擊 ×' + v.tf.free, 'sk:free');
       if (my.weapon === 'w_sixth') acts += btn('☀️ 聖劍攻擊', 'sk:six', '', v.tf.six || v.tf.noAtk);
@@ -466,10 +475,12 @@
       if (my.giantReady) acts += btn('🩸 血甲回 1 血', 'sk:giant', '', my.hp >= my.maxHp || !my.canHeal);
       if (my.ultDraws > 0) acts += btn('🐍 額外抽牌 ×' + my.ultDraws, 'sk:sdraw');
       if (my.weapon === 'w_wood') acts += btn('🌳 木劍', 'wood');
+      if (G.pickD != null) { pr = '龍之吐息：點一張要丟掉的手牌'; acts = btn('取消', 'dcancel'); }
     } else { cls = 'wait'; pr = '對手的回合…'; }
     $('prompt').className = cls; $('prompt').textContent = pr; $('acts').innerHTML = acts;
 
     if (!(pd && pd.p === me && pd.type === 'defend')) G.pickX = null;
+    if (!mainPhase) G.pickD = null;
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     const tm = v.timer;
@@ -479,7 +490,7 @@
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
 
     const hand = $('hand');
-    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.pickX ? (G.pickX.cards.indexOf(i) >= 0 ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
+    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.pickD != null ? (i === G.pickD ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.pickX ? (G.pickX.cards.indexOf(i) >= 0 ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
       '<div class="note" style="margin:auto">沒有手牌</div>';
     const nC = my.hand.length, first = hand.querySelector('.card');
     if (first && nC > 1) {
@@ -496,6 +507,7 @@
       if (d < 0) el.classList.add('hit');
     });
     if (prev && prev.turn !== v.turn && v.turn === me && v.winner == null) sfx('turn');
+    if (v.winner == null && (!prev || prev.turn !== v.turn)) turnBanner(v.turn === me, v.turnNo);
     G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN, turn: v.turn };
     drawFx(); clockTick();
     // 暫停畫面
@@ -517,6 +529,15 @@
     else if (v.winner != null && G.overGid !== v.gid) { G.overGid = v.gid; setTimeout(() => gameOver(v), 900); }
   }
 
+  // 換回合提示
+  let tbT = 0;
+  function turnBanner(mine, no) {
+    const el = $('tban');
+    el.className = ''; void el.offsetWidth;
+    el.innerHTML = '<div class="tbin"><small>第 ' + no + ' 回合</small><b>' + (mine ? '你的回合' : '對手的回合') + '</b></div>';
+    el.className = 'on ' + (mine ? 'me' : 'op');
+    clearTimeout(tbT); tbT = setTimeout(() => { el.className = ''; el.innerHTML = ''; }, 1500);
+  }
   function clockTick() {
     const c = $('clock'); if (!c) return;
     const left = G.tHold != null ? G.tHold : Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
@@ -615,6 +636,7 @@
     } else if (pd && pd.p === me && pd.type === 'defend') {
       if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B((id === 'parry' ? '🤺 格擋（對手回合直接結束）' : '🛡️ 用來防禦') + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
       else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
+      else if (id === 'parry') B('🤺 格擋（對手回合直接結束）', 'parry:' + i, 1);
       else why = '現在要先回應對手的攻擊';
     } else if (pd && pd.p === me && pd.type === 'toss') {
       if (id === 'm_slashc') why = '鐮刀斬不能丟棄'; else B('🗑️ 丟掉這張', 'toss:' + i, 1);
@@ -632,10 +654,16 @@
         if (op.armor) B('🔨 破壞防具【' + C[op.armor].n + '】', 'mag:' + i + ':armor', !op.weapon);
         if (!b) why = '對手沒有裝備';
       }
+      else if (id === 'dragon') { if (my.handC >= 2) B('🐲 發動（再選一張牌丟掉）', 'dragon:' + i, 1); else why = '需要另外一張手牌可以丟'; }
+      else if (E.isDef(id) && v.tf.defHeal === me && my.canHeal && my.hp < my.maxHp) {
+        B('💗 當作「回」使用', 'playheal:' + i, 1);
+        if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
+      }
       else if (E.isDef(id)) {
         if (my.char === 'snake' && !v.tf.convUsed && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
         else why = '「防」要等對手攻擊時才能出';
       } else if (id === 'counter') why = '「反擊」要等對手攻擊時才能出';
+      else if (id === 'parry') why = '「格擋」要等對手攻擊時才能出';
       else if (id === 'heal') {
         if (!my.canHeal) why = '對手的裝備讓你無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血', 'play:' + i, 1);
         if (my.skills.indexOf('s_tail') >= 0 && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
@@ -664,6 +692,9 @@
     switch (p[0]) {
       case 'play': return send({ t: 'play', i: +p[1] });
       case 'playatk': return send({ t: 'play', i: +p[1], asAtk: true });
+      case 'playheal': return send({ t: 'play', i: +p[1], asHeal: true });
+      case 'dragon': G.pickD = +p[1]; closeSheet(); return render();
+      case 'dcancel': G.pickD = null; return render();
       case 'mag': return send({ t: 'play', i: +p[1], target: p[2] });
       case 'sk': return send({ t: 'skill', id: p[1] });
       case 'wood': return woodSheet();
@@ -673,6 +704,7 @@
       case 'toss': return send({ t: 'toss', i: +p[1] });
       case 'nul': return send({ t: 'nullify', use: p[1] === '1' });
       case 'counter': return send({ t: 'respond', kind: 'counter', i: +p[1] });
+      case 'parry': return send({ t: 'respond', kind: 'parry', i: +p[1] });
       case 'rwood': return send({ t: 'respond', kind: 'block', cards: [], wood: true });
       case 'dance': return send({ t: 'respond', kind: 'dance' });
       case 'take': return send({ t: 'respond', kind: 'take' });
@@ -682,6 +714,7 @@
         return;
       case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
       case 'canceldisc': G.disc = null; return render();
+      case 'dischel': G.disc = null; return send({ t: 'play', i: +p[1] });
       case 'av': G.acc.av = 'b:' + p[1]; saveAcc(); return profileSheet();
       case 'avup': return $('avFile').click();
       case 'pfname': { const n = $('pfName').value.trim().slice(0, 12); if (!n) return toast('名字不能空白'); G.acc.name = n; saveAcc(); return toast('名字已更新'); }
@@ -706,6 +739,12 @@
     if (t.dataset.info) return info(t.dataset.info);
     if (t.classList.contains('card') && t.parentNode.id === 'hand') {
       const i = +t.dataset.i, v = G.view;
+      if (G.pickD != null) {
+        if (i === G.pickD) return toast('請選另一張牌來丟');
+        if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟');
+        const d = G.pickD; G.pickD = null;
+        return send({ t: 'play', i: d, extra: i });
+      }
       if (G.pickX) {
         if (G.pickX.cards.indexOf(i) >= 0) return toast('這張已經當作防了，請選另一張');
         if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟');
@@ -750,6 +789,7 @@
   $('avFile').onchange = (e) => { upload(e.target.files[0]); e.target.value = ''; };
   document.addEventListener('pointerdown', () => { ac(); }, { passive: true });
   document.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('click'); }, true);
+  if (window.NO_ONLINE) $('bHost').onclick = $('bJoin').onclick = () => lobby('<div class="note">這個頁面是 Claude 作品版，環境不允許連線，所以不能線上對戰。<br>要線上對戰請用放在 GitHub Pages 的版本；這裡可以跟電腦練習。</div>');
   if (!enter(store.get('zp_ses'))) show('auth');
   $('bLib').onclick = library;
   $('bBack').onclick = leave;

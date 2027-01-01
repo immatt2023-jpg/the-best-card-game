@@ -7,7 +7,7 @@ s=mk();[A,B]=s.players;A.hand=['atk'];B.hand=['counter'];ok(E.act(s,0,{t:'play',
 // 巨人斧：要2張防，被擋抽1，最多攻1次
 s=mk('snake','mantis');[A,B]=s.players;A.weapon='w_axe';A.hand=['atk','atk'];B.hand=['def','def','def'];ok(E.act(s,0,{t:'play',i:0}));bad(E.act(s,1,{t:'respond',kind:'block',cards:[0]}));ok(E.act(s,1,{t:'respond',kind:'block',cards:[0,1]}));assert.equal(B.hand.length,1);assert.equal(A.hand.length,2);assert.equal(B.hp,4);bad(E.act(s,0,{t:'play',i:0}));
 // 格擋：對手回合直接結束
-s=mk();[A,B]=s.players;A.hand=['atk','heal','atk'];B.hand=['parry'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'block',cards:[0]}));assert(s.tf.forceEnd);bad(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'end',discard:[]}));assert.equal(s.turn,1);
+s=mk();[A,B]=s.players;A.hand=['atk','heal','atk'];B.hand=['parry'];ok(E.act(s,0,{t:'play',i:0}));bad(E.act(s,1,{t:'respond',kind:'block',cards:[0]}));ok(E.act(s,1,{t:'respond',kind:'parry',i:0}));assert(s.tf.forceEnd);assert.equal(B.skills.length,1);bad(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'end',discard:[]}));assert.equal(s.turn,1);
 // 無效：擋掉攻擊
 s=mk();[A,B]=s.players;A.hand=['atk'];B.hand=['seal'];ok(E.act(s,0,{t:'play',i:0}));assert.equal(E.actor(s),1);ok(E.act(s,1,{t:'nullify',use:true}));assert.equal(s.stack.length,0);assert.equal(B.hp,4);assert.equal(B.hand.length,0);
 // 無效：擋掉防，攻擊繼續；無效反制無效
@@ -23,9 +23,9 @@ s=mk();[A,B]=s.players;A.hp=2;A.hand=['a_giant'];ok(E.act(s,0,{t:'play',i:0}));a
 s=mk();[A,B]=s.players;A.hp=2;A.hand=['atk'];ok(E.act(s,0,{t:'skill',id:'heal'}));assert.equal(A.hp,3);bad(E.act(s,0,{t:'play',i:0}));
 s=mk();[A,B]=s.players;A.hp=2;A.hand=['atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'skill',id:'heal'}));
 // 鐮刀斬＋螳螂鐮
-s=mk();[A,B]=s.players;A.skills=['m_slash','m_scythe','m_combo'];A.hand=['m_slashc','atk','atk'];bad(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'play',i:1}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,2);ok(E.act(s,1,{t:'respond',kind:'take'}));assert(A.slashOut);ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,1,'螳螂鐮只抽一次');ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);ok(E.act(s,0,{t:'end',discard:[]}));assert(A.hand.includes('m_slashc'));
+s=mk();[A,B]=s.players;A.skills=['m_slash','m_scythe','m_combo'];A.hand=['m_slashc','atk','atk'];bad(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'play',i:1}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,4);ok(E.act(s,1,{t:'respond',kind:'take'}));assert(A.slashOut);ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,3,'螳螂鐮只抽一次');ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);ok(E.act(s,0,{t:'end',discard:[]}));assert(A.hand.includes('m_slashc'));
 // 鐮刀斬佔一格：5張+斬出去 → 要丟1
-s=mk();[A,B]=s.players;A.skills=['m_slash'];A.hand=['atk','def','def','def','def','def','m_slashc'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:5}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'end',discard:[]}));ok(E.act(s,0,{t:'end',discard:[0]}));assert.equal(A.hand.length,5);
+s=mk();[A,B]=s.players;A.skills=['m_slash'];A.hand=['atk','def','def','def','def','def','m_slashc'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:5}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'end',discard:[0]}));ok(E.act(s,0,{t:'end',discard:[0,1]}));assert.equal(A.hand.length,5);
 // 蛇王大招
 s=mk('snake','mantis');[A,B]=s.players;A.skills=['s_fang','s_tail','s_skin','s_nest'];A.maxHp=6;A.hp=1;A.hand=['job'];ok(E.act(s,0,{t:'play',i:0}));assert(A.ult);assert.equal(A.hp,6);assert.equal(A.ultDraws,2);ok(E.act(s,0,{t:'skill',id:'sdraw'}));ok(E.act(s,0,{t:'skill',id:'sdraw'}));bad(E.act(s,0,{t:'skill',id:'sdraw'}));assert.equal(A.hand.length,2);A.hp=3;ok(E.act(s,0,{t:'end',discard:[]}));B.hand=[];ok(E.act(s,1,{t:'end',discard:[]}));assert.equal(B.hp,3);assert.equal(A.hp,3);assert.equal(A.hand.length,2+4);
 // 破壞、邪惡儀式+1
@@ -67,4 +67,21 @@ s=mk('snake','snake');[A,B]=s.players;A.hand=['atk'];B.hp=1;B.hand=['heal'];ok(E
 s=mk('snake','snake');[A,B]=s.players;B.hp=2;B.hand=['heal'];ok(E.act(s,1,{t:'play',i:0}));assert.equal(B.hp,3);
 // 無限連擊：已經攻擊過之後再用也有效
 s=mk('snake','snake');[A,B]=s.players;A.hand=['atk','unlimited','atk','atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));bad(E.act(s,0,{t:'play',i:1}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);
+// ---- 第三批新卡 ----
+s=mk('snake','snake');[A,B]=s.players;A.hand=['def','dragon','atk'];bad(E.act(s,0,{t:'play',i:1}));bad(E.act(s,0,{t:'play',i:1,extra:1}));ok(E.act(s,0,{t:'play',i:1,extra:0}));assert.equal(B.hp,3);assert.deepEqual(A.hand,['atk']);
+s=mk('snake','snake');[A,B]=s.players;A.hand=['dragon','def','atk'];ok(E.act(s,0,{t:'play',i:0,extra:2}));assert.equal(B.hp,3);assert.deepEqual(A.hand,['def']);
+s=mk('snake','snake');[A,B]=s.players;A.hand=['vortex'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,0,{t:'end',discard:[]}));B.hand=['atk'];bad(E.act(s,1,{t:'play',i:0}));ok(E.act(s,1,{t:'end',discard:[]}));ok(E.act(s,0,{t:'end',discard:E.view(s,0).players[0].endOver?[0]:[]}));B.hand=['atk'];ok(E.act(s,1,{t:'play',i:0}));
+s=mk('snake','snake');[A,B]=s.players;A.hand=['atk'];B.hand=['iron'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'block',cards:[0]}));assert.equal(B.hp,4);assert.equal(B.hand.length,1);
+s=mk('snake','snake');[A,B]=s.players;A.hp=1;A.hand=['balance'];ok(E.act(s,0,{t:'play',i:0}));assert.equal(B.hp,1);
+s=mk('snake','snake');[A,B]=s.players;A.hp=2;A.hand=['def','bigheal'];bad(E.act(s,0,{t:'play',i:0,asHeal:true}));ok(E.act(s,0,{t:'play',i:1}));ok(E.act(s,0,{t:'play',i:0,asHeal:true}));assert.equal(A.hp,3);
+s=mk('snake','snake');[A,B]=s.players;A.hand=['holy'];s.deck.push('w_spear');ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,0);assert.equal(A.skills.length,1);assert.equal(B.skills.length,1);assert(s.discard.includes('w_spear'));
+s=mk('snake','snake');[A,B]=s.players;A.hand=['holy'];s.deck.push('atk');ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.skills.length,0);assert.deepEqual(A.hand,['atk']);
+s=mk('snake','snake');[A,B]=s.players;A.hand=['bless'];ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.skills.length,1);assert.equal(B.skills.length,1);
+s=mk('snake','snake');[A,B]=s.players;A.hand=['equal','atk'];B.hand=['def','def','def','def','def'];A.weapon='w_spear';B.armor='a_spike';A.hp=4;B.hp=1;ok(E.act(s,0,{t:'play',i:0}));assert.equal(A.hand.length,3);assert.equal(B.hand.length,3);assert.equal(A.hp,2);assert.equal(B.hp,2);assert.equal(A.weapon,null);assert.equal(B.armor,null);
+// 格擋是技能不是防：防無效、要 2 張防的攻擊也能化解；蛇王不能把它當攻
+s=mk('snake','mantis');[A,B]=s.players;A.weapon='w_spear';A.skills=['s_fang'];A.hand=['atk'];B.hand=['parry','def'];ok(E.act(s,0,{t:'play',i:0}));assert(s.stack[0].unblock);ok(E.act(s,1,{t:'respond',kind:'parry',i:0}));assert.equal(B.hp,4);assert.equal(s.stack.length,0);
+s=mk('snake','mantis');[A,B]=s.players;A.hand=['parry'];bad(E.act(s,0,{t:'play',i:0,asAtk:true}));bad(E.act(s,0,{t:'play',i:0}));
+assert.equal(E.CARDS.parry.k,'tec');assert.equal(E.CARDS.counter.k,'tec');
+// 大鐮連斬：手牌無上限；每次攻擊判定，翻到攻防回就多一次免費攻擊（會連鎖）
+s=mk();[A,B]=s.players;A.skills=['m_combo'];A.hand=['atk','def','def','def','def','def','def','def'];s.deck.push('duel','heal','atk');ok(E.act(s,0,{t:'play',i:0}));assert.equal(s.tf.free,1);ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'skill',id:'free'}));assert.equal(s.tf.free,1);ok(E.act(s,1,{t:'respond',kind:'take'}));ok(E.act(s,0,{t:'skill',id:'free'}));assert.equal(s.tf.free,0);ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,1);assert.equal(s.tf.used,1);ok(E.act(s,0,{t:'end',discard:[]}));assert.equal(A.hand.length,7);
 console.log('new equipment tests passed');
