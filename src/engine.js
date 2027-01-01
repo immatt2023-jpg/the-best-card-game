@@ -50,7 +50,7 @@
     m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
-    s_fang:   { c: 'snake', n: '蛇牙', d: '你的攻擊，對手的「防」無效。' },
+    s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
     s_tail:   { c: 'snake', n: '響尾', d: '可以把「回」當作「攻」使用。手牌上限 +1。' },
     s_skin:   { c: 'snake', n: '堅硬蛇皮', d: '血量上限 +2，並回 2 滴血。' },
     s_nest:   { c: 'snake', n: '蛇窟', d: '可以無限使用「攻」。' }
@@ -87,7 +87,7 @@
 
   function newGame(seed, opt) {
     opt = opt || {};
-    const s = { ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
+    const s = { played: [], playSeq: 0, ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
     const spec = opt.deck || DECK;
     s.deck = [];
     for (const id in spec) for (let i = 0; i < spec[id]; i++) s.deck.push(id);
@@ -137,7 +137,7 @@
   const endOver = (s, p) => { const h = s.players[p].hand; return Math.max(0, Math.min(h.filter((c) => c !== 'm_slashc').length, h.length + (s.players[p].slashOut ? 1 : 0) - handLimit(s, p))); };
   const ritual = (s) => hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual');
   const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || ritual(s));
-  const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear') || hasSk(s, p, 's_fang'));
+  const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear'));
   const atkDmg = (s) => 1 + ((hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual')) ? 1 : 0);
 
   function heal(s, p, n) {
@@ -248,12 +248,13 @@
     s.tf.count++;
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
-    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe ? 2 : 1, axe: axe });
+    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe });
     if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
   function useCard(s, p, i) {
     const pl = s.players[p], c = pl.hand.splice(i, 1)[0];
+    s.played.push({ q: ++s.playSeq, p: p, c: c, t: s.turnNo }); if (s.played.length > 16) s.played.shift();
     if (c === 'm_slashc') pl.slashOut = true;
     else if (CARDS[c].k !== 'eq') s.discard.push(c);
     return c;
@@ -556,7 +557,7 @@
       })),
       tf: s.tf, pending: s.stack[s.stack.length - 1] || null, actor: actor(s),
       atkLeft: atkLeft(s, s.turn), unblock: unblock(s, s.turn), dmg: atkDmg(s),
-      log: s.log.slice(-60), ev: s.ev.slice()
+      log: s.log.slice(-60), ev: s.ev.slice(), played: s.played.slice()
     };
   }
 

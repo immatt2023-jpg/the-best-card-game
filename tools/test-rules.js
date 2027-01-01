@@ -58,4 +58,6 @@ s=mk();[A,B]=s.players;B.armor='a_samurai';A.hp=1;bad(E.act(s,0,{t:'skill',id:'h
 // 判定之劍連招：每次攻擊都判定
 s=mk('snake','snake');[A,B]=s.players;A.weapon='w_judge';A.hand=['atk','atk','atk'];s.deck.push('atk','atk','atk');for(let k=0;k<3;k++){ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));}assert.equal(B.hp,1);assert.equal(s.tf.bonus,3);
 s=mk('snake','snake');[A,B]=s.players;A.weapon='w_sixth';A.armor='a_spike';B.weapon='w_judge';B.hand=['atk'];A.hand=['def'];s.turn=1;s.deck.push('heal','heal');const bh=0;ok(E.act(s,1,{t:'play',i:0}));assert.equal(B.hand.length,1);
+// 蛇牙：要 2 張防
+s=mk('snake','mantis');[A,B]=s.players;A.skills=['s_fang'];A.hand=['atk'];B.hand=['def','def'];ok(E.act(s,0,{t:'play',i:0}));bad(E.act(s,1,{t:'respond',kind:'block',cards:[0]}));ok(E.act(s,1,{t:'respond',kind:'block',cards:[0,1]}));assert.equal(B.hp,4);assert.equal(E.view(s,0).played.length,3);
 console.log('new equipment tests passed');

@@ -22,14 +22,34 @@
       G.conn.send({ k: 'act', a: a });
       return;
     }
+    if (G.pz.on) return toast('暫停中');
     const r = E.act(G.state, G.me, a);
     if (r.err) return toast(r.err);
     sync();
   }
   const T_TURN = 30000, T_RESP = 10000;
+  G.pz = { on: false, req: null, left: 0 };
+  // 暫停（房主端處理）：要雙方都同意才會暫停；跟電腦練習時直接暫停
+  function pauseOp(p, op) {
+    const z = G.pz, s = G.state;
+    if (!s || s.winner != null) return;
+    const start = () => { z.on = true; z.req = null; z.left = G.tm ? Math.max(0, G.tm.end - Date.now()) : 0; clearTimeout(G.tmT); clearTimeout(G.botT); };
+    if (op === 'req') { if (z.on) return; if (G.mode === 'cpu' || z.req === 1 - p) start(); else z.req = z.req === p ? null : p; }
+    else if (op === 'yes') { if (z.req === 1 - p) start(); }
+    else if (op === 'no') z.req = null;
+    else if (op === 'resume') { if (z.on) { z.on = false; if (G.tm) G.tm.end = Date.now() + z.left; } }
+    sync();
+  }
+  function sendPause(op) {
+    closeSheet();
+    if (G.mode === 'guest') { if (G.conn && G.conn.open) G.conn.send({ k: 'pause', op: op }); }
+    else pauseOp(G.me, op);
+  }
   function tickTimer() {
     const s = G.state; clearTimeout(G.tmT);
     if (!s || s.winner != null) { G.tm = null; return null; }
+    if (G.pzGid !== s.gid) { G.pzGid = s.gid; G.pz.on = false; G.pz.req = null; }
+    if (G.pz.on && G.tm) return { who: G.tm.who, left: G.pz.left, total: G.tm.total, kind: G.tm.mode, paused: true };
     const now = Date.now(), pd = s.stack[s.stack.length - 1], key = s.gid + ':' + s.turnNo;
     let tm = G.tm;
     if (!tm || tm.key !== key) tm = G.tm = { key: key, turnLeft: T_TURN + (s.turnNo === 1 ? 8000 : 0), mode: null };
@@ -44,7 +64,7 @@
   }
   function timeUp() {
     const s = G.state, tm = G.tm;
-    if (!s || !tm || s.winner != null || Date.now() < tm.end) return;
+    if (!s || !tm || G.pz.on || s.winner != null || Date.now() < tm.end) return;
     const who = E.actor(s), pd = s.stack[s.stack.length - 1], h = s.players[who].hand;
     let a;
     if (!pd) {
@@ -62,16 +82,17 @@
   }
   function sync() {
     const tmr = tickTimer();
-    G.view = E.view(G.state, G.me); G.view.timer = tmr;
-    if (G.mode === 'host' && G.conn && G.conn.open) { const gv = E.view(G.state, 1); gv.timer = tmr; G.conn.send({ k: 'view', v: gv }); }
+    const pz = { on: G.pz.on, req: G.pz.req };
+    G.view = E.view(G.state, G.me); G.view.timer = tmr; G.view.pause = pz;
+    if (G.mode === 'host' && G.conn && G.conn.open) { const gv = E.view(G.state, 1); gv.timer = tmr; gv.pause = pz; G.conn.send({ k: 'view', v: gv }); }
     render();
     if (G.mode === 'cpu') botTick();
   }
   function botTick() {
     clearTimeout(G.botT);
-    if (!G.state || E.actor(G.state) !== 1) return;
+    if (!G.state || G.pz.on || E.actor(G.state) !== 1) return;
     G.botT = setTimeout(() => {
-      if (G.mode !== 'cpu' || E.actor(G.state) !== 1) return;
+      if (G.mode !== 'cpu' || G.pz.on || E.actor(G.state) !== 1) return;
       const r = E.act(G.state, 1, E.bot(G.state, 1));
       if (r.err) { const t = G.state.stack[G.state.stack.length - 1]; E.act(G.state, 1, !t ? { t: 'end', discard: [] } : t.type === 'nullify' ? { t: 'nullify', use: false } : t.type === 'toss' ? { t: 'toss', i: G.state.players[1].hand.findIndex((c) => c !== 'm_slashc') } : t.type === 'duel' ? { t: 'duel', i: null } : { t: 'respond', kind: 'take' }); }
       sync();
@@ -120,7 +141,8 @@
       });
       conn.on('data', (m) => {
         if (!m || G.conn !== conn) return;
-        if (m.k === 'act') { const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
+        if (m.k === 'pause') return pauseOp(1, m.op);
+        if (m.k === 'act') { if (G.pz.on) return conn.send({ k: 'err', m: '暫停中' }); const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
         else if (m.k === 'hello') sync();
       });
       conn.on('close', () => { if (G.conn === conn && G.mode === 'host') toast('對手斷線了，等他重新加入…'); });
@@ -237,7 +259,14 @@
     let backs = ''; for (let i = 0; i < Math.min(op.handN, 10); i++) backs += '<div class="back"></div>';
     $('ohand').innerHTML = backs;
     $('pile').innerHTML = '<span>🂠 <b>' + v.deckN + '</b></span><span>♻ <b>' + v.discardN + '</b></span><span>第 <b>' + v.turnNo + '</b> 回</span>';
-    $('last').innerHTML = v.top ? cardHtml(v.top, -1, prev && prev.discardN !== v.discardN ? 'pop' : '') : '';
+    if (G.playGid !== v.gid) { G.playGid = v.gid; G.playSeen = v.turnNo <= 1 ? 0 : v.played.reduce((m, e) => Math.max(m, e.q), 0); }
+    [[1 - me, 'zoneO'], [me, 'zoneM']].forEach((z) => {
+      const all = v.played.filter((e) => e.p === z[0]), now = all.filter((e) => e.t === v.turnNo), show = all.slice(-5);
+      let k = 0;
+      $(z[1]).innerHTML = '<div class="zl">' + (z[0] === me ? '你' : '對手') + '出的牌' + (now.length ? '<b>本回合 ' + now.length + ' 張</b>' : '') + '</div><div class="zc">' +
+        (show.map((e) => { const fresh = e.q > G.playSeen; return '<div class="pc' + (e.t === v.turnNo ? '' : ' old') + (fresh ? ' fly' : '') + '"' + (fresh ? ' style="--dl:' + (k++ * 0.16) + 's"' : '') + ' data-info="c:' + e.c + '">' + cardHtml(e.c, -1) + (fresh ? '<i class="burst"></i>' : '') + '</div>'; }).join('') || '<div class="ze">—</div>') + '</div>';
+    });
+    v.played.forEach((e) => { if (e.q > G.playSeen) G.playSeen = e.q; });
     $('ticker').innerHTML = v.log.filter((t) => t.indexOf('——') !== 0).slice(-4).map((t) => '<div>' + logText(v, t) + '</div>').join('');
 
     let pr = '', cls = '', acts = '';
@@ -289,7 +318,7 @@
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     const tm = v.timer;
-    G.tEnd = tm ? Date.now() + tm.left : 0;
+    G.tEnd = tm ? Date.now() + tm.left : 0; G.tHold = tm && tm.paused ? tm.left : null;
     $('side').innerHTML = (tm && v.winner == null ? '<div class="clock ' + (tm.who === me ? 'me' : 'op') + (tm.kind === 'resp' ? ' resp' : '') + '" id="clock" data-total="' + tm.total + '"><b></b><span>' + (tm.who === me ? (tm.kind === 'resp' ? '快決定！' : '你的時間') : (tm.kind === 'resp' ? '對手思考中' : '對手的時間')) + '</span></div>' : '') +
       '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
@@ -312,6 +341,16 @@
     });
     G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
     drawFx(); clockTick();
+    // 暫停畫面
+    const pzEl = $('pz'), pa = v.pause || {};
+    if (v.winner != null || (!pa.on && pa.req !== 1 - me)) pzEl.className = '';
+    else {
+      pzEl.className = 'on';
+      pzEl.innerHTML = pa.on ? '<div class="box"><div class="pzi">⏸</div><h3>暫停中</h3><p>時間已經停住，準備好再繼續。</p><button class="btn pri" data-act="pz:resume">繼續遊戲</button></div>'
+        : '<div class="box"><div class="pzi">⏸</div><h3>對手想要暫停</h3><p>你同意的話遊戲才會暫停。</p><div class="col"><button class="btn pri" data-act="pz:yes">同意暫停</button><button class="btn" data-act="pz:no">不要，繼續玩</button></div></div>';
+    }
+    const pb = $('pbtn'); if (pb) pb.classList.toggle('wait', pa.req === me);
+    if (pa.req === me && !G.pzToast) { G.pzToast = true; toast('已送出暫停要求，等對手同意（再按一次取消）'); } else if (pa.req !== me) G.pzToast = false;
     // 學到技能的通知
     if (v.gid !== G.evGid) { G.evGid = v.gid; G.evSeen = v.turnNo <= 1 ? 0 : v.ev.reduce((m, e) => Math.max(m, e.q), 0); }
     v.ev.forEach((e) => { if (e.q > G.evSeen) { G.evSeen = e.q; fxQ.push({ e: e, mine: e.p === me }); } });
@@ -323,7 +362,7 @@
 
   function clockTick() {
     const c = $('clock'); if (!c) return;
-    const left = Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
+    const left = G.tHold != null ? G.tHold : Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
     c.firstChild.textContent = sec;
     c.style.setProperty('--pct', Math.min(100, left / (+c.dataset.total) * 100) + '%');
     c.classList.toggle('low', sec <= 5);
@@ -350,7 +389,7 @@
   // 攻擊指示光弧：從攻擊者連到被攻擊者
   function drawFx() {
     const v = G.view, fx = $('fx'), pd = v && v.pending;
-    if (!pd || pd.type !== 'defend' || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
+    if (!pd || pd.type !== 'defend' || (v.pause && v.pause.on) || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
     const a = $(pd.p === v.me ? 'heroO' : 'heroM').getBoundingClientRect(), b = $(pd.p === v.me ? 'heroM' : 'heroO').getBoundingClientRect();
     const x1 = a.left + a.width / 2, y1 = a.top + a.height / 2, x2 = b.left + b.width / 2, y2 = b.top + b.height / 2;
     const cx = Math.min(window.innerWidth - 30, Math.max(x1, x2) + window.innerWidth * 0.45), cy = (y1 + y2) / 2;
@@ -472,6 +511,8 @@
         return;
       case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
       case 'canceldisc': G.disc = null; return render();
+      case 'pause': return sendPause('req');
+      case 'pz': return sendPause(p[1]);
       case 'log': return logSheet();
       case 'menu': return menuSheet();
       case 'lib': return library();
@@ -480,7 +521,8 @@
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    let t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    if (t && t.classList.contains('card') && t.parentNode.id !== 'hand') t = t.closest('[data-info]');
     if (!t) return;
     if (t.dataset.close) return closeSheet();
     if (t.dataset.act) return doAct(t.dataset.act);

@@ -89,10 +89,31 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 .slot.on span{filter:drop-shadow(0 0 5px #ffce6a)}
 #stage{flex:1;min-height:0;display:flex;gap:6px;padding:4px 10px}
 #arena{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-#last{height:150px;display:grid;place-items:center;flex:none}
-#last .card{zoom:1.3}
-#last .card.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{scale:.2;rotate:-25deg;opacity:0}}
+/* 出牌區：對手在上、自己在下 */
+.zone{width:100%;flex:none;border-radius:12px;padding:3px 8px 6px;background:linear-gradient(90deg,rgba(10,22,44,.6),rgba(10,22,44,.15));border:1px solid rgba(255,154,77,.35)}
+#zoneM{border-color:rgba(70,220,255,.4)}
+.zl{font-size:11px;color:#ffb48a;display:flex;justify-content:space-between;margin-bottom:2px}
+#zoneM .zl{color:var(--cy)}
+.zl b{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:0 7px}
+.zc{display:flex;gap:5px;height:84px;align-items:center}
+.ze{color:#3b4d6e;margin:auto}
+.pc{position:relative;flex:none}
+.pc .card{zoom:.72}
+.pc.old{opacity:.38;filter:saturate(.5)}
+.pc.fly{animation:flyO .55s cubic-bezier(.2,1.5,.4,1) var(--dl) both;z-index:2}
+#zoneM .pc.fly{animation-name:flyM}
+.pc.fly .card{animation:flash .9s ease-out var(--dl) both}
+.burst{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px 6px var(--cy);opacity:0;pointer-events:none;animation:burst .7s ease-out calc(var(--dl) + .15s) both}
+#zoneO .burst{box-shadow:0 0 18px 6px #ff8a4d}
+@keyframes flyO{from{opacity:0;translate:0 -90px;scale:1.7;rotate:-14deg}}
+@keyframes flyM{from{opacity:0;translate:0 110px;scale:1.7;rotate:14deg}}
+@keyframes flash{0%,35%{filter:brightness(2.4) drop-shadow(0 0 14px #fff)}100%{filter:none}}
+@keyframes burst{0%{opacity:1;scale:.4}100%{opacity:0;scale:2.6}}
+.ico.wait{border-color:#ffd84a;box-shadow:0 0 12px #ffd84a;animation:pulse 1s infinite}
+#pz{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pz.on{display:flex}
+#pz .box{border-radius:18px;border-bottom:1.5px solid var(--gold);width:84%;max-width:380px;text-align:center}
+.pzi{font-size:54px;filter:drop-shadow(0 0 16px var(--cy))}
 #ticker{width:100%;text-align:center;font-size:13.5px;line-height:1.55;font-weight:700;min-height:0;overflow:hidden}
 #ticker div{opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ticker div:last-child{opacity:1;font-size:16px;font-weight:900;text-shadow:0 0 10px var(--cy),0 1px 2px #000;white-space:normal}
@@ -211,7 +232,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
  #top{padding:3px 10px 0}.ico,.back,#ohand{height:28px}.ico{width:28px;font-size:14px}.back{width:20px}.pile{padding:3px 8px}
  .pn{padding:3px 12px;margin:1px 8px}.hero{width:48px;height:48px}.hero .hp{width:28px;height:32px;font-size:17px}.hero .hpw{width:32px;height:36px}
  .slot{width:40px;height:44px;font-size:0}.slot span{font-size:20px}.psub{display:none}
- #arena{flex-direction:row}#last{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
+ #arena{flex-direction:row}.zone{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
  #side{flex-direction:row;width:auto}.clock{width:44px;height:44px;margin:0}.clock b{font-size:17px}.clock span{display:none}.endb,.endb[disabled]{width:50px;height:50px;font-size:12px;letter-spacing:0;padding:0;border-width:2px}.pp .orbs{display:none}.pp{width:auto;padding:4px 8px}#pwrap{display:flex;gap:8px;align-items:center;justify-content:center}#acts{margin:0}#prompt{padding:5px 24px}
  #hand{min-height:96px;padding:8px 12px 6px}#hand .card{width:60px;height:86px}#hand .card .art{font-size:24px}#hand .card .cn{font-size:11px}
 }
@@ -239,10 +260,10 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 </div>
 
 <div id="game" class="screen">
-  <div id="top"><button class="ico" data-act="menu" aria-label="選單">☰</button><div id="ohand"></div><div class="pile" id="pile"></div></div>
+  <div id="top"><button class="ico" data-act="menu" aria-label="選單">☰</button><button class="ico" id="pbtn" data-act="pause" aria-label="暫停">⏸</button><div id="ohand"></div><div class="pile" id="pile"></div></div>
   <div id="opp"></div>
   <div id="stage">
-    <div id="arena" data-act="log"><div id="last"></div><div id="ticker"></div></div>
+    <div id="arena"><div class="zone" id="zoneO"></div><div id="ticker" data-act="log"></div><div class="zone" id="zoneM"></div></div>
     <div id="side"></div>
   </div>
   <div id="pwrap"><div id="prompt"></div><div id="acts"></div></div>
@@ -253,6 +274,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 <div id="over"><div class="box" id="overBox"></div></div>
+<div id="pz"></div>
 <div id="skfx"></div>
 <div id="toast"></div>
 
@@ -317,7 +339,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
-    s_fang:   { c: 'snake', n: '蛇牙', d: '你的攻擊，對手的「防」無效。' },
+    s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
     s_tail:   { c: 'snake', n: '響尾', d: '可以把「回」當作「攻」使用。手牌上限 +1。' },
     s_skin:   { c: 'snake', n: '堅硬蛇皮', d: '血量上限 +2，並回 2 滴血。' },
     s_nest:   { c: 'snake', n: '蛇窟', d: '可以無限使用「攻」。' }
@@ -354,7 +376,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
   function newGame(seed, opt) {
     opt = opt || {};
-    const s = { ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
+    const s = { played: [], playSeq: 0, ev: [], evSeq: 0, giantUsed: false, seed: seed | 0, log: [], stack: [], discard: [], winner: null, turnNo: 0, gid: (seed >>> 0) };
     const spec = opt.deck || DECK;
     s.deck = [];
     for (const id in spec) for (let i = 0; i < spec[id]; i++) s.deck.push(id);
@@ -404,7 +426,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   const endOver = (s, p) => { const h = s.players[p].hand; return Math.max(0, Math.min(h.filter((c) => c !== 'm_slashc').length, h.length + (s.players[p].slashOut ? 1 : 0) - handLimit(s, p))); };
   const ritual = (s) => hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual');
   const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || ritual(s));
-  const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear') || hasSk(s, p, 's_fang'));
+  const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear'));
   const atkDmg = (s) => 1 + ((hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual')) ? 1 : 0);
 
   function heal(s, p, n) {
@@ -515,12 +537,13 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     s.tf.count++;
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
-    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe ? 2 : 1, axe: axe });
+    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe });
     if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
   function useCard(s, p, i) {
     const pl = s.players[p], c = pl.hand.splice(i, 1)[0];
+    s.played.push({ q: ++s.playSeq, p: p, c: c, t: s.turnNo }); if (s.played.length > 16) s.played.shift();
     if (c === 'm_slashc') pl.slashOut = true;
     else if (CARDS[c].k !== 'eq') s.discard.push(c);
     return c;
@@ -823,7 +846,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       })),
       tf: s.tf, pending: s.stack[s.stack.length - 1] || null, actor: actor(s),
       atkLeft: atkLeft(s, s.turn), unblock: unblock(s, s.turn), dmg: atkDmg(s),
-      log: s.log.slice(-60), ev: s.ev.slice()
+      log: s.log.slice(-60), ev: s.ev.slice(), played: s.played.slice()
     };
   }
 
@@ -946,14 +969,34 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       G.conn.send({ k: 'act', a: a });
       return;
     }
+    if (G.pz.on) return toast('暫停中');
     const r = E.act(G.state, G.me, a);
     if (r.err) return toast(r.err);
     sync();
   }
   const T_TURN = 30000, T_RESP = 10000;
+  G.pz = { on: false, req: null, left: 0 };
+  // 暫停（房主端處理）：要雙方都同意才會暫停；跟電腦練習時直接暫停
+  function pauseOp(p, op) {
+    const z = G.pz, s = G.state;
+    if (!s || s.winner != null) return;
+    const start = () => { z.on = true; z.req = null; z.left = G.tm ? Math.max(0, G.tm.end - Date.now()) : 0; clearTimeout(G.tmT); clearTimeout(G.botT); };
+    if (op === 'req') { if (z.on) return; if (G.mode === 'cpu' || z.req === 1 - p) start(); else z.req = z.req === p ? null : p; }
+    else if (op === 'yes') { if (z.req === 1 - p) start(); }
+    else if (op === 'no') z.req = null;
+    else if (op === 'resume') { if (z.on) { z.on = false; if (G.tm) G.tm.end = Date.now() + z.left; } }
+    sync();
+  }
+  function sendPause(op) {
+    closeSheet();
+    if (G.mode === 'guest') { if (G.conn && G.conn.open) G.conn.send({ k: 'pause', op: op }); }
+    else pauseOp(G.me, op);
+  }
   function tickTimer() {
     const s = G.state; clearTimeout(G.tmT);
     if (!s || s.winner != null) { G.tm = null; return null; }
+    if (G.pzGid !== s.gid) { G.pzGid = s.gid; G.pz.on = false; G.pz.req = null; }
+    if (G.pz.on && G.tm) return { who: G.tm.who, left: G.pz.left, total: G.tm.total, kind: G.tm.mode, paused: true };
     const now = Date.now(), pd = s.stack[s.stack.length - 1], key = s.gid + ':' + s.turnNo;
     let tm = G.tm;
     if (!tm || tm.key !== key) tm = G.tm = { key: key, turnLeft: T_TURN + (s.turnNo === 1 ? 8000 : 0), mode: null };
@@ -968,7 +1011,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   }
   function timeUp() {
     const s = G.state, tm = G.tm;
-    if (!s || !tm || s.winner != null || Date.now() < tm.end) return;
+    if (!s || !tm || G.pz.on || s.winner != null || Date.now() < tm.end) return;
     const who = E.actor(s), pd = s.stack[s.stack.length - 1], h = s.players[who].hand;
     let a;
     if (!pd) {
@@ -986,16 +1029,17 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   }
   function sync() {
     const tmr = tickTimer();
-    G.view = E.view(G.state, G.me); G.view.timer = tmr;
-    if (G.mode === 'host' && G.conn && G.conn.open) { const gv = E.view(G.state, 1); gv.timer = tmr; G.conn.send({ k: 'view', v: gv }); }
+    const pz = { on: G.pz.on, req: G.pz.req };
+    G.view = E.view(G.state, G.me); G.view.timer = tmr; G.view.pause = pz;
+    if (G.mode === 'host' && G.conn && G.conn.open) { const gv = E.view(G.state, 1); gv.timer = tmr; gv.pause = pz; G.conn.send({ k: 'view', v: gv }); }
     render();
     if (G.mode === 'cpu') botTick();
   }
   function botTick() {
     clearTimeout(G.botT);
-    if (!G.state || E.actor(G.state) !== 1) return;
+    if (!G.state || G.pz.on || E.actor(G.state) !== 1) return;
     G.botT = setTimeout(() => {
-      if (G.mode !== 'cpu' || E.actor(G.state) !== 1) return;
+      if (G.mode !== 'cpu' || G.pz.on || E.actor(G.state) !== 1) return;
       const r = E.act(G.state, 1, E.bot(G.state, 1));
       if (r.err) { const t = G.state.stack[G.state.stack.length - 1]; E.act(G.state, 1, !t ? { t: 'end', discard: [] } : t.type === 'nullify' ? { t: 'nullify', use: false } : t.type === 'toss' ? { t: 'toss', i: G.state.players[1].hand.findIndex((c) => c !== 'm_slashc') } : t.type === 'duel' ? { t: 'duel', i: null } : { t: 'respond', kind: 'take' }); }
       sync();
@@ -1044,7 +1088,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       });
       conn.on('data', (m) => {
         if (!m || G.conn !== conn) return;
-        if (m.k === 'act') { const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
+        if (m.k === 'pause') return pauseOp(1, m.op);
+        if (m.k === 'act') { if (G.pz.on) return conn.send({ k: 'err', m: '暫停中' }); const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
         else if (m.k === 'hello') sync();
       });
       conn.on('close', () => { if (G.conn === conn && G.mode === 'host') toast('對手斷線了，等他重新加入…'); });
@@ -1161,7 +1206,14 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     let backs = ''; for (let i = 0; i < Math.min(op.handN, 10); i++) backs += '<div class="back"></div>';
     $('ohand').innerHTML = backs;
     $('pile').innerHTML = '<span>🂠 <b>' + v.deckN + '</b></span><span>♻ <b>' + v.discardN + '</b></span><span>第 <b>' + v.turnNo + '</b> 回</span>';
-    $('last').innerHTML = v.top ? cardHtml(v.top, -1, prev && prev.discardN !== v.discardN ? 'pop' : '') : '';
+    if (G.playGid !== v.gid) { G.playGid = v.gid; G.playSeen = v.turnNo <= 1 ? 0 : v.played.reduce((m, e) => Math.max(m, e.q), 0); }
+    [[1 - me, 'zoneO'], [me, 'zoneM']].forEach((z) => {
+      const all = v.played.filter((e) => e.p === z[0]), now = all.filter((e) => e.t === v.turnNo), show = all.slice(-5);
+      let k = 0;
+      $(z[1]).innerHTML = '<div class="zl">' + (z[0] === me ? '你' : '對手') + '出的牌' + (now.length ? '<b>本回合 ' + now.length + ' 張</b>' : '') + '</div><div class="zc">' +
+        (show.map((e) => { const fresh = e.q > G.playSeen; return '<div class="pc' + (e.t === v.turnNo ? '' : ' old') + (fresh ? ' fly' : '') + '"' + (fresh ? ' style="--dl:' + (k++ * 0.16) + 's"' : '') + ' data-info="c:' + e.c + '">' + cardHtml(e.c, -1) + (fresh ? '<i class="burst"></i>' : '') + '</div>'; }).join('') || '<div class="ze">—</div>') + '</div>';
+    });
+    v.played.forEach((e) => { if (e.q > G.playSeen) G.playSeen = e.q; });
     $('ticker').innerHTML = v.log.filter((t) => t.indexOf('——') !== 0).slice(-4).map((t) => '<div>' + logText(v, t) + '</div>').join('');
 
     let pr = '', cls = '', acts = '';
@@ -1213,7 +1265,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     const tm = v.timer;
-    G.tEnd = tm ? Date.now() + tm.left : 0;
+    G.tEnd = tm ? Date.now() + tm.left : 0; G.tHold = tm && tm.paused ? tm.left : null;
     $('side').innerHTML = (tm && v.winner == null ? '<div class="clock ' + (tm.who === me ? 'me' : 'op') + (tm.kind === 'resp' ? ' resp' : '') + '" id="clock" data-total="' + tm.total + '"><b></b><span>' + (tm.who === me ? (tm.kind === 'resp' ? '快決定！' : '你的時間') : (tm.kind === 'resp' ? '對手思考中' : '對手的時間')) + '</span></div>' : '') +
       '<button class="endb" data-act="end"' + (mainPhase && !G.disc ? '' : ' disabled') + '>' + (mainPhase || (myTurn && v.winner == null) ? '回合<br>結束' : v.winner != null ? '結束' : '對手<br>回合') + '</button>' +
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
@@ -1236,6 +1288,16 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     });
     G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
     drawFx(); clockTick();
+    // 暫停畫面
+    const pzEl = $('pz'), pa = v.pause || {};
+    if (v.winner != null || (!pa.on && pa.req !== 1 - me)) pzEl.className = '';
+    else {
+      pzEl.className = 'on';
+      pzEl.innerHTML = pa.on ? '<div class="box"><div class="pzi">⏸</div><h3>暫停中</h3><p>時間已經停住，準備好再繼續。</p><button class="btn pri" data-act="pz:resume">繼續遊戲</button></div>'
+        : '<div class="box"><div class="pzi">⏸</div><h3>對手想要暫停</h3><p>你同意的話遊戲才會暫停。</p><div class="col"><button class="btn pri" data-act="pz:yes">同意暫停</button><button class="btn" data-act="pz:no">不要，繼續玩</button></div></div>';
+    }
+    const pb = $('pbtn'); if (pb) pb.classList.toggle('wait', pa.req === me);
+    if (pa.req === me && !G.pzToast) { G.pzToast = true; toast('已送出暫停要求，等對手同意（再按一次取消）'); } else if (pa.req !== me) G.pzToast = false;
     // 學到技能的通知
     if (v.gid !== G.evGid) { G.evGid = v.gid; G.evSeen = v.turnNo <= 1 ? 0 : v.ev.reduce((m, e) => Math.max(m, e.q), 0); }
     v.ev.forEach((e) => { if (e.q > G.evSeen) { G.evSeen = e.q; fxQ.push({ e: e, mine: e.p === me }); } });
@@ -1247,7 +1309,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
   function clockTick() {
     const c = $('clock'); if (!c) return;
-    const left = Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
+    const left = G.tHold != null ? G.tHold : Math.max(0, G.tEnd - Date.now()), sec = Math.ceil(left / 1000);
     c.firstChild.textContent = sec;
     c.style.setProperty('--pct', Math.min(100, left / (+c.dataset.total) * 100) + '%');
     c.classList.toggle('low', sec <= 5);
@@ -1274,7 +1336,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   // 攻擊指示光弧：從攻擊者連到被攻擊者
   function drawFx() {
     const v = G.view, fx = $('fx'), pd = v && v.pending;
-    if (!pd || pd.type !== 'defend' || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
+    if (!pd || pd.type !== 'defend' || (v.pause && v.pause.on) || !$('game').classList.contains('on') || !$('heroM')) { fx.innerHTML = ''; return; }
     const a = $(pd.p === v.me ? 'heroO' : 'heroM').getBoundingClientRect(), b = $(pd.p === v.me ? 'heroM' : 'heroO').getBoundingClientRect();
     const x1 = a.left + a.width / 2, y1 = a.top + a.height / 2, x2 = b.left + b.width / 2, y2 = b.top + b.height / 2;
     const cx = Math.min(window.innerWidth - 30, Math.max(x1, x2) + window.innerWidth * 0.45), cy = (y1 + y2) / 2;
@@ -1396,6 +1458,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
         return;
       case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
       case 'canceldisc': G.disc = null; return render();
+      case 'pause': return sendPause('req');
+      case 'pz': return sendPause(p[1]);
       case 'log': return logSheet();
       case 'menu': return menuSheet();
       case 'lib': return library();
@@ -1404,7 +1468,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    let t = e.target.closest('[data-act],[data-info],[data-close],.card');
+    if (t && t.classList.contains('card') && t.parentNode.id !== 'hand') t = t.closest('[data-info]');
     if (!t) return;
     if (t.dataset.close) return closeSheet();
     if (t.dataset.act) return doAct(t.dataset.act);

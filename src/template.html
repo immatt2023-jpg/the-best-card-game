@@ -89,10 +89,31 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 .slot.on span{filter:drop-shadow(0 0 5px #ffce6a)}
 #stage{flex:1;min-height:0;display:flex;gap:6px;padding:4px 10px}
 #arena{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-#last{height:150px;display:grid;place-items:center;flex:none}
-#last .card{zoom:1.3}
-#last .card.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{scale:.2;rotate:-25deg;opacity:0}}
+/* 出牌區：對手在上、自己在下 */
+.zone{width:100%;flex:none;border-radius:12px;padding:3px 8px 6px;background:linear-gradient(90deg,rgba(10,22,44,.6),rgba(10,22,44,.15));border:1px solid rgba(255,154,77,.35)}
+#zoneM{border-color:rgba(70,220,255,.4)}
+.zl{font-size:11px;color:#ffb48a;display:flex;justify-content:space-between;margin-bottom:2px}
+#zoneM .zl{color:var(--cy)}
+.zl b{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:0 7px}
+.zc{display:flex;gap:5px;height:84px;align-items:center}
+.ze{color:#3b4d6e;margin:auto}
+.pc{position:relative;flex:none}
+.pc .card{zoom:.72}
+.pc.old{opacity:.38;filter:saturate(.5)}
+.pc.fly{animation:flyO .55s cubic-bezier(.2,1.5,.4,1) var(--dl) both;z-index:2}
+#zoneM .pc.fly{animation-name:flyM}
+.pc.fly .card{animation:flash .9s ease-out var(--dl) both}
+.burst{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px 6px var(--cy);opacity:0;pointer-events:none;animation:burst .7s ease-out calc(var(--dl) + .15s) both}
+#zoneO .burst{box-shadow:0 0 18px 6px #ff8a4d}
+@keyframes flyO{from{opacity:0;translate:0 -90px;scale:1.7;rotate:-14deg}}
+@keyframes flyM{from{opacity:0;translate:0 110px;scale:1.7;rotate:14deg}}
+@keyframes flash{0%,35%{filter:brightness(2.4) drop-shadow(0 0 14px #fff)}100%{filter:none}}
+@keyframes burst{0%{opacity:1;scale:.4}100%{opacity:0;scale:2.6}}
+.ico.wait{border-color:#ffd84a;box-shadow:0 0 12px #ffd84a;animation:pulse 1s infinite}
+#pz{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(2,6,16,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pz.on{display:flex}
+#pz .box{border-radius:18px;border-bottom:1.5px solid var(--gold);width:84%;max-width:380px;text-align:center}
+.pzi{font-size:54px;filter:drop-shadow(0 0 16px var(--cy))}
 #ticker{width:100%;text-align:center;font-size:13.5px;line-height:1.55;font-weight:700;min-height:0;overflow:hidden}
 #ticker div{opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ticker div:last-child{opacity:1;font-size:16px;font-weight:900;text-shadow:0 0 10px var(--cy),0 1px 2px #000;white-space:normal}
@@ -211,7 +232,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
  #top{padding:3px 10px 0}.ico,.back,#ohand{height:28px}.ico{width:28px;font-size:14px}.back{width:20px}.pile{padding:3px 8px}
  .pn{padding:3px 12px;margin:1px 8px}.hero{width:48px;height:48px}.hero .hp{width:28px;height:32px;font-size:17px}.hero .hpw{width:32px;height:36px}
  .slot{width:40px;height:44px;font-size:0}.slot span{font-size:20px}.psub{display:none}
- #arena{flex-direction:row}#last{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
+ #arena{flex-direction:row}.zone{display:none}#stage{overflow:hidden;align-items:center}#ticker div:not(:last-child){display:none}
  #side{flex-direction:row;width:auto}.clock{width:44px;height:44px;margin:0}.clock b{font-size:17px}.clock span{display:none}.endb,.endb[disabled]{width:50px;height:50px;font-size:12px;letter-spacing:0;padding:0;border-width:2px}.pp .orbs{display:none}.pp{width:auto;padding:4px 8px}#pwrap{display:flex;gap:8px;align-items:center;justify-content:center}#acts{margin:0}#prompt{padding:5px 24px}
  #hand{min-height:96px;padding:8px 12px 6px}#hand .card{width:60px;height:86px}#hand .card .art{font-size:24px}#hand .card .cn{font-size:11px}
 }
@@ -239,10 +260,10 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 </div>
 
 <div id="game" class="screen">
-  <div id="top"><button class="ico" data-act="menu" aria-label="選單">☰</button><div id="ohand"></div><div class="pile" id="pile"></div></div>
+  <div id="top"><button class="ico" data-act="menu" aria-label="選單">☰</button><button class="ico" id="pbtn" data-act="pause" aria-label="暫停">⏸</button><div id="ohand"></div><div class="pile" id="pile"></div></div>
   <div id="opp"></div>
   <div id="stage">
-    <div id="arena" data-act="log"><div id="last"></div><div id="ticker"></div></div>
+    <div id="arena"><div class="zone" id="zoneO"></div><div id="ticker" data-act="log"></div><div class="zone" id="zoneM"></div></div>
     <div id="side"></div>
   </div>
   <div id="pwrap"><div id="prompt"></div><div id="acts"></div></div>
@@ -253,6 +274,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 <div id="over"><div class="box" id="overBox"></div></div>
+<div id="pz"></div>
 <div id="skfx"></div>
 <div id="toast"></div>
 
