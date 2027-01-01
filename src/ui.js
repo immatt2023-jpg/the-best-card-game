@@ -37,6 +37,8 @@
       if (tm.mode === 'turn') tm.turnLeft = Math.max(0, tm.end - now);
       if (tm.mode !== 'resp' || tm.pd !== pd || tm.who !== pd.p) { tm.mode = 'resp'; tm.pd = pd; tm.who = pd.p; tm.end = now + T_RESP; tm.total = T_RESP; }
     } else if (tm.mode !== 'turn') { tm.mode = 'turn'; tm.pd = null; tm.who = s.turn; tm.end = now + tm.turnLeft; tm.total = T_TURN; }
+    if (G.evTGid !== s.gid) { G.evTGid = s.gid; G.evT = 0; }
+    s.ev.forEach((e) => { if (e.q > G.evT) { G.evT = e.q; tm.end += e.t === 'ult' ? 3800 : 3200; } });
     G.tmT = setTimeout(timeUp, Math.max(0, tm.end - now) + 60);
     return { who: tm.who, left: Math.max(0, tm.end - now), total: tm.total, kind: tm.mode };
   }
@@ -196,9 +198,10 @@
   function blockPlan(v, prefer) {
     const my = v.players[v.me], pd = v.pending, ds = [];
     if (!pd || pd.type !== 'defend' || pd.unblock) return null;
-    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) ds.push(i); });
+    const par = [];
+    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) (c === 'parry' ? par : ds).push(i); });
     ds.sort((x, y) => (my.hand[x] === 'def' ? 0 : 1) - (my.hand[y] === 'def' ? 0 : 1));
-    if (prefer != null) ds.unshift(prefer);
+    if (prefer != null) { ds.unshift(prefer); par.forEach((i) => ds.push(i)); }   // 沒指定時，「出防」不會自動用掉格擋
     if (ds.length >= pd.need) return { cards: ds.slice(0, pd.need), wood: false };
     if (my.weapon === 'w_wood' && ds.length === pd.need - 1) return { cards: ds, wood: true };
     return null;
@@ -211,7 +214,7 @@
       if (pd.type === 'nullify') return id === 'seal';
       if (pd.type === 'toss') return id !== 'm_slashc';
       if (pd.type === 'duel') return E.isAtk(id);
-      return (E.isDef(id) && !!blockPlan(v)) || (id === 'counter' && pd.chain);
+      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain);
     }
     if (v.turn !== me || v.tf.forceEnd) return false;
     const atk = v.atkLeft > 0;
@@ -250,6 +253,8 @@
       pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
       const plan = blockPlan(v), ci = my.hand.indexOf('counter');
       if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
+      const pi = my.hand.indexOf('parry');
+      if (pi >= 0 && blockPlan(v, pi)) acts += btn('🤺 格擋' + (pd.need > 1 ? '＋防' : ''), 'block:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
         if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
@@ -332,15 +337,14 @@
     fxBusy = true;
     const it = fxQ.shift(), e = it.e, ult = e.t === 'ult';
     const name = ult ? CH[e.id].ult.n : SK[e.id].n, desc = (ult ? CH[e.id].ult.d : SK[e.id].d).replace('大招：', '');
-    let sparks = ''; for (let i = 0; i < 14; i++) sparks += '<i style="--a:' + (i * 360 / 14) + 'deg;--d:' + (i % 5) * 0.06 + 's"></i>';
+    let sparks = ''; for (let i = 0; i < 18; i++) sparks += '<i style="--x:' + Math.round(Math.cos(i * 2.4) * (60 + (i * 37) % 110)) + 'px;--y:' + Math.round(Math.sin(i * 2.4) * (40 + (i * 53) % 90)) + 'px;--d:' + (i % 6) * 0.22 + 's;--s:' + (4 + (i % 4) * 2) + 'px"></i>';
     const el = $('skfx');
     el.className = 'on ' + (ult ? 'ult ' : '') + (it.mine ? 'mine' : 'opp');
     el.innerHTML = '<div class="rays"></div><div class="ring2"></div><div class="sparks">' + sparks + '</div>' +
       '<div class="who">' + (it.mine ? '你' : '對手') + (ult ? '的大招覺醒！' : '學會新技能！') + '</div>' +
       '<div class="orb">' + (ult ? '★' : name[0]) + '</div><div class="sname">' + name + '</div><div class="sdesc">' + esc(desc) + '</div>';
-    if (ult) { $('game').classList.add('quake'); setTimeout(() => $('game').classList.remove('quake'), 700); }
-    setTimeout(() => { el.classList.add('out'); }, ult ? 2900 : 2200);
-    setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3300 : 2600);
+    setTimeout(() => { el.classList.add('out'); }, ult ? 3100 : 2500);
+    setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3800 : 3200);
   }
 
   // 攻擊指示光弧：從攻擊者連到被攻擊者
@@ -402,7 +406,7 @@
     else if (pd && pd.p === me && pd.type === 'nullify') {
       if (id === 'seal') B('🚫 使用無效', 'nul:1', 1); else why = '現在只能決定要不要用「無效」';
     } else if (pd && pd.p === me && pd.type === 'defend') {
-      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B('🛡️ 用來防禦' + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
+      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B((id === 'parry' ? '🤺 格擋（對手回合直接結束）' : '🛡️ 用來防禦') + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
       else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
       else why = '現在要先回應對手的攻擊';
     } else if (pd && pd.p === me && pd.type === 'toss') {

@@ -55,4 +55,7 @@ s=mk();[A,B]=s.players;A.skills=['m_slash'];A.hand=['atk','atk','m_slashc','atk'
 s=mk();[A,B]=s.players;A.armor='a_ritual';A.hp=2;B.hp=2;A.hand=['heal'];bad(E.act(s,0,{t:'play',i:0}));bad(E.act(s,0,{t:'skill',id:'heal'}));A.weapon='w_hero';A.hand=['atk'];ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));assert.equal(B.hp,0);assert.equal(A.hp,2);
 s=mk();[A,B]=s.players;A.weapon='w_dual';A.hp=1;ok(E.act(s,0,{t:'skill',id:'heal'}));assert.equal(A.hp,3);
 s=mk();[A,B]=s.players;B.armor='a_samurai';A.hp=1;bad(E.act(s,0,{t:'skill',id:'heal'}));
+// 判定之劍連招：每次攻擊都判定
+s=mk('snake','snake');[A,B]=s.players;A.weapon='w_judge';A.hand=['atk','atk','atk'];s.deck.push('atk','atk','atk');for(let k=0;k<3;k++){ok(E.act(s,0,{t:'play',i:0}));ok(E.act(s,1,{t:'respond',kind:'take'}));}assert.equal(B.hp,1);assert.equal(s.tf.bonus,3);
+s=mk('snake','snake');[A,B]=s.players;A.weapon='w_sixth';A.armor='a_spike';B.weapon='w_judge';B.hand=['atk'];A.hand=['def'];s.turn=1;s.deck.push('heal','heal');const bh=0;ok(E.act(s,1,{t:'play',i:0}));assert.equal(B.hand.length,1);
 console.log('new equipment tests passed');

@@ -152,28 +152,29 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 .clock.op{--cc:#ff9a4d}.clock.resp{--cc:#ffd84a}
 .clock.low{--cc:#ff4a3c;animation:tickp .5s infinite alternate}
 @keyframes tickp{to{scale:1.12}}
-/* 技能通知 */
-#skfx{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;--sc:#b98cff;background:radial-gradient(circle at 50% 45%,rgba(90,40,200,.55),rgba(2,6,16,.82) 60%)}
-#skfx.on{display:flex;animation:skin .35s ease-out}
-#skfx.out{animation:skout .4s ease-in forwards}
-#skfx.opp{--sc:#ff7a5a;background:radial-gradient(circle at 50% 45%,rgba(200,50,40,.5),rgba(2,6,16,.82) 60%)}
-#skfx.ult{--sc:#ffc84a;background:radial-gradient(circle at 50% 45%,rgba(230,150,20,.6),rgba(2,6,16,.86) 62%)}
-#skfx .rays{position:absolute;left:50%;top:45%;width:150vmax;height:150vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--sc) 50%,transparent) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);animation:spin 7s linear infinite}
-#skfx .ring2{position:absolute;left:50%;top:45%;width:150px;height:150px;translate:-50% -50%;border-radius:50%;border:4px solid var(--sc);animation:ringout 1.1s ease-out infinite}
+/* 技能通知（柔和版） */
+#skfx{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;--sc:#b9a0ff;--e:cubic-bezier(.22,1,.36,1);background:radial-gradient(circle at 50% 45%,rgba(110,80,220,.42),rgba(4,8,20,.74) 65%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#skfx.on{display:flex;animation:skin .7s var(--e) both}
+#skfx.out{animation:skout .7s ease-in-out forwards}
+#skfx.opp{--sc:#ffa58c;background:radial-gradient(circle at 50% 45%,rgba(210,90,70,.36),rgba(4,8,20,.74) 65%)}
+#skfx.ult{--sc:#ffd98a;background:radial-gradient(circle at 50% 45%,rgba(235,175,70,.42),rgba(4,8,20,.78) 66%)}
+#skfx .rays{position:absolute;left:50%;top:45%;width:140vmax;height:140vmax;translate:-50% -50%;opacity:.38;filter:blur(7px);background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--sc) 55%,transparent) 0 8deg,transparent 8deg 30deg);mask:radial-gradient(circle,#000 0,transparent 48%);-webkit-mask:radial-gradient(circle,#000 0,transparent 48%);animation:spin 40s linear infinite,raysin 1.4s var(--e) both}
+#skfx .ring2{position:absolute;left:50%;top:45%;width:150px;height:150px;translate:-50% -50%;border-radius:50%;border:2px solid color-mix(in srgb,var(--sc) 80%,#fff);filter:blur(1px);animation:ringout 2.6s var(--e) infinite}
 #skfx .sparks{position:absolute;left:50%;top:45%}
-#skfx .sparks i{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--sc);animation:spark 1.2s ease-out var(--d) infinite}
-#skfx .who{position:relative;font-size:20px;font-weight:900;letter-spacing:4px;color:#fff;text-shadow:0 0 12px var(--sc),0 2px 0 #000;animation:drop .45s cubic-bezier(.2,1.5,.4,1) both}
-#skfx .orb{position:relative;width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);background:radial-gradient(circle at 38% 30%,#fff,var(--sc) 42%,color-mix(in srgb,var(--sc) 35%,#000));border:4px solid #fff3c4;box-shadow:0 0 50px 12px var(--sc),inset 0 0 24px rgba(255,255,255,.6);animation:orbin .7s cubic-bezier(.2,1.7,.3,1) both,orbf 1.4s ease-in-out .7s infinite alternate}
-#skfx .sname{position:relative;font-size:38px;font-weight:900;letter-spacing:6px;background:linear-gradient(180deg,#fff,var(--sc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px var(--sc)) drop-shadow(0 3px 0 #000);animation:drop .5s .25s cubic-bezier(.2,1.5,.4,1) both}
-#skfx.ult .sname{font-size:46px}
-#skfx .sdesc{position:relative;max-width:82%;text-align:center;font-size:15px;line-height:1.6;color:#fff;background:rgba(4,10,24,.8);border:1px solid var(--sc);border-radius:10px;padding:8px 12px;animation:drop .5s .45s both}
-@keyframes skin{from{opacity:0}}@keyframes skout{to{opacity:0;scale:1.15}}
-@keyframes orbin{from{scale:0;rotate:-200deg}}@keyframes orbf{to{translate:0 -8px;filter:brightness(1.25)}}
-@keyframes drop{from{opacity:0;translate:0 -30px;scale:1.6}}
-@keyframes ringout{from{scale:.6;opacity:1}to{scale:3.2;opacity:0}}
-@keyframes spark{from{transform:rotate(var(--a)) translateX(40px) scale(1);opacity:1}to{transform:rotate(var(--a)) translateX(190px) scale(.2);opacity:0}}
-#game.quake{animation:quake .6s}
-@keyframes quake{10%{translate:-8px 4px}25%{translate:7px -5px}40%{translate:-6px -3px}55%{translate:5px 4px}70%{translate:-3px 2px}85%{translate:2px -1px}}
+#skfx .sparks i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 10px 3px var(--sc);animation:mote 2.6s ease-in-out var(--d) infinite}
+#skfx .who{position:relative;font-size:19px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 0 14px var(--sc);animation:rise .9s var(--e) .15s both}
+#skfx .orb{position:relative;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:62px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35);background:radial-gradient(circle at 38% 30%,#fff,var(--sc) 46%,color-mix(in srgb,var(--sc) 45%,#14082e));border:3px solid rgba(255,255,255,.85);box-shadow:0 0 60px 18px color-mix(in srgb,var(--sc) 65%,transparent),inset 0 0 26px rgba(255,255,255,.55);animation:orbin 1.1s var(--e) both,orbf 2.4s ease-in-out 1.1s infinite alternate}
+#skfx .sname{position:relative;font-size:36px;font-weight:900;letter-spacing:6px;color:#fff;text-shadow:0 0 18px var(--sc),0 0 4px var(--sc);animation:rise 1s var(--e) .35s both}
+#skfx.ult .sname{font-size:44px}
+#skfx.ult .orb{width:146px;height:146px;font-size:72px}
+#skfx .sdesc{position:relative;max-width:82%;text-align:center;font-size:15px;line-height:1.7;color:#f4f0ff;background:rgba(10,14,34,.62);border:1px solid color-mix(in srgb,var(--sc) 60%,transparent);border-radius:14px;padding:10px 14px;animation:rise 1s var(--e) .55s both}
+@keyframes skin{from{opacity:0}}@keyframes skout{to{opacity:0}}
+@keyframes raysin{from{opacity:0;scale:.7}}
+@keyframes orbin{from{scale:.55;opacity:0;filter:blur(8px)}}
+@keyframes orbf{to{translate:0 -6px;box-shadow:0 0 80px 26px color-mix(in srgb,var(--sc) 70%,transparent),inset 0 0 26px rgba(255,255,255,.55)}}
+@keyframes rise{from{opacity:0;translate:0 16px;filter:blur(4px)}}
+@keyframes ringout{from{scale:.8;opacity:.8}to{scale:2.8;opacity:0}}
+@keyframes mote{0%{opacity:0;translate:0 12px;scale:.6}35%{opacity:.95}100%{opacity:0;translate:0 -46px;scale:1.1}}
 /* 特效層 */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #fx path{fill:none;stroke-linecap:round}
@@ -296,7 +297,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     w_sixth:  { n: '第六聖劍',   k: 'eq', slot: 'weapon', icon: '☀️', d: '武器。每回合可以額外攻擊一次（不用出攻）。' },
     w_gold:   { n: '金刀',       k: 'eq', slot: 'weapon', icon: '🔪', d: '武器。你每扣 1 滴血就抽 1 張牌。你剛好 2 滴血時，每回合可以額外攻擊一次（不用出攻）。' },
     w_ruth:   { n: '無情雙刀',   k: 'eq', slot: 'weapon', icon: '✂️', d: '武器。你的攻擊對對手造成傷害時，對手要丟掉一張手牌。' },
-    w_judge:  { n: '判定之劍',   k: 'eq', slot: 'weapon', icon: '⚖️', d: '武器。每回合第一次用「攻」時，翻開牌庫頂一張牌判定：翻到「攻」可以再攻擊一次；翻到「回」抽 1 張牌；翻到「防」這件裝備被破壞。翻出的牌丟棄。' },
+    w_judge:  { n: '判定之劍',   k: 'eq', slot: 'weapon', icon: '⚖️', d: '武器。你每次攻擊（包含裝備和技能帶來的額外攻擊）都翻開牌庫頂一張牌判定：翻到「攻」可以再攻擊一次；翻到「回」抽 1 張牌；翻到「防」這件裝備被破壞。翻出的牌丟棄。連續翻到「攻」就能打出連招。' },
     a_thorn:  { n: '棘盾',       k: 'eq', slot: 'armor',  icon: '🌵', d: '防具。你受傷時，對手也受到 1 點傷害。' },
     a_ritual: { n: '邪惡儀式',   k: 'eq', slot: 'armor',  icon: '🌑', d: '防具。雙方都不能回血（任何方式都不行），而且雙方所有「攻」的傷害 +1。' },
     a_samurai:{ n: '武士鎧甲',   k: 'eq', slot: 'armor',  icon: '🥋', d: '防具。對手無法使用「回」。' },
@@ -434,7 +435,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (!s.deck.length) { if (!s.discard.length) return; s.deck = shuffle(s, s.discard); s.discard = []; }
     const c = s.deck.pop(), k = CARDS[c].k; s.discard.push(c);
     let t = '沒有效果';
-    if (k === 'atk') { s.tf.bonus = (s.tf.bonus || 0) + 1; t = '可以再攻擊一次'; }
+    if (k === 'atk') { if (s.turn === p) { s.tf.bonus = (s.tf.bonus || 0) + 1; t = '可以再攻擊一次'; } }
     else if (k === 'heal') { draw(s, p, 1, true); t = '抽 1 張牌'; }
     else if (k === 'def') { unequip(s, p, 'weapon'); t = '判定之劍被破壞了'; }
     s.log.push('⚖️ 判定：翻到【' + CARDS[c].n + '】，' + t);
@@ -515,6 +516,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
     s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe ? 2 : 1, axe: axe });
+    if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
   function useCard(s, p, i) {
@@ -549,7 +551,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function run(s, p, e) {
     const pl = s.players[p], o = 1 - p, op = s.players[o];
     const top = s.stack[s.stack.length - 1];
-    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); if (hasEq(s, p, 'w_judge') && !s.tf.judged) judge(s, p); return; }
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); return; }
     if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
     if (e.k === 'sk') return runSkill(s, p, e);
     if (e.k === 'dance') {
@@ -566,6 +568,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       if (top.chain && hasEq(s, p, 'a_spike')) {
         s.log.push('🦔 尖刺盾反刺！');
         s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 1, unblock: false, chain: false, need: 1 });
+        if (hasEq(s, p, 'w_judge')) judge(s, p);
       }
       e.ids.forEach((c) => { if (CARDS[c].job) drawJob(s, p); });
       if (e.ids.indexOf('parry') >= 0 && s.turn === top.att) { s.tf.forceEnd = true; s.log.push('🤺 格擋！' + P(top.att) + ' 的回合直接結束'); }
@@ -958,6 +961,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       if (tm.mode === 'turn') tm.turnLeft = Math.max(0, tm.end - now);
       if (tm.mode !== 'resp' || tm.pd !== pd || tm.who !== pd.p) { tm.mode = 'resp'; tm.pd = pd; tm.who = pd.p; tm.end = now + T_RESP; tm.total = T_RESP; }
     } else if (tm.mode !== 'turn') { tm.mode = 'turn'; tm.pd = null; tm.who = s.turn; tm.end = now + tm.turnLeft; tm.total = T_TURN; }
+    if (G.evTGid !== s.gid) { G.evTGid = s.gid; G.evT = 0; }
+    s.ev.forEach((e) => { if (e.q > G.evT) { G.evT = e.q; tm.end += e.t === 'ult' ? 3800 : 3200; } });
     G.tmT = setTimeout(timeUp, Math.max(0, tm.end - now) + 60);
     return { who: tm.who, left: Math.max(0, tm.end - now), total: tm.total, kind: tm.mode };
   }
@@ -1117,9 +1122,10 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function blockPlan(v, prefer) {
     const my = v.players[v.me], pd = v.pending, ds = [];
     if (!pd || pd.type !== 'defend' || pd.unblock) return null;
-    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) ds.push(i); });
+    const par = [];
+    my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) (c === 'parry' ? par : ds).push(i); });
     ds.sort((x, y) => (my.hand[x] === 'def' ? 0 : 1) - (my.hand[y] === 'def' ? 0 : 1));
-    if (prefer != null) ds.unshift(prefer);
+    if (prefer != null) { ds.unshift(prefer); par.forEach((i) => ds.push(i)); }   // 沒指定時，「出防」不會自動用掉格擋
     if (ds.length >= pd.need) return { cards: ds.slice(0, pd.need), wood: false };
     if (my.weapon === 'w_wood' && ds.length === pd.need - 1) return { cards: ds, wood: true };
     return null;
@@ -1132,7 +1138,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       if (pd.type === 'nullify') return id === 'seal';
       if (pd.type === 'toss') return id !== 'm_slashc';
       if (pd.type === 'duel') return E.isAtk(id);
-      return (E.isDef(id) && !!blockPlan(v)) || (id === 'counter' && pd.chain);
+      return (E.isDef(id) && !!blockPlan(v, my.hand.indexOf(id))) || (id === 'counter' && pd.chain);
     }
     if (v.turn !== me || v.tf.forceEnd) return false;
     const atk = v.atkLeft > 0;
@@ -1171,6 +1177,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
       const plan = blockPlan(v), ci = my.hand.indexOf('counter');
       if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
+      const pi = my.hand.indexOf('parry');
+      if (pi >= 0 && blockPlan(v, pi)) acts += btn('🤺 格擋' + (pd.need > 1 ? '＋防' : ''), 'block:' + pi, 'pri');
       if (!pd.unblock && pd.need === 1) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
         if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
@@ -1253,15 +1261,14 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     fxBusy = true;
     const it = fxQ.shift(), e = it.e, ult = e.t === 'ult';
     const name = ult ? CH[e.id].ult.n : SK[e.id].n, desc = (ult ? CH[e.id].ult.d : SK[e.id].d).replace('大招：', '');
-    let sparks = ''; for (let i = 0; i < 14; i++) sparks += '<i style="--a:' + (i * 360 / 14) + 'deg;--d:' + (i % 5) * 0.06 + 's"></i>';
+    let sparks = ''; for (let i = 0; i < 18; i++) sparks += '<i style="--x:' + Math.round(Math.cos(i * 2.4) * (60 + (i * 37) % 110)) + 'px;--y:' + Math.round(Math.sin(i * 2.4) * (40 + (i * 53) % 90)) + 'px;--d:' + (i % 6) * 0.22 + 's;--s:' + (4 + (i % 4) * 2) + 'px"></i>';
     const el = $('skfx');
     el.className = 'on ' + (ult ? 'ult ' : '') + (it.mine ? 'mine' : 'opp');
     el.innerHTML = '<div class="rays"></div><div class="ring2"></div><div class="sparks">' + sparks + '</div>' +
       '<div class="who">' + (it.mine ? '你' : '對手') + (ult ? '的大招覺醒！' : '學會新技能！') + '</div>' +
       '<div class="orb">' + (ult ? '★' : name[0]) + '</div><div class="sname">' + name + '</div><div class="sdesc">' + esc(desc) + '</div>';
-    if (ult) { $('game').classList.add('quake'); setTimeout(() => $('game').classList.remove('quake'), 700); }
-    setTimeout(() => { el.classList.add('out'); }, ult ? 2900 : 2200);
-    setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3300 : 2600);
+    setTimeout(() => { el.classList.add('out'); }, ult ? 3100 : 2500);
+    setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3800 : 3200);
   }
 
   // 攻擊指示光弧：從攻擊者連到被攻擊者
@@ -1323,7 +1330,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     else if (pd && pd.p === me && pd.type === 'nullify') {
       if (id === 'seal') B('🚫 使用無效', 'nul:1', 1); else why = '現在只能決定要不要用「無效」';
     } else if (pd && pd.p === me && pd.type === 'defend') {
-      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B('🛡️ 用來防禦' + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
+      if (E.isDef(id)) { if (pd.unblock) why = '這次攻擊「防」無效'; else if (!blockPlan(v, i)) why = '需要 ' + pd.need + ' 張「防」才擋得住'; else B((id === 'parry' ? '🤺 格擋（對手回合直接結束）' : '🛡️ 用來防禦') + (pd.need > 1 ? '（會一起打出 ' + pd.need + ' 張）' : ''), 'block:' + i, 1); }
       else if (id === 'counter') { if (pd.chain) B('↩️ 反擊', 'counter:' + i, 1); else why = '這次不能反擊'; }
       else why = '現在要先回應對手的攻擊';
     } else if (pd && pd.p === me && pd.type === 'toss') {

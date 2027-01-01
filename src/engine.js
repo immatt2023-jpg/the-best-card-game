@@ -30,7 +30,7 @@
     w_sixth:  { n: '第六聖劍',   k: 'eq', slot: 'weapon', icon: '☀️', d: '武器。每回合可以額外攻擊一次（不用出攻）。' },
     w_gold:   { n: '金刀',       k: 'eq', slot: 'weapon', icon: '🔪', d: '武器。你每扣 1 滴血就抽 1 張牌。你剛好 2 滴血時，每回合可以額外攻擊一次（不用出攻）。' },
     w_ruth:   { n: '無情雙刀',   k: 'eq', slot: 'weapon', icon: '✂️', d: '武器。你的攻擊對對手造成傷害時，對手要丟掉一張手牌。' },
-    w_judge:  { n: '判定之劍',   k: 'eq', slot: 'weapon', icon: '⚖️', d: '武器。每回合第一次用「攻」時，翻開牌庫頂一張牌判定：翻到「攻」可以再攻擊一次；翻到「回」抽 1 張牌；翻到「防」這件裝備被破壞。翻出的牌丟棄。' },
+    w_judge:  { n: '判定之劍',   k: 'eq', slot: 'weapon', icon: '⚖️', d: '武器。你每次攻擊（包含裝備和技能帶來的額外攻擊）都翻開牌庫頂一張牌判定：翻到「攻」可以再攻擊一次；翻到「回」抽 1 張牌；翻到「防」這件裝備被破壞。翻出的牌丟棄。連續翻到「攻」就能打出連招。' },
     a_thorn:  { n: '棘盾',       k: 'eq', slot: 'armor',  icon: '🌵', d: '防具。你受傷時，對手也受到 1 點傷害。' },
     a_ritual: { n: '邪惡儀式',   k: 'eq', slot: 'armor',  icon: '🌑', d: '防具。雙方都不能回血（任何方式都不行），而且雙方所有「攻」的傷害 +1。' },
     a_samurai:{ n: '武士鎧甲',   k: 'eq', slot: 'armor',  icon: '🥋', d: '防具。對手無法使用「回」。' },
@@ -168,7 +168,7 @@
     if (!s.deck.length) { if (!s.discard.length) return; s.deck = shuffle(s, s.discard); s.discard = []; }
     const c = s.deck.pop(), k = CARDS[c].k; s.discard.push(c);
     let t = '沒有效果';
-    if (k === 'atk') { s.tf.bonus = (s.tf.bonus || 0) + 1; t = '可以再攻擊一次'; }
+    if (k === 'atk') { if (s.turn === p) { s.tf.bonus = (s.tf.bonus || 0) + 1; t = '可以再攻擊一次'; } }
     else if (k === 'heal') { draw(s, p, 1, true); t = '抽 1 張牌'; }
     else if (k === 'def') { unequip(s, p, 'weapon'); t = '判定之劍被破壞了'; }
     s.log.push('⚖️ 判定：翻到【' + CARDS[c].n + '】，' + t);
@@ -249,6 +249,7 @@
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
     s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe ? 2 : 1, axe: axe });
+    if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
   function useCard(s, p, i) {
@@ -283,7 +284,7 @@
   function run(s, p, e) {
     const pl = s.players[p], o = 1 - p, op = s.players[o];
     const top = s.stack[s.stack.length - 1];
-    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); if (hasEq(s, p, 'w_judge') && !s.tf.judged) judge(s, p); return; }
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); return; }
     if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
     if (e.k === 'sk') return runSkill(s, p, e);
     if (e.k === 'dance') {
@@ -300,6 +301,7 @@
       if (top.chain && hasEq(s, p, 'a_spike')) {
         s.log.push('🦔 尖刺盾反刺！');
         s.stack.push({ type: 'defend', p: top.att, att: p, dmg: 1, unblock: false, chain: false, need: 1 });
+        if (hasEq(s, p, 'w_judge')) judge(s, p);
       }
       e.ids.forEach((c) => { if (CARDS[c].job) drawJob(s, p); });
       if (e.ids.indexOf('parry') >= 0 && s.turn === top.att) { s.tf.forceEnd = true; s.log.push('🤺 格擋！' + P(top.att) + ' 的回合直接結束'); }
