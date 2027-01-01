@@ -8,7 +8,7 @@
     def:      { n: '防',       k: 'def',  icon: '🛡️', d: '對手攻擊你時打出，擋下這次攻擊。' },
     defJ:     { n: '防',       k: 'def',  icon: '🛡️', job: 1, d: '對手攻擊你時打出，擋下這次攻擊。使用後抽一張職業卡。' },
     parry:    { n: '格擋',     k: 'def',  icon: '🤺', job: 1, d: '視為「防」：擋下對手的攻擊，而且對手的回合直接結束。使用後抽一張職業卡。' },
-    heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。' },
+    heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。任何時候都可以用，對手的回合也可以。' },
     breakdef: { n: '破防',     k: 'tec',  icon: '💥', d: '這個回合，對手不能用「防」擋你的攻擊。' },
     breakJ:   { n: '破防',     k: 'tec',  icon: '💥', job: 1, d: '這個回合，對手不能用「防」擋你的攻擊。使用後抽一張職業卡。' },
     arrow:    { n: '穿透箭',   k: 'atk',  icon: '🏹', d: '視為一次「攻」，而且對手的「防」無效。' },
@@ -19,8 +19,8 @@
     magnet:   { n: '磁鐵',     k: 'tec',  icon: '🧲', job: 1, d: '吸走對手的一張手牌（隨機），或吸走一件裝備直接裝到你身上（你原本那件會被丟掉）。使用後抽一張職業卡。' },
     seal:     { n: '無效',     k: 'tec',  icon: '🚫', d: '隨時可以用：對手出牌、發動角色技能或裝備能力的當下，把它無效掉（用掉的牌直接丟棄）。' },
     destroy:  { n: '破壞',     k: 'tec',  icon: '🔨', d: '破壞對手身上的一件裝備。' },
-    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，而且不算攻擊次數。回合結束時回到手牌（會佔一格手牌，不能丟棄）。' },
-    unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '本回合可以無限使用「攻」。' },
+    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，不算攻擊次數；對手要用 1 張「防」再加任意 1 張牌才能擋下。回合結束時回到手牌（不佔手牌數，不能丟棄）。' },
+    unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '使用後，這個回合可以無限使用「攻」（就算這回合已經攻擊過也可以）。' },
     w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
     w_spear:  { n: '破甲長槍',   k: 'eq', slot: 'weapon', icon: '🔱', d: '武器。你的攻擊，對手的「防」無效。' },
     w_staff:  { n: '連擊寶杖',   k: 'eq', slot: 'weapon', icon: '🪄', d: '武器。你可以無限使用「攻」。' },
@@ -47,7 +47,7 @@
 
   const SKILLS = {
     m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 1 張牌（每回合只抽一次）。' },
-    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），回合結束回到手牌。' },
+    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌（不佔手牌數）：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），對手要用 1 張「防」加任意 1 張牌才能擋。回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
     s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
@@ -134,7 +134,7 @@
   }
   const atkLeft = (s, p) => Math.max(0, atkLimit(s, p) - s.tf.used);
   const handLimit = (s, p) => Math.max(0, s.players[p].hp) + (s.players[p].skills.indexOf('m_combo') >= 0 ? 3 : 0) + (s.players[p].skills.indexOf('s_tail') >= 0 ? 1 : 0);
-  const endOver = (s, p) => { const h = s.players[p].hand; return Math.max(0, Math.min(h.filter((c) => c !== 'm_slashc').length, h.length + (s.players[p].slashOut ? 1 : 0) - handLimit(s, p))); };
+  const endOver = (s, p) => Math.max(0, s.players[p].hand.filter((c) => c !== 'm_slashc').length - handLimit(s, p));
   const ritual = (s) => hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual');
   const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || ritual(s));
   const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear'));
@@ -248,7 +248,7 @@
     s.tf.count++;
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
-    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe });
+    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe, extra: o.slash ? 1 : 0 });
     if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
@@ -285,7 +285,7 @@
   function run(s, p, e) {
     const pl = s.players[p], o = 1 - p, op = s.players[o];
     const top = s.stack[s.stack.length - 1];
-    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); return; }
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow, slash: e.c === 'm_slashc' }); if (e.job) drawJob(s, p); return; }
     if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
     if (e.k === 'sk') return runSkill(s, p, e);
     if (e.k === 'dance') {
@@ -467,7 +467,15 @@
       if (new Set(cs).size !== cs.length || cs.some((i) => !isDef(pl.hand[i]))) return err('要用「防」來擋');
       if (wood && !hasEq(s, p, 'w_wood')) return err('沒有世界樹木劍');
       if (cs.length + (wood ? 1 : 0) !== pd.need) return err('這次攻擊需要 ' + pd.need + ' 張「防」才能擋下');
-      const ids = cs.sort((x, y) => y - x).map((i) => useCard(s, p, i));
+      let xc = null;
+      if (pd.extra) {
+        const x = a.extra;
+        if (!(x >= 0 && x < pl.hand.length) || cs.indexOf(x) >= 0 || pl.hand[x] === 'm_slashc') return err('擋鐮刀斬要再加任意一張手牌');
+        xc = pl.hand[x]; cs.push(x);
+      }
+      const used = cs.sort((x, y) => y - x).map((i) => [pl.hand[i], useCard(s, p, i)][0]);
+      const ids = used.slice();
+      if (xc) { ids.splice(ids.indexOf(xc), 1); if (CARDS[xc].k === 'eq') s.discard.push(xc); s.log.push(P(p) + ' 另外丟出【' + CARDS[xc].n + '】'); }
       if (wood) unequip(s, p, 'weapon');
       s.log.push('🛡️ ' + P(p) + ' 打出' + ids.map((c) => '【' + CARDS[c].n + '】').join('') + (wood ? '【世界樹木劍】' : ''));
       propose(s, p, { k: 'block', ids: ids }, ids.length ? CARDS[ids[0]].n : '防');
@@ -484,7 +492,7 @@
     if (a.kind === 'dance') {
       if (!hasSk(s, p, 'm_dance')) return err('沒有技能【飛舞】');
       if (pd.unblock) return err('這次攻擊「防」無效');
-      if (pd.need > 1) return err('這次攻擊需要 2 張「防」，飛舞擋不住');
+      if (pd.need > 1 || pd.extra) return err('這次攻擊飛舞擋不住');
       if (pd.danced) return err('這次攻擊已經用過飛舞了');
       if (!s.deck.length && !s.discard.length) return err('沒有牌可抽');
       pd.danced = true; s.log.push('🦋 ' + P(p) + ' 發動【飛舞】');
@@ -527,6 +535,16 @@
     if (s.winner != null) return err('遊戲已結束');
     const pd = s.stack[s.stack.length - 1];
     let r;
+    if (a && a.t === 'play' && s.players[p].hand[a.i] === 'heal' && !a.asAtk) {
+      const pl = s.players[p];
+      if (!canHeal(s, p)) return err('現在無法使用「回」');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      useCard(s, p, a.i);
+      s.log.push(P(p) + ' 使用【回】');
+      propose(s, p, { k: 'heal', c: 'heal' }, '回');
+      checkWin(s);
+      return { ok: 1 };
+    }
     if (pd) {
       if (pd.p !== p) return err('等待對手回應');
       r = pd.type === 'defend' ? respond(s, p, a, pd) : pd.type === 'nullify' ? nullAct(s, p, a, pd) : pd.type === 'toss' ? tossAct(s, p, a) : duelAct(s, p, a);
@@ -550,7 +568,7 @@
       me: me, gid: s.gid, first: s.first, turn: s.turn, turnNo: s.turnNo, winner: s.winner,
       deckN: s.deck.length, discardN: s.discard.length, top: s.discard[s.discard.length - 1] || null,
       players: s.players.map((pl, i) => ({
-        char: pl.char, hp: pl.hp, maxHp: pl.maxHp, handN: pl.hand.length, hand: i === me ? pl.hand.slice() : null,
+        char: pl.char, hp: pl.hp, maxHp: pl.maxHp, handN: pl.hand.length, handC: pl.hand.filter((c) => c !== 'm_slashc').length, hand: i === me ? pl.hand.slice() : null,
         skills: pl.skills.slice(), ult: pl.ult, weapon: pl.weapon, armor: pl.armor,
         handLimit: handLimit(s, i), canHeal: canHeal(s, i), sealed: false, endOver: endOver(s, i), ultDraws: pl.ultDraws, slashOut: pl.slashOut,
         giantReady: pl.armor === 'a_giant' && !s.giantUsed
@@ -592,12 +610,15 @@
       if (!pd.unblock) {
         const ds = []; h.forEach((c, k) => { if (isDef(c)) ds.push(k); });
         ds.sort((x, y) => (KEEP[h[y]] || 0) - (KEEP[h[x]] || 0));
-        if (ds.length >= pd.need) return { t: 'respond', kind: 'block', cards: ds.slice(0, pd.need) };
-        if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) return { t: 'respond', kind: 'block', cards: ds, wood: true };
+        const ext = (cs) => { if (!pd.extra) return -2; let b = -1, bv = 1e9; h.forEach((c, k) => { const v = KEEP[c] || (CARDS[c].k === 'eq' ? 2 : 5); if (c !== 'm_slashc' && cs.indexOf(k) < 0 && v < bv) { bv = v; b = k; } }); return b; };
+        if (ds.length >= pd.need) { const cs = ds.slice(0, pd.need), x = ext(cs); if (x !== -1) return { t: 'respond', kind: 'block', cards: cs, extra: x < 0 ? undefined : x }; }
+        else if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) { const x = ext(ds); if (x !== -1) return { t: 'respond', kind: 'block', cards: ds, wood: true, extra: x < 0 ? undefined : x }; }
       }
       const ci = find((c) => c === 'counter');
       if (pd.chain && ci >= 0) return { t: 'respond', kind: 'counter', i: ci };
-      if (!pd.unblock && pd.need === 1 && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
+      const hi = find((c) => c === 'heal');
+      if (hi >= 0 && pl.hp <= pd.dmg && pl.hp < pl.maxHp && canHeal(s, p)) return { t: 'play', i: hi };
+      if (!pd.unblock && pd.need === 1 && !pd.extra && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
       return { t: 'respond', kind: 'take' };
     }
     const end = () => {

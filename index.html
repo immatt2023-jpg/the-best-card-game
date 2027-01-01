@@ -196,6 +196,57 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 @keyframes rise{from{opacity:0;translate:0 16px;filter:blur(4px)}}
 @keyframes ringout{from{scale:.8;opacity:.8}to{scale:2.8;opacity:0}}
 @keyframes mote{0%{opacity:0;translate:0 12px;scale:.6}35%{opacity:.95}100%{opacity:0;translate:0 -46px;scale:1.1}}
+/* 帳號與頭貼 */
+input.code.txt{width:250px;font-size:18px;letter-spacing:1px}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;font-size:14px;vertical-align:-5px;margin-right:6px;border:1.5px solid var(--gold);box-shadow:0 0 0 1px #000,0 0 8px rgba(70,220,255,.4);flex:none;background:#14264a}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.lg{width:52px;height:52px;font-size:30px;margin:0;border-width:2px}
+.chip{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 16px 8px 8px;border-radius:40px;border:1.5px solid var(--gold);background:var(--glass);box-shadow:0 0 16px rgba(70,220,255,.3),inset 0 1px 0 rgba(255,255,255,.15);margin-bottom:6px}
+.chip b{display:block;font-size:17px}.chip small{color:var(--dim);font-size:12px}
+.avg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}
+.avb{background:none;border:2px solid transparent;border-radius:50%;padding:2px}
+.avb.sel{border-color:var(--cy);box-shadow:0 0 14px var(--cy)}
+.vsn{font-size:16px!important}.vsn i{color:var(--gold);margin:0 6px;font-style:normal}
+/* 出牌亮相 */
+#cast{position:fixed;left:38%;top:44%;z-index:6;pointer-events:none;display:none;--rc:#8fa6c4}
+#cast.on{display:block}
+#cast.k-atk{--rc:#ff5a3c}#cast.k-def{--rc:#3f9bff}#cast.k-heal{--rc:#3fdc7a}#cast.k-tec{--rc:#c07bff}#cast.k-job{--rc:#46dcff}#cast.k-eq{--rc:#ffb02e}
+#cast .cbig{position:absolute;translate:-50% -50%;animation:castM .64s cubic-bezier(.2,.9,.3,1) both;filter:drop-shadow(0 0 22px var(--rc))}
+#cast.opp .cbig{animation-name:castO}
+#cast .cbig .card{zoom:1.55}
+#cast .cring{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;border:4px solid var(--rc);box-shadow:0 0 30px 8px var(--rc),inset 0 0 30px var(--rc);animation:cring .6s ease-out both}
+#cast .cring.r2{animation-delay:.12s;border-width:2px}
+@keyframes castM{0%{opacity:0;translate:-50% 90%;scale:.5;rotate:10deg}28%{opacity:1;translate:-50% -50%;scale:1.12;rotate:0deg}70%{opacity:1;translate:-50% -50%;scale:1}100%{opacity:0;translate:-50% 30%;scale:.55}}
+@keyframes castO{0%{opacity:0;translate:-50% -190%;scale:.5;rotate:-10deg}28%{opacity:1;translate:-50% -50%;scale:1.12;rotate:0deg}70%{opacity:1;translate:-50% -50%;scale:1}100%{opacity:0;translate:-50% -130%;scale:.55}}
+@keyframes cring{from{scale:.3;opacity:1}to{scale:2.2;opacity:0}}
+.hfx{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;z-index:4}
+.hfx.guard{border:3px solid #9fd0ff;box-shadow:0 0 20px 6px #3f9bff,inset 0 0 16px #3f9bff;animation:hring .7s ease-out forwards}
+.hfx.mend{border:3px solid #b8ffd0;box-shadow:0 0 22px 8px #3fdc7a,inset 0 0 18px #3fdc7a;animation:hring .9s ease-out forwards}
+.hfx.slash{inset:-14px;border-radius:0;background:linear-gradient(135deg,transparent 46%,#fff 49%,#ff6a4a 51%,transparent 54%);filter:drop-shadow(0 0 8px #ff3a2a);animation:hslash .42s ease-out forwards}
+@keyframes hring{from{scale:.7;opacity:1}to{scale:1.6;opacity:0}}
+@keyframes hslash{from{clip-path:inset(0 100% 100% 0);opacity:1}60%{clip-path:inset(0);opacity:1}to{clip-path:inset(0);opacity:0}}
+/* 細緻化：背景星點與暗角、面板與卡片的雕飾 */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 9%,#bfeaff,transparent),radial-gradient(1.4px 1.4px at 88% 34%,#fff,transparent),radial-gradient(1px 1px at 34% 62%,#bfeaff,transparent),radial-gradient(1.2px 1.2px at 58% 78%,#fff,transparent),radial-gradient(1px 1px at 8% 84%,#ffd2c8,transparent),radial-gradient(1.3px 1.3px at 46% 30%,#fff,transparent),radial-gradient(1px 1px at 93% 70%,#bfeaff,transparent);opacity:.75;animation:pulse 6s ease-in-out infinite}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 42%,rgba(0,0,0,.62)),repeating-linear-gradient(60deg,rgba(120,200,255,.028) 0 1px,transparent 1px 14px),repeating-linear-gradient(-60deg,rgba(120,200,255,.028) 0 1px,transparent 1px 14px)}
+.pn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative}
+.pn::before,.pn::after{content:"";position:absolute;width:10px;height:10px;border:1.5px solid var(--gold);opacity:.8}
+.pn::before{left:5px;top:5px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.pn::after{right:5px;bottom:5px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+.hero .ring{box-shadow:0 0 0 1.5px #000,0 0 0 3.5px rgba(240,210,138,.35),0 0 0 4.5px #000,0 6px 14px #000,inset 0 0 0 1px rgba(255,255,255,.5)}
+.card{box-shadow:0 0 0 1px #000,0 1px 0 1px rgba(255,255,255,.25) inset,0 6px 12px rgba(0,0,0,.75)}
+.card .in{box-shadow:inset 0 0 0 1px rgba(255,236,170,.4),inset 0 0 0 2px rgba(0,0,0,.8),inset 0 10px 14px -8px rgba(255,255,255,.12)}
+.card .art{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,var(--a1),var(--a2) 78%)}
+.card .art::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.1) 0 5deg,transparent 5deg 15deg);mask:radial-gradient(circle,#000 10%,transparent 62%);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%)}
+.card .art span{position:relative;z-index:1}
+.card .cn{border-top:1px solid rgba(255,236,170,.55);position:relative;letter-spacing:1px}
+.card .cn::before,.card .cn::after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:var(--gold);rotate:45deg;box-shadow:0 0 4px var(--tc)}
+.card .cn::before{left:5px}.card .cn::after{right:5px}
+.card::after{content:"";position:absolute;inset:2.5px;border-radius:6px;background:linear-gradient(150deg,rgba(255,255,255,.2),transparent 28%,transparent 72%,rgba(255,255,255,.07));pointer-events:none}
+.card.pick::after{inset:auto 0 38% 0;background:var(--red)}
+.btn::before{content:"";position:absolute;inset:1px 1px 52% 1px;border-radius:9px 9px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.zone{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -12px 20px -14px rgba(0,0,0,.8)}
+.endb{background:radial-gradient(circle at 50% 28%,#8fdcff,#2a86ff 32%,#0b35c9 62%,#07145c)}
 /* 特效層 */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #fx path{fill:none;stroke-linecap:round}
@@ -242,7 +293,18 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 <body>
 <div id="bg"><i></i><i></i><i></i></div>
 
-<div id="menu" class="screen on">
+<div id="auth" class="screen" style="align-items:center;justify-content:center;gap:12px;padding:24px">
+  <h1 class="title">紙牌對決</h1>
+  <div class="note" style="margin-bottom:6px">建立帳號就能開始玩</div>
+  <input class="code txt" id="auUser" maxlength="12" placeholder="帳號名稱" autocomplete="username" aria-label="帳號名稱">
+  <input class="code txt" id="auPw" type="password" maxlength="32" placeholder="密碼" autocomplete="current-password" aria-label="密碼">
+  <button class="btn pri" id="auIn">登入</button>
+  <button class="btn" id="auNew">建立新帳號</button>
+  <div class="note">帳號、頭貼和戰績存在這台裝置的瀏覽器裡。</div>
+</div>
+
+<div id="menu" class="screen">
+  <button class="chip" id="profChip" data-act="prof"></button>
   <h1 class="title">紙牌對決</h1>
   <div class="vs" id="menuVs"></div>
   <button class="btn pri" id="bHost">開房間 ‧ 線上對戰</button>
@@ -274,6 +336,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 <div id="over"><div class="box" id="overBox"></div></div>
+<input type="file" id="avFile" accept="image/*" hidden>
+<div id="cast"></div>
 <div id="pz"></div>
 <div id="skfx"></div>
 <div id="toast"></div>
@@ -297,7 +361,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     def:      { n: '防',       k: 'def',  icon: '🛡️', d: '對手攻擊你時打出，擋下這次攻擊。' },
     defJ:     { n: '防',       k: 'def',  icon: '🛡️', job: 1, d: '對手攻擊你時打出，擋下這次攻擊。使用後抽一張職業卡。' },
     parry:    { n: '格擋',     k: 'def',  icon: '🤺', job: 1, d: '視為「防」：擋下對手的攻擊，而且對手的回合直接結束。使用後抽一張職業卡。' },
-    heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。' },
+    heal:     { n: '回',       k: 'heal', icon: '❤️', d: '回復 1 滴血（不能超過血量上限）。任何時候都可以用，對手的回合也可以。' },
     breakdef: { n: '破防',     k: 'tec',  icon: '💥', d: '這個回合，對手不能用「防」擋你的攻擊。' },
     breakJ:   { n: '破防',     k: 'tec',  icon: '💥', job: 1, d: '這個回合，對手不能用「防」擋你的攻擊。使用後抽一張職業卡。' },
     arrow:    { n: '穿透箭',   k: 'atk',  icon: '🏹', d: '視為一次「攻」，而且對手的「防」無效。' },
@@ -308,8 +372,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     magnet:   { n: '磁鐵',     k: 'tec',  icon: '🧲', job: 1, d: '吸走對手的一張手牌（隨機），或吸走一件裝備直接裝到你身上（你原本那件會被丟掉）。使用後抽一張職業卡。' },
     seal:     { n: '無效',     k: 'tec',  icon: '🚫', d: '隨時可以用：對手出牌、發動角色技能或裝備能力的當下，把它無效掉（用掉的牌直接丟棄）。' },
     destroy:  { n: '破壞',     k: 'tec',  icon: '🔨', d: '破壞對手身上的一件裝備。' },
-    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，而且不算攻擊次數。回合結束時回到手牌（會佔一格手牌，不能丟棄）。' },
-    unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '本回合可以無限使用「攻」。' },
+    m_slashc: { n: '鐮刀斬',   k: 'atk',  icon: '🌙', skill: 1, d: '螳螂專屬技能牌。這回合用過「攻」之後才能打出，當成一張「攻」，不算攻擊次數；對手要用 1 張「防」再加任意 1 張牌才能擋下。回合結束時回到手牌（不佔手牌數，不能丟棄）。' },
+    unlimited:{ n: '無限連擊', k: 'tec',  icon: '🌀', d: '使用後，這個回合可以無限使用「攻」（就算這回合已經攻擊過也可以）。' },
     w_wood:   { n: '世界樹木劍', k: 'eq', slot: 'weapon', icon: '🌳', d: '武器。可以破壞這件裝備，當作「攻」「防」「回」任一張使用，或抽 2 張牌。' },
     w_spear:  { n: '破甲長槍',   k: 'eq', slot: 'weapon', icon: '🔱', d: '武器。你的攻擊，對手的「防」無效。' },
     w_staff:  { n: '連擊寶杖',   k: 'eq', slot: 'weapon', icon: '🪄', d: '武器。你可以無限使用「攻」。' },
@@ -336,7 +400,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
   const SKILLS = {
     m_scythe: { c: 'mantis', n: '螳螂鐮', d: '一回合內使用的攻擊超過 1 次時，抽 1 張牌（每回合只抽一次）。' },
-    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），回合結束回到手牌。' },
+    m_slash:  { c: 'mantis', n: '鐮刀斬', d: '獲得一張【鐮刀斬】放在手牌（不佔手牌數）：用過「攻」之後可以打出，當成一張「攻」（不算攻擊次數），對手要用 1 張「防」加任意 1 張牌才能擋。回合結束回到手牌。' },
     m_combo:  { c: 'mantis', n: '大鐮連斬', d: '每回合攻擊次數 +1，手牌上限 +3。' },
     m_dance:  { c: 'mantis', n: '飛舞', d: '被攻擊時可以發動：抽 1 張牌，抽到「攻」「防」「回」就擋下，否則這次傷害 +1。抽到的牌加入手牌。' },
     s_fang:   { c: 'snake', n: '蛇牙', d: '對手要出 2 張「防」才能擋下你的攻擊。' },
@@ -423,7 +487,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   }
   const atkLeft = (s, p) => Math.max(0, atkLimit(s, p) - s.tf.used);
   const handLimit = (s, p) => Math.max(0, s.players[p].hp) + (s.players[p].skills.indexOf('m_combo') >= 0 ? 3 : 0) + (s.players[p].skills.indexOf('s_tail') >= 0 ? 1 : 0);
-  const endOver = (s, p) => { const h = s.players[p].hand; return Math.max(0, Math.min(h.filter((c) => c !== 'm_slashc').length, h.length + (s.players[p].slashOut ? 1 : 0) - handLimit(s, p))); };
+  const endOver = (s, p) => Math.max(0, s.players[p].hand.filter((c) => c !== 'm_slashc').length - handLimit(s, p));
   const ritual = (s) => hasEq(s, 0, 'a_ritual') || hasEq(s, 1, 'a_ritual');
   const canHeal = (s, p) => !(hasEq(s, 1 - p, 'a_samurai') || ritual(s));
   const unblock = (s, p) => !!(s.tf.breakdef || hasEq(s, p, 'w_spear'));
@@ -537,7 +601,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     s.tf.count++;
     if (hasSk(s, p, 'm_scythe') && s.tf.count === 2) { s.log.push('螳螂鐮：抽 1 張'); draw(s, p, 1, true); }
     const axe = hasEq(s, p, 'w_axe');
-    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe });
+    s.stack.push({ type: 'defend', p: 1 - p, att: p, dmg: atkDmg(s), unblock: !!(o.arrow || unblock(s, p)), chain: true, need: axe || hasSk(s, p, 's_fang') ? 2 : 1, axe: axe, extra: o.slash ? 1 : 0 });
     if (hasEq(s, p, 'w_judge')) judge(s, p);
   }
 
@@ -574,7 +638,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function run(s, p, e) {
     const pl = s.players[p], o = 1 - p, op = s.players[o];
     const top = s.stack[s.stack.length - 1];
-    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow }); if (e.job) drawJob(s, p); return; }
+    if (e.k === 'atk') { declareAttack(s, p, { arrow: e.arrow, slash: e.c === 'm_slashc' }); if (e.job) drawJob(s, p); return; }
     if (e.k === 'heal') { heal(s, p, 1 + (hasEq(s, p, 'w_dual') ? 1 : 0)); return; }
     if (e.k === 'sk') return runSkill(s, p, e);
     if (e.k === 'dance') {
@@ -756,7 +820,15 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       if (new Set(cs).size !== cs.length || cs.some((i) => !isDef(pl.hand[i]))) return err('要用「防」來擋');
       if (wood && !hasEq(s, p, 'w_wood')) return err('沒有世界樹木劍');
       if (cs.length + (wood ? 1 : 0) !== pd.need) return err('這次攻擊需要 ' + pd.need + ' 張「防」才能擋下');
-      const ids = cs.sort((x, y) => y - x).map((i) => useCard(s, p, i));
+      let xc = null;
+      if (pd.extra) {
+        const x = a.extra;
+        if (!(x >= 0 && x < pl.hand.length) || cs.indexOf(x) >= 0 || pl.hand[x] === 'm_slashc') return err('擋鐮刀斬要再加任意一張手牌');
+        xc = pl.hand[x]; cs.push(x);
+      }
+      const used = cs.sort((x, y) => y - x).map((i) => [pl.hand[i], useCard(s, p, i)][0]);
+      const ids = used.slice();
+      if (xc) { ids.splice(ids.indexOf(xc), 1); if (CARDS[xc].k === 'eq') s.discard.push(xc); s.log.push(P(p) + ' 另外丟出【' + CARDS[xc].n + '】'); }
       if (wood) unequip(s, p, 'weapon');
       s.log.push('🛡️ ' + P(p) + ' 打出' + ids.map((c) => '【' + CARDS[c].n + '】').join('') + (wood ? '【世界樹木劍】' : ''));
       propose(s, p, { k: 'block', ids: ids }, ids.length ? CARDS[ids[0]].n : '防');
@@ -773,7 +845,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (a.kind === 'dance') {
       if (!hasSk(s, p, 'm_dance')) return err('沒有技能【飛舞】');
       if (pd.unblock) return err('這次攻擊「防」無效');
-      if (pd.need > 1) return err('這次攻擊需要 2 張「防」，飛舞擋不住');
+      if (pd.need > 1 || pd.extra) return err('這次攻擊飛舞擋不住');
       if (pd.danced) return err('這次攻擊已經用過飛舞了');
       if (!s.deck.length && !s.discard.length) return err('沒有牌可抽');
       pd.danced = true; s.log.push('🦋 ' + P(p) + ' 發動【飛舞】');
@@ -816,6 +888,16 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (s.winner != null) return err('遊戲已結束');
     const pd = s.stack[s.stack.length - 1];
     let r;
+    if (a && a.t === 'play' && s.players[p].hand[a.i] === 'heal' && !a.asAtk) {
+      const pl = s.players[p];
+      if (!canHeal(s, p)) return err('現在無法使用「回」');
+      if (pl.hp >= pl.maxHp) return err('血量已滿');
+      useCard(s, p, a.i);
+      s.log.push(P(p) + ' 使用【回】');
+      propose(s, p, { k: 'heal', c: 'heal' }, '回');
+      checkWin(s);
+      return { ok: 1 };
+    }
     if (pd) {
       if (pd.p !== p) return err('等待對手回應');
       r = pd.type === 'defend' ? respond(s, p, a, pd) : pd.type === 'nullify' ? nullAct(s, p, a, pd) : pd.type === 'toss' ? tossAct(s, p, a) : duelAct(s, p, a);
@@ -839,7 +921,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       me: me, gid: s.gid, first: s.first, turn: s.turn, turnNo: s.turnNo, winner: s.winner,
       deckN: s.deck.length, discardN: s.discard.length, top: s.discard[s.discard.length - 1] || null,
       players: s.players.map((pl, i) => ({
-        char: pl.char, hp: pl.hp, maxHp: pl.maxHp, handN: pl.hand.length, hand: i === me ? pl.hand.slice() : null,
+        char: pl.char, hp: pl.hp, maxHp: pl.maxHp, handN: pl.hand.length, handC: pl.hand.filter((c) => c !== 'm_slashc').length, hand: i === me ? pl.hand.slice() : null,
         skills: pl.skills.slice(), ult: pl.ult, weapon: pl.weapon, armor: pl.armor,
         handLimit: handLimit(s, i), canHeal: canHeal(s, i), sealed: false, endOver: endOver(s, i), ultDraws: pl.ultDraws, slashOut: pl.slashOut,
         giantReady: pl.armor === 'a_giant' && !s.giantUsed
@@ -881,12 +963,15 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       if (!pd.unblock) {
         const ds = []; h.forEach((c, k) => { if (isDef(c)) ds.push(k); });
         ds.sort((x, y) => (KEEP[h[y]] || 0) - (KEEP[h[x]] || 0));
-        if (ds.length >= pd.need) return { t: 'respond', kind: 'block', cards: ds.slice(0, pd.need) };
-        if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) return { t: 'respond', kind: 'block', cards: ds, wood: true };
+        const ext = (cs) => { if (!pd.extra) return -2; let b = -1, bv = 1e9; h.forEach((c, k) => { const v = KEEP[c] || (CARDS[c].k === 'eq' ? 2 : 5); if (c !== 'm_slashc' && cs.indexOf(k) < 0 && v < bv) { bv = v; b = k; } }); return b; };
+        if (ds.length >= pd.need) { const cs = ds.slice(0, pd.need), x = ext(cs); if (x !== -1) return { t: 'respond', kind: 'block', cards: cs, extra: x < 0 ? undefined : x }; }
+        else if (hasEq(s, p, 'w_wood') && ds.length === pd.need - 1 && pl.hp <= pd.dmg + 1) { const x = ext(ds); if (x !== -1) return { t: 'respond', kind: 'block', cards: ds, wood: true, extra: x < 0 ? undefined : x }; }
       }
       const ci = find((c) => c === 'counter');
       if (pd.chain && ci >= 0) return { t: 'respond', kind: 'counter', i: ci };
-      if (!pd.unblock && pd.need === 1 && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
+      const hi = find((c) => c === 'heal');
+      if (hi >= 0 && pl.hp <= pd.dmg && pl.hp < pl.maxHp && canHeal(s, p)) return { t: 'play', i: hi };
+      if (!pd.unblock && pd.need === 1 && !pd.extra && hasSk(s, p, 'm_dance') && !pd.danced && (s.deck.length || s.discard.length)) return { t: 'respond', kind: 'dance' };
       return { t: 'respond', kind: 'take' };
     }
     const end = () => {
@@ -954,11 +1039,154 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   window.G = G;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  function show(id) { ['menu', 'lobby', 'game'].forEach((s) => $(s).classList.toggle('on', s === id)); }
+  function show(id) { ['auth', 'menu', 'lobby', 'game'].forEach((s) => $(s).classList.toggle('on', s === id)); }
   let toastT;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1900); }
   function closeSheet() { $('sheet').classList.remove('on'); }
   $('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+
+  /* ---------- 帳號與頭貼（資料存在這台裝置的瀏覽器） ---------- */
+  const mem = {};
+  const store = {
+    get(k) { let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { /* 忽略 */ } return v != null ? v : (k in mem ? mem[k] : null); },
+    set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 忽略 */ } }
+  };
+  const BUILT = [['🐉', '#ff6a4a', '#5a0d0d'], ['🦊', '#ffa23c', '#5a2a05'], ['🐺', '#9fb4d8', '#1c2a44'], ['🦅', '#ffd86a', '#5a4208'], ['🐯', '#ffb84a', '#4a1d05'], ['🦉', '#b98cff', '#2a1060'], ['🐙', '#ff7ab8', '#5a0a38'], ['🤖', '#7df9ff', '#08384a'], ['🐼', '#e8f0ff', '#2a3448'], ['🦈', '#5ab4ff', '#08204a']];
+  const okAv = (a) => typeof a === 'string' && (/^b:\d$/.test(a) || (a.length < 90000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)));
+  const safeProf = (p) => ({ name: String((p && p.name) || '玩家').slice(0, 12), av: p && okAv(p.av) ? p.av : 'b:0' });
+  function avHtml(av, cls) {
+    if (!okAv(av)) av = 'b:0';
+    if (av[0] === 'd') return '<span class="av ' + (cls || '') + '"><img src="' + av + '" alt=""></span>';
+    const b = BUILT[+av[2]];
+    return '<span class="av ' + (cls || '') + '" style="background:radial-gradient(circle at 38% 30%,' + b[1] + ',' + b[2] + ')">' + b[0] + '</span>';
+  }
+  async function hashPw(salt, pw) {
+    const str = salt + '|' + pw;
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { /* 改用備用雜湊 */ }
+    let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return 'x' + (h >>> 0).toString(16);
+  }
+  const accounts = () => store.get('zp_acc') || {};
+  function saveAcc() { if (!G.acc) return; const all = accounts(); Object.assign(all[G.acc.user], { name: G.acc.name, av: G.acc.av, w: G.acc.w, l: G.acc.l }); store.set('zp_acc', all); chip(); }
+  const myProf = () => (G.acc ? { name: G.acc.name, av: G.acc.av } : { name: '玩家', av: 'b:0' });
+  function enter(user) {
+    const a = accounts()[user]; if (!a) return false;
+    G.acc = { user: user, name: a.name || user, av: okAv(a.av) ? a.av : 'b:0', w: a.w || 0, l: a.l || 0 };
+    store.set('zp_ses', user); chip(); show('menu'); return true;
+  }
+  async function authGo(create) {
+    const user = $('auUser').value.trim(), pw = $('auPw').value;
+    if (!/^[^\s]{2,12}$/.test(user)) return toast('帳號要 2～12 個字，不能有空白');
+    if (pw.length < 4) return toast('密碼至少 4 個字');
+    const all = accounts();
+    if (create) {
+      if (all[user]) return toast('這個帳號已經有人用了');
+      const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      all[user] = { salt: salt, hash: await hashPw(salt, pw), name: user, av: 'b:' + Math.floor(Math.random() * BUILT.length), w: 0, l: 0 };
+      store.set('zp_acc', all); toast('帳號建立成功！');
+    } else {
+      if (!all[user]) return toast('找不到這個帳號，請先建立');
+      if (all[user].hash !== await hashPw(all[user].salt, pw)) return toast('密碼不對');
+    }
+    $('auPw').value = ''; enter(user);
+  }
+  function chip() {
+    const a = G.acc; if (!a) return;
+    $('profChip').innerHTML = avHtml(a.av, 'lg') + '<div><b>' + esc(a.name) + '</b><small>' + a.w + ' 勝 ' + a.l + ' 敗 ‧ 點這裡改頭貼</small></div>';
+  }
+  function profileSheet() {
+    const a = G.acc;
+    let grid = ''; BUILT.forEach((b, i) => { grid += '<button class="avb' + (a.av === 'b:' + i ? ' sel' : '') + '" data-act="av:' + i + '">' + avHtml('b:' + i, 'lg') + '</button>'; });
+    if (a.av[0] === 'd') grid += '<button class="avb sel">' + avHtml(a.av, 'lg') + '</button>';
+    sheet('<h3>我的檔案</h3><p style="margin:2px 0 6px">帳號：' + esc(a.user) + ' ‧ ' + a.w + ' 勝 ' + a.l + ' 敗</p>' +
+      '<div class="row" style="flex-wrap:nowrap;gap:8px"><input class="code" id="pfName" maxlength="12" style="flex:1;font-size:18px;letter-spacing:1px;width:auto" value="' + esc(a.name) + '"><button class="btn sm" style="width:auto;flex:none" data-act="pfname">改名字</button></div>' +
+      '<h4 style="margin:12px 0 6px;color:var(--cy)">選頭貼</h4><div class="avg">' + grid + '</div>' +
+      '<div class="col" style="margin-top:10px"><button class="btn pri" data-act="avup">上傳圖片當頭貼</button>' +
+      '<button class="btn" data-act="mute">音效：' + (G.mute ? '關' : '開') + '</button><button class="btn dng" data-act="logout">登出</button></div>');
+  }
+  function upload(file) {
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        const m = Math.min(img.width, img.height);
+        cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+        const d = cv.toDataURL('image/jpeg', 0.82);
+        if (!okAv(d)) return toast('這張圖片不能用，換一張試試');
+        G.acc.av = d; saveAcc(); profileSheet(); toast('頭貼已更新');
+      };
+      img.onerror = () => toast('讀不到這張圖片');
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* ---------- 音效（用程式合成，不需要音檔） ---------- */
+  G.mute = !!store.get('zp_mute');
+  let AC = null;
+  function ac() {
+    if (G.mute) return null;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+    return AC;
+  }
+  function tone(f, d, type, vol, to, delay) {
+    const a = ac(); if (!a) return;
+    const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+  }
+  function noise(d, vol, freq, delay, q) {
+    const a = ac(); if (!a) return;
+    const t = a.currentTime + (delay || 0), n = Math.max(1, (a.sampleRate * d) | 0), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = b; fl.type = 'bandpass'; fl.frequency.value = freq || 1500; fl.Q.value = q || 1; g.gain.value = vol || 0.2;
+    src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(t);
+  }
+  const arp = (fs, d, type, vol, gap) => fs.forEach((f, i) => tone(f, d, type, vol, 0, i * gap));
+  const SFX = {
+    atk() { noise(0.22, 0.35, 1800, 0, 0.7); tone(150, 0.18, 'sawtooth', 0.16, 60, 0.03); },
+    def() { tone(900, 0.12, 'square', 0.08); tone(1350, 0.2, 'square', 0.06, 1150, 0.02); noise(0.08, 0.18, 4200); },
+    heal() { arp([660, 880, 1320], 0.24, 'sine', 0.13, 0.09); },
+    eq() { tone(392, 0.12, 'triangle', 0.14); tone(587, 0.22, 'triangle', 0.14, 0, 0.1); noise(0.1, 0.08, 5200, 0.1); },
+    tec() { tone(300, 0.3, 'sine', 0.14, 1100); tone(600, 0.3, 'sine', 0.07, 1600, 0.05); },
+    job() { arp([523, 659, 784], 0.16, 'triangle', 0.12, 0.07); },
+    hurt() { tone(180, 0.28, 'sawtooth', 0.22, 50); noise(0.18, 0.28, 500); },
+    skill() { arp([523, 659, 784, 1047, 1319], 0.45, 'sine', 0.12, 0.11); },
+    ult() { arp([392, 523, 659, 784, 1047, 1568], 0.7, 'sine', 0.12, 0.13); arp([196, 262, 330, 392], 0.8, 'triangle', 0.07, 0.2); },
+    turn() { tone(880, 0.15, 'sine', 0.13); tone(1320, 0.28, 'sine', 0.11, 0, 0.12); },
+    tick() { tone(1000, 0.05, 'square', 0.07); },
+    win() { arp([523, 659, 784, 1047, 1319], 0.4, 'triangle', 0.15, 0.14); },
+    lose() { arp([440, 392, 330, 262], 0.45, 'sine', 0.14, 0.18); },
+    click() { tone(720, 0.035, 'square', 0.04); }
+  };
+  function sfx(n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* 沒有聲音也沒關係 */ } }
+
+  // 出牌特效：每張牌在中央亮相一次，再收進出牌區
+  const castQ = []; let castBusy = false;
+  function pumpCast() {
+    if (castBusy || !castQ.length) return;
+    castBusy = true;
+    const it = castQ.shift(), c = C[it.c];
+    sfx(c.k);
+    const el = $('cast');
+    el.className = 'on k-' + c.k + (it.mine ? ' mine' : ' opp');
+    el.innerHTML = '<div class="cring"></div><div class="cring r2"></div><div class="cbig">' + cardHtml(it.c, -1) + '</div>';
+    setTimeout(() => { el.className = ''; el.innerHTML = ''; castBusy = false; pumpCast(); }, castQ.length ? 430 : 640);
+  }
+  function heroFx(p, cls) {
+    const el = $(p === G.view.me ? 'heroM' : 'heroO'); if (!el) return;
+    const f = document.createElement('div'); f.className = 'hfx ' + cls; el.appendChild(f);
+  }
 
   /* ---------- 連線與流程 ---------- */
   function newState() { return E.newGame((Date.now() ^ (Math.random() * 0x7fffffff)) | 0); }
@@ -1024,7 +1252,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     else a = { t: 'respond', kind: 'take' };
     s.log.push('⏰ «' + who + '» 時間到');
     E.act(s, who, a);
-    if (who === G.me) { G.disc = null; closeSheet(); }
+    if (who === G.me) { G.disc = null; G.pickX = null; closeSheet(); }
     sync();
   }
   function sync() {
@@ -1045,7 +1273,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       sync();
     }, 850);
   }
-  function startLocal() { G.state = newState(); G.me = 0; G.disc = null; show('game'); sync(); }
+  function startLocal() { G.state = newState(); G.me = 0; G.disc = null; G.profs = [myProf(), { name: '電腦', av: 'b:7' }]; show('game'); sync(); }
   function leave() {
     clearTimeout(G.botT); clearTimeout(G.tmT); G.tm = null;
     try { if (G.peer) G.peer.destroy(); } catch (e) { /* 忽略 */ }
@@ -1065,7 +1293,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
 
   function host() {
     if (G.peer) try { G.peer.destroy(); } catch (e) { /* 忽略 */ }
-    G.mode = 'host'; G.me = 0; G.state = null;
+    G.mode = 'host'; G.me = 0; G.state = null; G.profs = [myProf(), { name: '對手', av: 'b:0' }];
     G.code = String(Math.floor(10000 + Math.random() * 90000));
     lobby('<div class="note">正在開房間…</div>');
     const peer = G.peer = new Peer(PREFIX + G.code);
@@ -1090,7 +1318,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
         if (!m || G.conn !== conn) return;
         if (m.k === 'pause') return pauseOp(1, m.op);
         if (m.k === 'act') { if (G.pz.on) return conn.send({ k: 'err', m: '暫停中' }); const r = E.act(G.state, 1, m.a); if (r.err) conn.send({ k: 'err', m: r.err }); sync(); }
-        else if (m.k === 'hello') sync();
+        else if (m.k === 'hello') { G.profs = [myProf(), safeProf(m.prof)]; conn.send({ k: 'prof', p: G.profs }); sync(); }
       });
       conn.on('close', () => { if (G.conn === conn && G.mode === 'host') toast('對手斷線了，等他重新加入…'); });
     });
@@ -1111,10 +1339,11 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function connectGuest() {
     if (G.mode !== 'guest' || !G.peer || G.peer.destroyed) return;
     const conn = G.conn = G.peer.connect(PREFIX + G.code, { reliable: true });
-    conn.on('open', () => { G.retry = 0; conn.send({ k: 'hello' }); });
+    conn.on('open', () => { G.retry = 0; conn.send({ k: 'hello', prof: myProf() }); });
     conn.on('data', (m) => {
       if (!m) return;
       if (m.k === 'view') { G.view = m.v; G.me = 1; show('game'); render(); }
+      else if (m.k === 'prof' && Array.isArray(m.p)) { G.profs = m.p.map(safeProf); if (G.view) render(); }
       else if (m.k === 'err') toast(m.m);
     });
     conn.on('close', () => { if (G.conn === conn) retryGuest(); });
@@ -1144,6 +1373,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (!id) return '<div class="slot"><span>' + ghost + '</span>' + label + '</div>';
     return '<div class="slot on" data-info="c:' + id + '"><div><span>' + C[id].icon + '</span>' + C[id].n + '</div></div>';
   }
+  const prof = (v, p) => (G.profs && G.profs[p]) || { name: p === v.me ? '你' : '對手', av: 'b:0' };
   function panel(v, p) {
     const pl = v.players[p], ch = CH[pl.char], mine = p === v.me;
     let socks = '';
@@ -1153,8 +1383,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     socks += '<div class="sock ult' + (pl.ult ? ' on" data-info="u:' + pl.char : '') + '">★</div>';
     return '<div class="pn ' + (v.turn === p && v.winner == null ? 'turnOn ' : '') + (pl.sealed ? 'sealed' : '') + '">' +
       heroHtml(pl.char, pl.hp, mine ? 'heroM' : 'heroO') +
-      '<div class="pinfo"><div class="pname">' + ch.n + '<small>' + (mine ? '你' : '對手') + '</small></div><div class="socks">' + socks + '</div>' +
-      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handN + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
+      '<div class="pinfo"><div class="pname">' + avHtml(prof(v, p).av) + esc(prof(v, p).name) + '<small>' + ch.n + '</small></div><div class="socks">' + socks + '</div>' +
+      '<div class="psub">血量上限 ' + pl.maxHp + ' ‧ 手牌 ' + pl.handC + '/' + pl.handLimit + (pl.sealed ? ' ‧ 被封印' : '') + '</div></div>' +
       '<div class="slots">' + slotHtml(pl.weapon, '武器', '⚔️') + slotHtml(pl.armor, '防具', '🛡️') + '</div></div>';
   }
   function cardHtml(id, i, cls) {
@@ -1171,13 +1401,17 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     my.hand.forEach((c, i) => { if (E.isDef(c) && i !== prefer) (c === 'parry' ? par : ds).push(i); });
     ds.sort((x, y) => (my.hand[x] === 'def' ? 0 : 1) - (my.hand[y] === 'def' ? 0 : 1));
     if (prefer != null) { ds.unshift(prefer); par.forEach((i) => ds.push(i)); }   // 沒指定時，「出防」不會自動用掉格擋
-    if (ds.length >= pd.need) return { cards: ds.slice(0, pd.need), wood: false };
-    if (my.weapon === 'w_wood' && ds.length === pd.need - 1) return { cards: ds, wood: true };
-    return null;
+    let plan = null;
+    if (ds.length >= pd.need) plan = { cards: ds.slice(0, pd.need), wood: false };
+    else if (my.weapon === 'w_wood' && ds.length === pd.need - 1) plan = { cards: ds, wood: true };
+    // 鐮刀斬：還要再加任意一張牌
+    if (plan && pd.extra && my.hand.filter((c, i) => c !== 'm_slashc' && plan.cards.indexOf(i) < 0).length < 1) return null;
+    return plan;
   }
   function usable(v, id) {
     const me = v.me, my = v.players[me], op = v.players[1 - me], pd = v.pending;
     if (v.winner != null) return false;
+    if (id === 'heal' && my.canHeal && my.hp < my.maxHp) return true;
     if (pd) {
       if (pd.p !== me) return false;
       if (pd.type === 'nullify') return id === 'seal';
@@ -1192,7 +1426,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (E.isDef(id)) return my.char === 'snake' && !v.tf.convUsed && atk;
     if (id === 'counter' || id === 'seal') return false;
     if (id === 'heal') return (my.canHeal && my.hp < my.maxHp) || (my.skills.indexOf('s_tail') >= 0 && atk);
-    if (id === 'magnet') return !!(op.handN || op.weapon || op.armor);
+    if (id === 'magnet') return !!(op.handC || op.weapon || op.armor);
     if (id === 'destroy') return !!(op.weapon || op.armor);
     return true;
   }
@@ -1208,12 +1442,13 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     $('pile').innerHTML = '<span>🂠 <b>' + v.deckN + '</b></span><span>♻ <b>' + v.discardN + '</b></span><span>第 <b>' + v.turnNo + '</b> 回</span>';
     if (G.playGid !== v.gid) { G.playGid = v.gid; G.playSeen = v.turnNo <= 1 ? 0 : v.played.reduce((m, e) => Math.max(m, e.q), 0); }
     [[1 - me, 'zoneO'], [me, 'zoneM']].forEach((z) => {
-      const all = v.played.filter((e) => e.p === z[0]), now = all.filter((e) => e.t === v.turnNo), show = all.slice(-5);
+      const all = v.played.filter((e) => e.p === z[0]), now = all.filter((e) => e.t === v.turnNo), show = all.slice(-3);
       let k = 0;
       $(z[1]).innerHTML = '<div class="zl">' + (z[0] === me ? '你' : '對手') + '出的牌' + (now.length ? '<b>本回合 ' + now.length + ' 張</b>' : '') + '</div><div class="zc">' +
         (show.map((e) => { const fresh = e.q > G.playSeen; return '<div class="pc' + (e.t === v.turnNo ? '' : ' old') + (fresh ? ' fly' : '') + '"' + (fresh ? ' style="--dl:' + (k++ * 0.16) + 's"' : '') + ' data-info="c:' + e.c + '">' + cardHtml(e.c, -1) + (fresh ? '<i class="burst"></i>' : '') + '</div>'; }).join('') || '<div class="ze">—</div>') + '</div>';
     });
-    v.played.forEach((e) => { if (e.q > G.playSeen) G.playSeen = e.q; });
+    v.played.forEach((e) => { if (e.q > G.playSeen) { G.playSeen = e.q; if (castQ.length < 6) castQ.push({ c: e.c, mine: e.p === me }); if (C[e.c].k === 'def') setTimeout(() => heroFx(e.p, 'guard'), 60); } });
+    pumpCast();
     $('ticker').innerHTML = v.log.filter((t) => t.indexOf('——') !== 0).slice(-4).map((t) => '<div>' + logText(v, t) + '</div>').join('');
 
     let pr = '', cls = '', acts = '';
@@ -1226,17 +1461,21 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       acts += btn('🚫 使用無效', 'nul:1', 'pri') + btn('不用', 'nul:0');
     } else if (pd && pd.p === me && pd.type === 'defend') {
       cls = 'warn';
-      pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
+      pr = '對手攻擊你！傷害 ' + pd.dmg + (pd.unblock ? '（「防」無效）' : pd.extra ? '（鐮刀斬：要 ' + pd.need + ' 張防＋任意 1 張牌才擋得住）' : pd.need > 1 ? '（要 ' + pd.need + ' 張防才擋得住）' : '');
+      if (!pd.extra) G.pickX = null;
+      if (G.pickX) { pr = '再點一張手牌，跟防一起丟出去'; acts += btn('取消', 'xcancel'); }
+      else {
       const plan = blockPlan(v), ci = my.hand.indexOf('counter');
       if (plan) acts += btn('🛡️ 出防' + (pd.need > 1 ? ' ×' + pd.need : '') + (plan.wood ? '＋木劍' : ''), 'block', 'pri');
       const pi = my.hand.indexOf('parry');
       if (pi >= 0 && blockPlan(v, pi)) acts += btn('🤺 格擋' + (pd.need > 1 ? '＋防' : ''), 'block:' + pi, 'pri');
-      if (!pd.unblock && pd.need === 1) {
+      if (!pd.unblock && pd.need === 1 && !pd.extra) {
         if (my.weapon === 'w_wood' && !(plan && plan.wood)) acts += btn('🌳 木劍擋', 'rwood');
         if (my.skills.indexOf('m_dance') >= 0 && !pd.danced) acts += btn('🦋 飛舞', 'dance');
       }
       if (pd.chain && ci >= 0) acts += btn('↩️ 反擊', 'counter:' + ci);
       acts += btn('不擋（扣 ' + pd.dmg + ' 血）', 'take', 'dng');
+      }
     } else if (pd && pd.p === me && pd.type === 'toss') {
       cls = 'warn'; pr = '被無情雙刀砍中！點一張手牌把它丟掉';
     } else if (pd && pd.p === me && pd.type === 'duel') {
@@ -1262,6 +1501,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     } else { cls = 'wait'; pr = '對手的回合…'; }
     $('prompt').className = cls; $('prompt').textContent = pr; $('acts').innerHTML = acts;
 
+    if (!(pd && pd.p === me && pd.type === 'defend')) G.pickX = null;
     const inf = v.atkLeft > 50, n = inf ? 5 : Math.min(v.atkLeft, 5);
     let orbs = ''; for (let i = 0; i < 5; i++) orbs += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     const tm = v.timer;
@@ -1271,7 +1511,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       '<div class="pp">' + (myTurn ? '可攻擊' : '對手可攻') + '<b>' + (inf ? '∞' : v.atkLeft) + '</b>次<div class="orbs">' + orbs + '</div></div>';
 
     const hand = $('hand');
-    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
+    hand.innerHTML = my.hand.map((c, i) => cardHtml(c, i, G.pickX ? (G.pickX.cards.indexOf(i) >= 0 ? 're' : c !== 'm_slashc' ? 'ok' : '') : G.disc ? (G.disc.has(i) ? 'pick' : '') : usable(v, c) ? (pd ? 're' : 'ok') : '')).join('') ||
       '<div class="note" style="margin:auto">沒有手牌</div>';
     const nC = my.hand.length, first = hand.querySelector('.card');
     if (first && nC > 1) {
@@ -1282,11 +1522,13 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     // 扣血／回血特效
     if (prev) [0, 1].forEach((p) => {
       const d = v.players[p].hp - prev.hp[p]; if (!d) return;
+      if (d < 0) { setTimeout(() => sfx('hurt'), 180); setTimeout(() => heroFx(p, 'slash'), 30); } else setTimeout(() => heroFx(p, 'mend'), 30);
       const el = $(p === me ? 'heroM' : 'heroO'), f = document.createElement('div');
       f.className = 'float ' + (d < 0 ? 'd' : 'h'); f.textContent = (d > 0 ? '+' : '') + d; el.appendChild(f);
       if (d < 0) el.classList.add('hit');
     });
-    G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN };
+    if (prev && prev.turn !== v.turn && v.turn === me && v.winner == null) sfx('turn');
+    G.prev = { gid: v.gid, hp: v.players.map((x) => x.hp), discardN: v.discardN, turn: v.turn };
     drawFx(); clockTick();
     // 暫停畫面
     const pzEl = $('pz'), pa = v.pause || {};
@@ -1313,6 +1555,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     c.firstChild.textContent = sec;
     c.style.setProperty('--pct', Math.min(100, left / (+c.dataset.total) * 100) + '%');
     c.classList.toggle('low', sec <= 5);
+    if (G.tHold == null && sec <= 5 && sec > 0 && c.classList.contains('me') && G.tickSec !== sec) { G.tickSec = sec; sfx('tick'); }
   }
   setInterval(clockTick, 200);
 
@@ -1321,13 +1564,14 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function pumpFx() {
     if (fxBusy || !fxQ.length) return;
     fxBusy = true;
+    sfx(fxQ[0].e.t === 'ult' ? 'ult' : 'skill');
     const it = fxQ.shift(), e = it.e, ult = e.t === 'ult';
     const name = ult ? CH[e.id].ult.n : SK[e.id].n, desc = (ult ? CH[e.id].ult.d : SK[e.id].d).replace('大招：', '');
     let sparks = ''; for (let i = 0; i < 18; i++) sparks += '<i style="--x:' + Math.round(Math.cos(i * 2.4) * (60 + (i * 37) % 110)) + 'px;--y:' + Math.round(Math.sin(i * 2.4) * (40 + (i * 53) % 90)) + 'px;--d:' + (i % 6) * 0.22 + 's;--s:' + (4 + (i % 4) * 2) + 'px"></i>';
     const el = $('skfx');
     el.className = 'on ' + (ult ? 'ult ' : '') + (it.mine ? 'mine' : 'opp');
     el.innerHTML = '<div class="rays"></div><div class="ring2"></div><div class="sparks">' + sparks + '</div>' +
-      '<div class="who">' + (it.mine ? '你' : '對手') + (ult ? '的大招覺醒！' : '學會新技能！') + '</div>' +
+      '<div class="who">' + esc(prof(G.view, e.p).name) + ' ' + (ult ? '大招覺醒！' : '學會新技能！') + '</div>' +
       '<div class="orb">' + (ult ? '★' : name[0]) + '</div><div class="sname">' + name + '</div><div class="sdesc">' + esc(desc) + '</div>';
     setTimeout(() => { el.classList.add('out'); }, ult ? 3100 : 2500);
     setTimeout(() => { el.className = ''; el.innerHTML = ''; fxBusy = false; pumpFx(); }, ult ? 3800 : 3200);
@@ -1350,6 +1594,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     const my = v.players[v.me], op = v.players[1 - v.me], ch = CH[my.char];
     $('overBox').innerHTML = '<div class="vs" style="justify-content:center">' + heroHtml(my.char, null, null, true) + '<b>VS</b>' + heroHtml(op.char, null, null, true) + '</div>' +
       '<div class="coin">🪙</div><h3>' + (v.first === v.me ? '你先攻！' : '對手先攻') + '</h3>' +
+      '<p class="vsn">' + avHtml(prof(v, v.me).av) + esc(prof(v, v.me).name) + ' <i>vs</i> ' + avHtml(prof(v, 1 - v.me).av) + esc(prof(v, 1 - v.me).name) + '</p>' +
       '<p>你的角色：<b>' + ch.n + '</b><br>' + esc(ch.d) + '</p><button class="btn pri" id="bGo">開始對戰</button>';
     $('over').classList.add('on');
     $('bGo').onclick = () => $('over').classList.remove('on');
@@ -1357,6 +1602,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   function gameOver(v) {
     if (!G.view || G.view.gid !== v.gid) return;
     const win = v.winner === v.me, dr = v.winner === 2;
+    sfx(win || dr ? 'win' : 'lose');
+    if (G.acc && G.statGid !== v.gid && !dr) { G.statGid = v.gid; if (win) G.acc.w++; else G.acc.l++; saveAcc(); }
     $('overBox').innerHTML = '<div class="result ' + (win || dr ? 'w' : 'l') + '">' + (dr ? '平手' : win ? '勝利' : '敗北') + '</div>' +
       '<div class="row">' + heroHtml(v.players[v.me].char, null, null, true) + '</div>' +
       '<div class="col" style="margin-top:16px">' + (G.mode === 'guest' ? '<p class="note" style="margin:auto">等房主按「再來一局」…</p>' : '<button class="btn pri" id="bAgain">再來一局</button>') +
@@ -1389,6 +1636,12 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     let b = '', why = '';
     const B = (label, act, pri) => { b += '<button class="btn ' + (pri ? 'pri' : '') + '" data-act="' + act + '">' + label + '</button>'; };
     if (v.winner != null) why = '';
+    else if (id === 'heal') {
+      const main = !pd && v.turn === me && !v.tf.forceEnd;
+      if (!my.canHeal) why = '現在無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血（隨時可用）', 'play:' + i, 1);
+      if (main && my.skills.indexOf('s_tail') >= 0 && v.atkLeft > 0) B('🐍 當作「攻」使用', 'playatk:' + i);
+      if (pd && pd.p === me && pd.type === 'toss') B('🗑️ 丟掉這張', 'toss:' + i);
+    }
     else if (pd && pd.p === me && pd.type === 'nullify') {
       if (id === 'seal') B('🚫 使用無效', 'nul:1', 1); else why = '現在只能決定要不要用「無效」';
     } else if (pd && pd.p === me && pd.type === 'defend') {
@@ -1419,7 +1672,7 @@ input.code::placeholder{color:#567;letter-spacing:4px}
         if (!my.canHeal) why = '對手的裝備讓你無法使用「回」'; else if (my.hp >= my.maxHp) why = '血量已滿'; else B('💚 回血', 'play:' + i, 1);
         if (my.skills.indexOf('s_tail') >= 0 && !noAtk) B('🐍 當作「攻」使用', 'playatk:' + i);
       } else if (id === 'magnet') {
-        if (op.handN) B('🧲 吸一張手牌（隨機）', 'mag:' + i + ':hand', 1);
+        if (op.handC) B('🧲 吸一張手牌（隨機）', 'mag:' + i + ':hand', 1);
         if (op.weapon) B('🧲 吸武器【' + C[op.weapon].n + '】' + (my.weapon ? '（丟掉你的 ' + C[my.weapon].n + '）' : ''), 'mag:' + i + ':weapon');
         if (op.armor) B('🧲 吸防具【' + C[op.armor].n + '】' + (my.armor ? '（丟掉你的 ' + C[my.armor].n + '）' : ''), 'mag:' + i + ':armor');
         if (!b) why = '對手沒有東西可以吸';
@@ -1437,7 +1690,9 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   }
 
   function doAct(a) {
-    const v = G.view, my = v.players[v.me], p = a.split(':');
+    const p = a.split(':');
+    if (['av', 'avup', 'pfname', 'mute', 'logout', 'prof', 'lib'].indexOf(p[0]) >= 0 && !G.view) { G.view = null; }
+    const v = G.view, my = v ? v.players[v.me] : null;
     switch (p[0]) {
       case 'play': return send({ t: 'play', i: +p[1] });
       case 'playatk': return send({ t: 'play', i: +p[1], asAtk: true });
@@ -1445,7 +1700,8 @@ input.code::placeholder{color:#567;letter-spacing:4px}
       case 'sk': return send({ t: 'skill', id: p[1] });
       case 'wood': return woodSheet();
       case 'wd': return send({ t: 'skill', id: 'wood', as: p[1] });
-      case 'block': { const pl = blockPlan(v, p[1] == null ? null : +p[1]); if (!pl) return toast('防不夠'); return send({ t: 'respond', kind: 'block', cards: pl.cards, wood: pl.wood }); }
+      case 'block': { const pl = blockPlan(v, p[1] == null ? null : +p[1]); if (!pl) return toast('防不夠'); if (v.pending.extra) { G.pickX = pl; closeSheet(); return render(); } return send({ t: 'respond', kind: 'block', cards: pl.cards, wood: pl.wood }); }
+      case 'xcancel': G.pickX = null; return render();
       case 'toss': return send({ t: 'toss', i: +p[1] });
       case 'nul': return send({ t: 'nullify', use: p[1] === '1' });
       case 'counter': return send({ t: 'respond', kind: 'counter', i: +p[1] });
@@ -1458,6 +1714,12 @@ input.code::placeholder{color:#567;letter-spacing:4px}
         return;
       case 'enddisc': { const d = Array.from(G.disc); G.disc = null; return send({ t: 'end', discard: d }); }
       case 'canceldisc': G.disc = null; return render();
+      case 'av': G.acc.av = 'b:' + p[1]; saveAcc(); return profileSheet();
+      case 'avup': return $('avFile').click();
+      case 'pfname': { const n = $('pfName').value.trim().slice(0, 12); if (!n) return toast('名字不能空白'); G.acc.name = n; saveAcc(); return toast('名字已更新'); }
+      case 'mute': G.mute = !G.mute; store.set('zp_mute', G.mute); if (!G.mute) sfx('turn'); return profileSheet();
+      case 'logout': G.acc = null; store.set('zp_ses', null); closeSheet(); return show('auth');
+      case 'prof': return profileSheet();
       case 'pause': return sendPause('req');
       case 'pz': return sendPause(p[1]);
       case 'log': return logSheet();
@@ -1476,6 +1738,12 @@ input.code::placeholder{color:#567;letter-spacing:4px}
     if (t.dataset.info) return info(t.dataset.info);
     if (t.classList.contains('card') && t.parentNode.id === 'hand') {
       const i = +t.dataset.i, v = G.view;
+      if (G.pickX) {
+        if (G.pickX.cards.indexOf(i) >= 0) return toast('這張已經當作防了，請選另一張');
+        if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟');
+        const pl = G.pickX; G.pickX = null;
+        return send({ t: 'respond', kind: 'block', cards: pl.cards, wood: pl.wood, extra: i });
+      }
       if (G.disc) {
         const over = v.players[v.me].endOver;
         if (v.players[v.me].hand[i] === 'm_slashc') return toast('鐮刀斬不能丟棄');
@@ -1509,6 +1777,12 @@ input.code::placeholder{color:#567;letter-spacing:4px}
   $('bHost').onclick = host;
   $('bJoin').onclick = () => join($('joinCode').value);
   $('bCpu').onclick = () => { G.mode = 'cpu'; startLocal(); };
+  $('auIn').onclick = () => authGo(false);
+  $('auNew').onclick = () => authGo(true);
+  $('avFile').onchange = (e) => { upload(e.target.files[0]); e.target.value = ''; };
+  document.addEventListener('pointerdown', () => { ac(); }, { passive: true });
+  document.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('click'); }, true);
+  if (!enter(store.get('zp_ses'))) show('auth');
   $('bLib').onclick = library;
   $('bBack').onclick = leave;
   window.addEventListener('beforeunload', (e) => { if (G.view && G.view.winner == null && G.mode !== 'cpu') { e.preventDefault(); e.returnValue = ''; } });
